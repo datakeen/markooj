@@ -201,6 +201,7 @@ select.rui-in{padding-right:6px}
     const grid = h(`<div class="rui-grid"><div class="rui-left"></div><div class="rui-right"></div></div>`);
     root.appendChild(grid);
     const left = grid.querySelector('.rui-left'), right = grid.querySelector('.rui-right');
+    if (doc.kind === 'markdown' && !doc.readOnly && app.project?.infoCard) right.appendChild(app.project.infoCard(doc, () => renderInfo(el, docArg))); // PLAN-v6 item 94
     const editable = doc.kind === 'markdown' && !doc.readOnly;
     let meta = {};
     if (doc.kind !== 'markdown') meta = { ...(doc.meta || {}) };

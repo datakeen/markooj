@@ -570,7 +570,6 @@
   "Hide aarab": "Masquer la vocalisation",
   "Show the text without aarab in Read mode and the Simple mode preview, for easy reading. The file keeps its marks. Click again to show them.": "Afficher le texte sans vocalisation en mode Lecture et dans l’aperçu du mode Simple, pour une lecture plus facile. Le fichier conserve ses signes. Cliquez à nouveau pour les afficher.",
   "Add aarab from the word list": "Ajouter la vocalisation depuis la liste de mots",
-  "Add aarab to the words of the selection (or the whole document) that the Urdu, Arabic or Punjabi word list knows with exactly one reading. Words with several readings stay as typed.": "Vocaliser les mots de la sélection (ou de tout le document) que la liste de mots ourdou, arabe ou pendjabi connaît avec une seule lecture. Les mots à plusieurs lectures restent tels que saisis.",
   "From the selection, or the whole document when nothing is selected. Undo brings them back.": "De la sélection, ou de tout le document si rien n’est sélectionné. Annuler les rétablit.",
   "Every mark in the document; code stays as it is.": "Tous les signes du document ; le code reste intact.",
   "Read mode shows the text without aarab. The file keeps them.": "Le mode Lecture affiche le texte sans vocalisation. Le fichier la conserve.",

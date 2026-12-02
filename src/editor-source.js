@@ -205,7 +205,7 @@
   E.saveImage = async (file, doc) => {
     const f = await E.readFile(file);
     const name = (f.name || 'image.png').replace(/[^\w.-]+/g, '-');
-    try { const p = await mk.invoke('save-asset', { docPath: doc?.path || null, name, data: f.data }); if (p) return { path: p, name: f.name }; } catch (e) { console.warn('save-asset failed', e); }
+    try { const p = await mk.invoke('save-asset', { docPath: doc?.path || null, name, data: f.data, projectDir: app.project?.dirFor?.(doc) || null, assetsName: app.project?.assetsName?.() }); if (p) return { path: p, name: f.name }; } catch (e) { console.warn('save-asset failed', e); }
     return { path: f.dataUrl, name: f.name };
   };
   E.pickImages = () => new Promise(res => {
@@ -408,6 +408,8 @@
       ta.setAttribute('autocapitalize', 'off'); ta.setAttribute('autocomplete', 'off'); ta.setAttribute('aria-label', app.t('Markdown source'));
       ta.setAttribute('wrap', 'soft');
       inner.append(mirror, ta); srcPane.appendChild(inner);
+      // LaTeX completion inside $…$ (PLAN-v6 item 83); each pane of a split has its own text box, so both get it
+      app.codeComplete?.attach(ta, { lang: () => 'markdown', pairs: false });
       pvPane = document.createElement('div'); pvPane.className = 'mk-preview';
       pvPage = document.createElement('article'); pvPage.className = 'mk-page mk-preview-page'; pvPane.appendChild(pvPage);
       root.append(srcPane, pvPane);
@@ -946,6 +948,14 @@
         }
       },
       wrap(before, after) { toggleWrap(before, after ?? before); },
+      unhighlight() {
+        if (!ta || !E.inlineOps) return false;
+        const r = E.inlineOps.unhighlight(ta.value, ta.selectionStart, ta.selectionEnd); if (!r) return false;
+        // replace only the changed middle, so Undo stays small
+        const v = ta.value; let p = 0; while (p < v.length && p < r.v.length && v[p] === r.v[p]) p++;
+        let q = 0; while (q < v.length - p && q < r.v.length - p && v[v.length - 1 - q] === r.v[r.v.length - 1 - q]) q++;
+        replace(p, v.length - q, r.v.slice(p, r.v.length - q), r.s, r.e); return true;
+      },
       format(kind) {
         if (!ta) return;
         const W = { bold: ['**'], italic: ['*'], underline: ['<u>', '</u>'], strike: ['~~'], code: ['`'], sub: ['~'], sup: ['^'], highlight: ['=='] };
@@ -1088,5 +1098,24 @@
       const html = host.querySelector('.mk-src-mirror').innerHTML;
       app.assert(/t-math/.test(html), 'math highlighted purple');
     } finally { ed.unmount(); host.remove(); }
+  });
+  app.tests.register('highlight: No highlight and the Highlight button take colored and nested highlights off (Simple mode)', async () => {
+    const A = app.assert, sleep = ms => new Promise(r => setTimeout(r, ms));
+    const m0 = app.mode, prev = app.docs.active();
+    const d = app.docs.create({ text: 'a ==one== <mark style="background:#a8e6a3">**<u>==two==</u>**</mark> ==three== `==code==`' + '\n', title: 'Highlight test' });
+    const c0 = app.settings.get('highlightColor', '#ffd60a');
+    try {
+      app.setMode('simple'); await sleep(700);
+      const ta = document.querySelector('.mk-src-ta'); A(ta, 'text box');
+      const sel = w => { const i = ta.value.indexOf(w); ta.focus(); ta.setSelectionRange(i, i + w.length); };
+      sel('two'); await app.commands.run('format.highlight', { value: 'none' }); await sleep(40);
+      A(ta.value.includes(' **<u>two</u>** '), 'green and yellow taken off "two": ' + JSON.stringify(ta.value));
+      A(ta.value.includes('==one==') && ta.value.includes('==three==') && ta.value.includes('`==code==`'), 'other highlights and code kept');
+      A(app.settings.get('highlightColor', '#ffd60a') === c0, '"No highlight" is not saved as the color');
+      sel('one'); await app.commands.run('format.highlight'); await sleep(40);
+      A(ta.value.startsWith('a one '), 'the Highlight button takes it off again: ' + JSON.stringify(ta.value));
+      sel('three'); await app.commands.run('format.highlight', { value: '#a9d1ff' }); await sleep(40);
+      A(ta.value.includes('<mark style="background:#a9d1ff">three</mark>') && !ta.value.includes('==three'), 'a new color replaces the old one: ' + JSON.stringify(ta.value));
+    } finally { app.settings.set('highlightColor', c0); await app.docs.close(d.id, { force: true }); if (prev && app.docs.get(prev.id)) app.docs.activate(prev.id); app.setMode(m0); await sleep(150); }
   });
 })();

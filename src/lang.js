@@ -59,16 +59,31 @@
   // ------------------------------------------------------------------ text helpers
   const RTL_CHAR = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
   const AR_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\u0870-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
-  /** Direction of the first strong letter ('rtl' | 'ltr' | null), after dropping Markdown syntax, math, code and links. */
-  function firstStrongDir(text) {
-    const s = String(text || '')
+  /** Letters that set a text's direction, after dropping Markdown syntax, math, code, links and pictures. */
+  function plainLetters(text) {
+    return String(text || '')
       .replace(/^\s{0,3}(?:#{1,6}\s|>\s?|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+|\|)+/gm, '')
       .replace(/```[\s\S]*?```|`[^`\n]*`/g, ' ')
       .replace(/!\[[^\]\n]*\]\([^)\n]*\)/g, ' ') // a picture's alt text does not set the direction
       .replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([\s\S]*?\\\)/g, ' ')
       .replace(/\]\([^)]*\)|<[^>\n]+>|\{[#.][^}\n]*\}|\{-\}|\[@[^\]]*\]|@\w[\w:-]*/g, ' ');
-    const m = /\p{L}/u.exec(s);
-    return m ? (RTL_CHAR.test(m[0]) ? 'rtl' : 'ltr') : null;
+  }
+  // The direction of mixed text (PLAN-v6 item 87): the script with most letters wins, so an Urdu paragraph that starts
+  // with "Markooj" stays right to left. Close calls (45 to 55%) go to the document's direction, as Word keeps a paragraph in the
+  // document's direction. bias: 'rtl' | 'ltr' | undefined (the active document's direction).
+  function decideDir(r, l, bias) {
+    if (!r && !l) return null;
+    if (!r) return 'ltr';
+    if (!l) return 'rtl';
+    const cut = bias === 'rtl' ? 0.45 : bias === 'ltr' ? 0.55 : 0.5;
+    return r / (r + l) >= cut ? 'rtl' : 'ltr';
+  }
+  function countLetters(t, acc = [0, 0]) { for (const m of String(t).matchAll(/\p{L}/gu)) acc[RTL_CHAR.test(m[0]) ? 0 : 1]++; return acc; }
+  const activeDir = () => { try { return docDir(app.docs?.active?.()); } catch { return undefined; } };
+  /** Direction of a text ('rtl' | 'ltr' | null): its main script, close calls going to the document's direction. */
+  function firstStrongDir(text, bias) {
+    const [r, l] = countLetters(plainLetters(text));
+    return decideDir(r, l, bias === undefined ? activeDir() : bias);
   }
   /** Which Arabic-script language a text is in: the language given (block or document), else a guess by letters. */
   function scriptOf(text, lang) {
@@ -119,10 +134,12 @@
   // Leaf blocks take dir="auto". Containers (lists, quotes, tables) are measured here, because the browser's own
   // dir="auto" skips children that carry a dir of their own, and their paragraphs do.
   const CONTAINERS = /^(UL|OL|BLOCKQUOTE|TABLE|DL|DETAILS)$/;
-  function domFirstStrong(el) {
+  function domFirstStrong(el, bias) {
+    const acc = [0, 0];
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.parentElement && n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
-    for (let n = w.nextNode(); n; n = w.nextNode()) { const m = /\p{L}/u.exec(n.data); if (m) return RTL_CHAR.test(m[0]) ? 'rtl' : 'ltr'; }
-    return null;
+    for (let n = w.nextNode(); n; n = w.nextNode()) countLetters(n.data, acc);
+    if (bias === undefined) { const pg = el.closest && el.closest('.mk-page'); try { bias = pg && pg !== el ? getComputedStyle(pg).direction : activeDir(); } catch { bias = activeDir(); } }
+    return decideDir(acc[0], acc[1], bias);
   }
   function markDir(b) {
     if (b.closest('[data-mk-dir]')) return;
@@ -136,7 +153,7 @@
     }
     // dir="auto" lets the browser follow typing; but the browser also reads the letters of math, code and numbering
     // labels, so a block that holds such an atom gets the direction of its first real letter (measured again on input)
-    const want = d ? (b.querySelector(ATOMS) ? d : 'auto') : null;
+    const want = d ? (b.querySelector(ATOMS) || (RTL_CHAR.test(b.textContent) && /[A-Za-zÀ-ɏ]/.test(b.textContent)) ? d : 'auto') : null;
     if (want) { if (b.getAttribute('dir') !== want) b.setAttribute('dir', want); }
     else if (b.hasAttribute('dir')) b.removeAttribute('dir');
     b.setAttribute('data-mk-autodir', '');
@@ -772,7 +789,7 @@
       if (blank(lines[i]) || kind[i] !== 'text' || inDir(i) || /^\s/.test(lines[i]) || /^\s{0,3}(?:\[[^\]]+\]:|<!--|<\/?[a-z])/i.test(lines[i])) { out.push(lines[i]); i++; continue; }
       let j = i; while (j + 1 < lines.length && !blank(lines[j + 1]) && kind[j + 1] === 'text') j++;
       const chunk = lines.slice(i, j + 1);
-      const d = firstStrongDir(chunk.join('\n'));
+      const d = firstStrongDir(chunk.join('\n'), pageDir);
       if (d && d !== pageDir) out.push(`::: {dir="${d}"}`, ...chunk, ':::'); else out.push(...chunk);
       i = j + 1;
     }
@@ -896,7 +913,12 @@
     } finally { host.remove(); }
   });
   app.tests.register('lang: direction helpers and the document language', () => {
-    A(firstStrongDir('# ' + UR) === 'rtl' && firstStrongDir('- **Bold** ' + UR) === 'ltr' && firstStrongDir('$x$ ' + AR_T) === 'rtl', 'first strong letter skips Markdown and math');
+    A(firstStrongDir('# ' + UR) === 'rtl' && firstStrongDir('- **Bold** ' + UR) === 'rtl' && firstStrongDir('**Bold** and more English text ' + 'یہ', 'ltr') === 'ltr' && firstStrongDir('$x$ ' + AR_T) === 'rtl', 'direction skips Markdown and math and follows the main script');
+    // PLAN-v6 item 87: an Urdu/Punjabi paragraph that starts with an English word stays right to left
+    const PNB = 'Markooj تہاڈے لفظاں نوں سادے Markdown وچوں رکھدا اے، تاں جے کوئی وی پروگرام اوہناں نوں کھول سکے۔ کوئی لفظ چنو تے اوہنوں **موٹا** کرن لئی Ctrl+B دباؤ۔';
+    A(firstStrongDir(PNB, 'rtl') === 'rtl' && firstStrongDir(PNB, 'ltr') === 'rtl' && firstStrongDir(PNB) === 'rtl', 'mixed paragraph led by an English word stays rtl');
+    A(firstStrongDir('Use Ctrl+B to make text bold in Markooj, it writes Markdown (موٹا).', 'rtl') === 'ltr', 'an English sentence with one Urdu word stays ltr, even in an Urdu document');
+    A(firstStrongDir('Markooj اردو زبان', 'rtl') === 'rtl' && firstStrongDir('Markooj اردو زبان', 'ltr') === 'ltr', 'a close call goes to the document direction');
     A(scriptOf('ہے', 'en') === 'ur' && scriptOf('العربية', 'en') === 'ar' && scriptOf('گفتگو', '') === 'fa' && scriptOf('Hello', 'ur') === null, 'script guesses');
     A(scriptOf('العربية', 'fa') === 'fa', 'the document language wins');
     A(docDir({ text: '---\nlang: ur\n---\n\nx' }) === 'rtl' && docDir({ text: '---\nlang: ur\ndir: ltr\n---\n\nx' }) === 'ltr' && docDir({ text: 'x' }) === 'ltr', 'page direction from front matter');
@@ -937,7 +959,7 @@
       ed.mount(host, d); await until(() => ed.page && ed.page.querySelector('p[dir]'));
       await sleep(100);
       const p = [...ed.page.querySelectorAll('p')].find(x => x.textContent.startsWith('یہ اردو'));
-      A(p && p.getAttribute('dir') === 'auto' && getComputedStyle(p).direction === 'rtl', 'Urdu paragraph is rtl in Word mode');
+      A(p && p.getAttribute('dir') === 'rtl' && getComputedStyle(p).direction === 'rtl', 'Urdu paragraph is rtl in Word mode: ' + (p && p.getAttribute('dir')));
       const t = [...p.childNodes].find(n => n.nodeType === 3); t.data = t.data.replace('ایک', 'ایک اور');
       await sleep(30); ed._commit();
       A(d.text === src.replace('ایک', 'ایک اور'), 'only the Urdu paragraph changed: ' + JSON.stringify(d.text));
@@ -1348,13 +1370,13 @@
   // ---- mixed-direction text and selection (PLAN-v5 item 61) ----
   const MIXED = 'یہ Markooj میں English words اور 2024 کا نمبر ہے، اور [ایک ربط](https://example.com) بھی۔';
   app.tests.register('bidi: a paragraph that starts with math or code reads by its first letter; inline pieces are isolated', async () => {
-    const { host, page } = await renderInto(`$x^2$ کے بعد اردو ہے۔\n\n\`code\` اور اردو\n\n${MIXED}\n\nAn English line with **اردو میں** inside.\n\n- اردو نکتہ [Link text](https://example.com)\n`);
+    const { host, page } = await renderInto(`$x^2$ کے بعد اردو ہے۔\n\n\`code\` اور اردو\n\n${MIXED}\n\nAn English line with **اردو میں** inside.\n\n- اردو کا ایک نکتہ [Link text](https://example.com)\n`);
     try {
       const ps = [...page.querySelectorAll('p')];
       const math = ps[0], code = ps[1], mixed = ps[2], en = ps[3];
       A(math.getAttribute('dir') === 'rtl' && getComputedStyle(math).direction === 'rtl', 'math first, Urdu letters: right to left (' + math.getAttribute('dir') + ')');
       A(code.getAttribute('dir') === 'rtl' && getComputedStyle(code).direction === 'rtl', 'code first, Urdu letters: right to left');
-      A(mixed.getAttribute('dir') === 'auto' && getComputedStyle(mixed).direction === 'rtl', 'mixed Urdu paragraph stays dir=auto and rtl');
+      A(mixed.getAttribute('dir') === 'rtl' && getComputedStyle(mixed).direction === 'rtl', 'mixed Urdu paragraph is set right to left by its main script');
       const a = mixed.querySelector('a'); A(a && !a.hasAttribute('data-mk-iso'), 'an Urdu link in an Urdu paragraph is not isolated');
       const c = code.querySelector('code'); A(c && c.getAttribute('data-mk-iso') === 'ltr' && getComputedStyle(c).unicodeBidi === 'isolate', 'code is isolated left to right');
       const st = en.querySelector('strong'); A(st && st.getAttribute('data-mk-iso') === 'rtl' && getComputedStyle(st).direction === 'rtl' && getComputedStyle(st).unicodeBidi === 'isolate', 'Urdu bold inside English is isolated right to left');

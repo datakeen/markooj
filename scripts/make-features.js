@@ -112,7 +112,12 @@ function collect(id, vendor) {
     if (!pj) throw new Error('node_modules/pyodide is missing. Run npm ci first.');
     version = pj.version;
     for (const f of PYODIDE_FILES) if (fs.existsSync(path.join(dir, f))) files.push({ zipName: `pyodide/${f}`, file: path.join(dir, f), mode: 0o644 });
-    sources = ['https://github.com/pyodide/pyodide', 'https://www.python.org/downloads/source/'];
+    // the math engine (SymPy, mpmath): Pyodide's own wheels from scripts/fetch-pywheels.js, next to pyodide-lock.json
+    const wheels = path.join(ROOT, 'vendor', 'pywheels');
+    const whl = fs.existsSync(wheels) ? fs.readdirSync(wheels).filter(f => f.endsWith('.whl')).sort() : [];
+    if (!whl.length && process.env.CI) throw new Error('vendor/pywheels is empty: run node scripts/fetch-pywheels.js first.');
+    for (const f of whl) files.push({ zipName: `pyodide/${f}`, file: path.join(wheels, f), mode: 0o644 });
+    sources = ['https://github.com/pyodide/pyodide', 'https://www.python.org/downloads/source/', 'https://github.com/sympy/sympy', 'https://github.com/mpmath/mpmath'];
   }
   return { files, version: safeVersion(version), sources, executables, extra };
 }

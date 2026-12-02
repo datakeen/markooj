@@ -52,6 +52,9 @@ function stage(dir) {
   if (fs.existsSync(path.join(py, 'pyodide.mjs'))) {
     fs.mkdirSync(path.join(dir, 'resources', 'pyodide'), { recursive: true });
     for (const f of PYODIDE_FILES) if (fs.existsSync(path.join(py, f))) fs.copyFileSync(path.join(py, f), path.join(dir, 'resources', 'pyodide', f));
+    // the math engine's wheels (SymPy, mpmath) from scripts/fetch-pywheels.js
+    const wheels = path.join(ROOT, 'vendor', 'pywheels');
+    if (fs.existsSync(wheels)) for (const f of fs.readdirSync(wheels).filter(x => x.endsWith('.whl'))) fs.copyFileSync(path.join(wheels, f), path.join(dir, 'resources', 'pyodide', f));
   } else if (process.env.CI) throw new Error('node_modules/pyodide is missing: run npm ci first.');
   if (fs.existsSync(path.join(dir, 'resources'))) add.push('resources');
   return { add, full };

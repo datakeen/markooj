@@ -28,6 +28,8 @@ The same list is in **File → Options → Keyboard shortcuts**, where you can s
 | `Ctrl+Shift+V` or `Ctrl+Alt+V` | Paste as plain text | Word | `edit.pastePlain` |
 | `Ctrl+Y` or `Ctrl+Shift+Z` | Redo | Word | `edit.redo` |
 | `Ctrl+A` | Select all (the document only) | Word | `edit.selectAll` |
+| `F8` | Grow selection: word, same-script phrase, sentence, paragraph | Word (extend selection) | `edit.growSelection` |
+| `Shift+F8` | Shrink selection (one step back) | Word | `edit.shrinkSelection` |
 | `F4` | Repeat | Word | `edit.repeat` |
 | `Ctrl+H` | Replace | Word | `edit.replace` |
 | `Ctrl+Z` | Undo | Word | `edit.undo` |

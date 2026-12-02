@@ -271,14 +271,14 @@ html.mkr-hide-comments .mk-comment{display:none}
     const wordList = joined.replace(CJK, ' ').match(/[\p{L}\p{N}]+(?:['’.\-][\p{L}\p{N}]+)*/gu) || [];
     const words = wordList.length + cjk;
     for (const u of clean) {
-      const parts = u.replace(ABBR, '$1').split(/[.!?…。！？]+["'”’)\]]*(?=\s|$)/);
+      const parts = u.replace(ABBR, '$1').split(/[.!?…。！？۔؟]+["'”’)\]]*(?=\s|$)/); // ۔ and ؟ end Urdu and Arabic sentences
       sentences += parts.filter(p => /[\p{L}\p{N}]/u.test(p)).length || 0;
     }
     const syl = wordList.reduce((n, w) => n + syllables(w), 0);
     const wps = sentences ? wordList.length / sentences : 0, spw = wordList.length ? syl / wordList.length : 0;
     const flesch = wordList.length ? Math.round((206.835 - 1.015 * wps - 84.6 * spw) * 10) / 10 : null;
     const grade = wordList.length ? Math.max(0, Math.round((0.39 * wps + 11.8 * spw - 15.59) * 10) / 10) : null;
-    const longSentences = clean.reduce((n, u) => n + u.replace(ABBR, '$1').split(/[.!?…]+(?=\s|$)/).filter(p => (p.match(/[\p{L}\p{N}]+/gu) || []).length > 30).length, 0);
+    const longSentences = clean.reduce((n, u) => n + u.replace(ABBR, '$1').split(/[.!?…۔؟]+(?=\s|$)/).filter(p => (p.match(/[\p{L}\p{N}]+/gu) || []).length > 30).length, 0);
     return {
       words, characters: joined.replace(/\n/g, ' ').length, charactersNoSpaces: joined.replace(/\s/g, '').length,
       paragraphs, lines: nonEmpty, sentences, equations: equations + inlineEquations, displayEquations: equations, inlineEquations,
@@ -902,9 +902,9 @@ html.mkr-hide-comments .mk-comment{display:none}
       const row = (k, v) => `<div class="mkr-stat"><span>${k}</span><b>${v}</b></div>`;
       body.innerHTML = `<div class="mkr-seg"><button data-s="doc"${scope === 'doc' ? ' class="on"' : ''}>${app.th('Document')}</button><button data-s="sel"${scope === 'sel' ? ' class="on"' : ''}${selText.trim() ? '' : ` disabled title="${app.th('Select some text first')}"`}>${app.th('Selection')}</button></div>
         <div class="mkr-stats">
-          ${row(app.t('Words'), fmtNum(st.words))}${row(app.t('Characters (with spaces)'), fmtNum(st.characters))}
-          ${row(app.t('Characters (no spaces)'), fmtNum(st.charactersNoSpaces))}${row(app.t('Paragraphs'), fmtNum(st.paragraphs))}
-          ${row(app.t('Lines'), fmtNum(st.lines))}${row(app.t('Sentences'), fmtNum(st.sentences))}
+          ${row(app.t('Sentences'), fmtNum(st.sentences))}${row(app.t('Words'), fmtNum(st.words))}
+          ${row(app.t('Characters (no spaces)'), fmtNum(st.charactersNoSpaces))}${row(app.t('Characters (with spaces)'), fmtNum(st.characters))}
+          ${row(app.t('Paragraphs'), fmtNum(st.paragraphs))}${row(app.t('Lines'), fmtNum(st.lines))}
           ${row(app.t('Equations'), fmtNum(st.equations) + (st.equations ? ` <span style="font-weight:400;color:var(--text-3)">${app.th('({count} display)', { count: st.displayEquations })}</span>` : ''))}${row(app.t('Citations'), fmtNum(st.citations))}
           ${row(app.t('Footnotes'), fmtNum(st.footnotes))}${row(app.t('Reading time'), fmtMin(st.readingMinutes))}
           ${row(app.t('Speaking time'), fmtMin(st.speakingMinutes))}${row(app.t('Readability (Flesch)'), st.flesch == null ? '–' : app.th('{score} · grade {grade}', { score: st.flesch, grade: st.grade }))}
@@ -1062,8 +1062,11 @@ html.mkr-hide-comments .mk-comment{display:none}
   });
 
   // =================================================================== Find & Replace panel
+  // aarab marks (zabar, zer, pesh, tanween, shadd, jazm, khari zabar…) and Arabic-script letters, for Ignore aarab
+  const AARAB_MARKS = 'ً-ْٰٖٗ', AARAB_MARKS_G = new RegExp(`[${AARAB_MARKS}]`, 'g');
+  const AR_LETTER = /[ؠ-يٮ-ۓەۮۯۺ-ۼۿݐ-ݿࢠ-ࣉ]/;
   const find = {
-    open: false, el: null, opts: { caseSensitive: false, wholeWord: false, regex: false }, cur: -1, count: 0, ranges: [], srcMatches: [], backend: 'text',
+    open: false, el: null, opts: { caseSensitive: false, wholeWord: false, regex: false, ignoreAarab: true }, cur: -1, count: 0, ranges: [], srcMatches: [], backend: 'text',
     build() {
       if (this.el) return;
       injectCss();
@@ -1082,6 +1085,7 @@ html.mkr-hide-comments .mk-comment{display:none}
           <button class="mkr-opt" data-o="caseSensitive" aria-pressed="false"></button>
           <button class="mkr-opt" data-o="wholeWord" aria-pressed="false"></button>
           <button class="mkr-opt" data-o="regex" aria-pressed="false"></button>
+          <button class="mkr-opt on" data-o="ignoreAarab" aria-pressed="true" hidden></button>
         </div>
         <div class="mkr-frow mkr-rep">
           <label class="mkr-field">${icon('redo')}<input class="r" spellcheck="false"></label>
@@ -1123,6 +1127,7 @@ html.mkr-hide-comments .mk-comment{display:none}
       set('[data-o="caseSensitive"]', app.tm('Match upper and lower case (Alt+C)'), app.tm('Match case'));
       set('[data-o="wholeWord"]', app.tm('Whole words only (Alt+W)'), app.tm('Whole words'));
       set('[data-o="regex"]', app.tm('Use a pattern (regular expression) (Alt+R)'), app.tm('Pattern .*'));
+      set('[data-o="ignoreAarab"]', app.tm('Find words with or without aarab (zabar, zer, pesh…)'), app.tm('Ignore aarab'));
       set('[data-a="one"]', app.tm('Replace this match (Ctrl+Shift+1)'), app.tm('Replace'));
       set('[data-a="all"]', app.tm('Replace every match (Ctrl+Alt+Enter)'), app.tm('Replace all'));
       this.q.placeholder = app.t('Find'); this.q.setAttribute('aria-label', app.t('Find'));
@@ -1171,6 +1176,10 @@ html.mkr-hide-comments .mk-comment{display:none}
     regex() {
       const q = this.q.value; if (!q) return null;
       let src = this.opts.regex ? q : q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // Ignore aarab (roadmap Part 4): کتاب finds کِتاب and کتاب, and a search typed with marks finds the plain word too
+      if (!this.opts.regex && this.opts.ignoreAarab !== false && AR_LETTER.test(q)) {
+        src = [...q.replace(AARAB_MARKS_G, '')].map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (AR_LETTER.test(ch) ? `[${AARAB_MARKS}]*` : '')).join('');
+      }
       if (this.opts.wholeWord) src = `(?<![\\p{L}\\p{N}_])(?:${src})(?![\\p{L}\\p{N}_])`;
       return new RegExp(src, 'gm' + (this.opts.wholeWord ? 'u' : '') + (this.opts.caseSensitive ? '' : 'i'));
     },
@@ -1180,6 +1189,7 @@ html.mkr-hide-comments .mk-comment{display:none}
     async search(reset) {
       if (!this.open) return;
       const field = this.q.closest('.mkr-field'); field.classList.remove('bad');
+      const ia = this.el.querySelector('[data-o="ignoreAarab"]'); if (ia) ia.hidden = !AR_LETTER.test(this.q.value);
       let re = null;
       try { re = this.regex(); } catch { field.classList.add('bad'); this.setCount(app.t('Check pattern'), true); this.clearHighlights(); return; }
       if (this.backend === 'viewer') {
@@ -1358,6 +1368,8 @@ html.mkr-hide-comments .mk-comment{display:none}
 
   // =================================================================== public API
   app.research = {
+    /** {sentences, words, characters, charactersNoSpaces, …} of Markdown text, as Review → Word Count counts them */
+    stats: text => stats(String(text || '')),
     bib: () => entriesFor(app.docs.active()),
     entries: doc => entriesFor(doc || app.docs.active()),
     loadBib: (doc, force) => loadBib(doc || app.docs.active(), force),

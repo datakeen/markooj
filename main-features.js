@@ -211,6 +211,8 @@ function resolveAppFile(rel) {
   if (/(^|\/)\.\.?(\/|$)|\\|\0/.test(rest)) return null;
   const e = installedEntry('python');
   if (e) { const f = under(path.join(e.dir, 'pyodide'), rest); if (f && fs.existsSync(f)) return { file: f }; }
+  // a checkout: the math engine's wheels come from vendor/pywheels (scripts/fetch-pywheels.js)
+  if (/^[\w.-]+\.whl$/.test(rest) && !app.isPackaged) { const f = path.join(APP_ROOT, 'vendor', 'pywheels', rest); if (fs.existsSync(f)) return { file: f }; }
   if (!pretendNoPyodide && fs.existsSync(path.join(APP_ROOT, 'node_modules', 'pyodide', 'pyodide.mjs'))) return null; // a full copy or a checkout
   if (app.isPackaged) { const f = under(path.join(process.resourcesPath, 'pyodide'), rest); if (f && fs.existsSync(f)) return { file: f }; }
   if (rest === 'pyodide.mjs') return { body: PY_STUB, type: 'text/javascript; charset=utf-8' };

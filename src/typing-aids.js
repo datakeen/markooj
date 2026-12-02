@@ -806,7 +806,7 @@
     const m0 = app.mode;
     let seen = '';
     const saved = await clipboardText(); // the user's clipboard comes back afterwards
-    const canClip = !!(await (async () => { try { await mk.copyText('Plain *words*\r\nline two'); seen = await clipboardText(); return seen.replace(/\r\n/g, '\n') === 'Plain *words*\nline two'; } catch (e) { seen = String(e); return false; } })());
+    const canClip = !!(await (async () => { try { for (let k = 0; k < 4; k++) { /* another program may hold the Windows clipboard for a moment */ await mk.copyText('Plain *words*\r\nline two'); await new Promise(r => setTimeout(r, 60 + k * 120)); seen = await clipboardText(); if (seen.replace(/\r\n/g, '\n') === 'Plain *words*\nline two') return true; } return false; } catch (e) { seen = String(e); return false; } })());
     try {
       A(app.commands.get('edit.pastePlain') && [].concat(app.commands.get('edit.pastePlain').shortcut || [], app.commands.get('edit.pastePlain').shortcuts || []).some(k => /Ctrl\+Alt\+V/i.test(k)), 'Ctrl+Alt+V is Paste as plain text');
       A(canClip || mk.platform !== 'win32', 'the clipboard can be read through main (clipboard-read-text): ' + JSON.stringify(seen).slice(0, 120));

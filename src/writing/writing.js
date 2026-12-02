@@ -485,13 +485,43 @@
   W.refilter = doc => { if (doc) refilter(doc); else app.docs.list().forEach(refilter); };
 
   /** Check a document now. Resolves with the findings shown for it. */
+  // ---- Urdu and English in one sentence (PLAN-v6 novelty N3): checks for the slips of code-switching. They need
+  // Urdu-script letters next to the match, so English-only text never sees them; the Roman Urdu leftovers ("ki", "hai"
+  // between Urdu words) are for Urdu and Punjabi documents.
+  const UR = '\\u0622-\\u06D3';
+  function csRules(lang) {
+        const rules = [
+      { id: 'cs-space', pattern: '([A-Za-z])([' + UR + '])|([' + UR + '])([A-Za-z])', replacement: '$1$3 $2$4', category: 'correctness',
+        title: app.t('Space between scripts'), message: app.t('Put a space between the English word and the Urdu word, so each reads in its own direction.') },
+      { id: 'cs-stop', pattern: '(?<=[' + UR + '])\\.(?=\\s|$)', replacement: '۔', category: 'correctness',
+        title: app.t('Urdu full stop'), message: app.t('An Urdu sentence ends with ۔ (the Urdu full stop), not a dot.') },
+      { id: 'cs-comma', pattern: '(?<=[' + UR + '])\\s?,(?=\\s?[' + UR + '])', replacement: '،', category: 'correctness',
+        title: app.t('Urdu comma'), message: app.t('Use the Urdu comma ، between Urdu words.') },
+      { id: 'cs-question', pattern: '(?<=[' + UR + '])\\s?\\?', replacement: '؟', category: 'correctness',
+        title: app.t('Urdu question mark'), message: app.t('An Urdu question ends with ؟, which faces the right way in right-to-left text.') },
+      { id: 'cs-article', pattern: '\\b(?:[Tt]he|[Aa]n?)\\s+(?=[' + UR + '])', replacement: '', category: 'clarity',
+        title: app.t('English article before an Urdu word'), message: app.t('Urdu has no “the” or “a”: leave the English article out before an Urdu word.') },
+      { id: 'cs-digits', pattern: '[0-9]+[۰-۹]+[0-9۰-۹]*|[۰-۹]+[0-9]+[0-9۰-۹]*', category: 'correctness',
+        title: app.t('Two kinds of digits'), message: app.t('Write a number with one kind of digits: 2025 or ۲۰۲۵, not both.') },
+    ];
+    if (/^(ur|pnb)\b/.test(String(lang && lang.code || ''))) {
+      const ROMAN = { ki: 'کی', ke: 'کے', ka: 'کا', ko: 'کو', se: 'سے', hai: 'ہے', hain: 'ہیں', aur: 'اور', mein: 'میں', main: 'میں', bhi: 'بھی', nahi: 'نہیں', ne: 'نے', par: 'پر', tha: 'تھا', thi: 'تھی', the: 'تھے' };
+      for (const [w, u] of Object.entries(ROMAN)) rules.push({ id: 'cs-roman-' + w, pattern: '(?<=[' + UR + ']\\s)' + w + '(?=\\s[' + UR + '])', replacement: u, category: 'correctness',
+        title: app.t('Roman Urdu word in Urdu text'), message: app.t('“{word}” is Roman Urdu between Urdu words: write {urdu}.', { word: w, urdu: u }) });
+    }
+    return rules;
+  }
+  // a language pack's own rule for the same slip wins (its message is written for that language)
+  const CS_COVER = { 'cs-digits': /digit/i, 'cs-stop': /full.?stop|period|stop/i, 'cs-comma': /comma/i, 'cs-question': /question/i, 'cs-space': /space/i };
+  const withCs = (lang, list) => { const ids = (list || []).map(r => String(r.id || '')); return (list || []).concat(csRules(lang).filter(r => !(CS_COVER[r.id] && ids.some(i => CS_COVER[r.id].test(i))))); };
+
   W.check = async function check(doc = app.docs.active(), opts = {}) {
     if (typeof doc === 'string') return W.checkText(doc, opts);
     if (!doc || doc.kind !== 'markdown') return [];
     const st = state(doc); const seq = ++st.seq; const text = doc.text;
     const lang = W.languageFor(doc);
     st.status = 'checking'; app.events.emit('writing:status', { doc, status: 'checking' });
-    const ctx = { dialect: lang.dialect || 'US', goals: S.goals(), longSentence: S.long(), english: !!lang.english && !lang.unsupported, customRules: lang.rules || [], key: 'doc:' + doc.id, harper: opts.harper !== false && S.on(), focus: caretOffset(doc) };
+    const ctx = { dialect: lang.dialect || 'US', goals: S.goals(), longSentence: S.long(), english: !!lang.english && !lang.unsupported, customRules: withCs(lang, lang.rules), key: 'doc:' + doc.id, harper: opts.harper !== false && S.on(), focus: caretOffset(doc) };
     // near-miss spelling: the word list is loaded the first time a document in this language is checked
     if (nmData.has(lang.code) && S.spell() && await ensureNearMiss(lang.code)) { ctx.nearMiss = lang.code; ctx.nearMissName = lang.name; }
     if (seq !== st.seq) return st.findings;
@@ -506,7 +536,7 @@
   /** Check any text (tests, add-ins): {lang:'en-US'|'en-GB'|…, goals, longSentence, harper:false, spelling:true} → findings */
   W.checkText = async function checkText(text, opts = {}) {
     const lang = opts.lang ? (LANGS.get(norm(opts.lang)) || W.languageFor({ meta: { lang: opts.lang } })) : W.languageFor(null);
-    const ctx = { dialect: lang.dialect || 'US', goals: { ...R.DEFAULT_GOALS, ...(opts.goals || {}) }, longSentence: opts.longSentence || S.long(), english: !!lang.english, customRules: lang.rules || [], harper: opts.harper !== false, inPage: !!opts.inPage };
+    const ctx = { dialect: lang.dialect || 'US', goals: { ...R.DEFAULT_GOALS, ...(opts.goals || {}) }, longSentence: opts.longSentence || S.long(), english: !!lang.english, customRules: withCs(lang, lang.rules), harper: opts.harper !== false, inPage: !!opts.inPage };
     if (nmData.has(lang.code) && opts.spelling !== false && await ensureNearMiss(lang.code)) { ctx.nearMiss = lang.code; ctx.nearMissName = lang.name; }
     let res = await engineCheck(String(text || ''), ctx);
     if (!res) res = { findings: [], blocks: [] };

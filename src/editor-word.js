@@ -58,6 +58,7 @@
   // reads right to left: marked so, or its first letter is Arabic-script (paragraphs use dir="auto")
   function rtlBlock(el) {
     try { if (el.closest('[dir="rtl"],[data-mk-dir="rtl"]') || el.querySelector('[dir="rtl"],[data-mk-dir="rtl"]')) return true; } catch {}
+    if (app.lang?.firstStrongDir) return app.lang.firstStrongDir(el.textContent || '') === 'rtl'; // the main script (PLAN-v6 item 87)
     const m = /[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.exec(el.textContent || '');
     return !!m && /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(m[0]);
   }

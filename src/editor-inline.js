@@ -363,6 +363,28 @@
       if (out === text) return null;
       return Ops.R(v, a, b, out, Math.max(a, s - first), Math.max(a, e - total));
     },
+    // removes every highlight (==x== and <mark …>x</mark>, also nested or colored) that touches the selection or holds the caret
+    unhighlight(v, s, e) {
+      if (e > s && v[e - 1] === '\n') e--;
+      const a = lineStartOf(v, s), b = lineEndOf(v, e), seg = v.slice(a, b), S = s - a, X = e - a;
+      const masked = seg.replace(/(`+)[\s\S]*?\1/g, m => ' '.repeat(m.length)); // never touch code spans
+      const pairs = [], stack = [];
+      for (const m of masked.matchAll(/<mark\b[^>]*>|<\/mark>/gi)) {
+        if (m[0][1] !== '/') stack.push([m.index, m.index + m[0].length]);
+        else if (stack.length) { const o = stack.pop(); pairs.push([o[0], o[1], m.index, m.index + m[0].length]); }
+      }
+      let openEq = -1;
+      for (const m of masked.matchAll(/==/g)) {
+        if (openEq >= 0 && !masked.slice(openEq, m.index).includes('\n')) { pairs.push([openEq, openEq + 2, m.index, m.index + 2]); openEq = -1; } else openEq = m.index;
+      }
+      const hit = pairs.filter(([o0, , , c1]) => (S === X ? S > o0 && S < c1 : S < c1 && X > o0));
+      if (!hit.length) return null;
+      const cuts = hit.flatMap(([o0, o1, c0, c1]) => [[o0, o1], [c0, c1]]).sort((p, q) => q[0] - p[0]);
+      let out = seg, ns = S, ne = X;
+      const map = (p, x, y) => (p <= x ? p : p >= y ? p - (y - x) : x);
+      for (const [x, y] of cuts) { out = out.slice(0, x) + out.slice(y); ns = map(ns, x, y); ne = map(ne, x, y); }
+      return Ops.R(v, a, b, out, a + ns, a + ne);
+    },
     states(v, s, e) {
       const ls = lineStartOf(v, s), line = v.slice(ls, lineEndOf(v, s));
       const around = (b, a = b) => { const L = v.slice(ls, s), R = v.slice(e, lineEndOf(v, e)); const i = L.lastIndexOf(b), j = R.indexOf(a); return i >= 0 && j >= 0 && !L.slice(i + b.length).includes(a); };
@@ -1465,12 +1487,13 @@
         // formatting inside a table cell works on the cell's Markdown
         const { s, e } = cellSel(); const r = fn(cell.td.textContent, s, e);
         if (r) { if (selBefore == null) selBefore = lastSel; cell.td.textContent = String(r.v).replace(/\n+/g, ' '); setCellCaret(r.s, r.e ?? r.s); commitCell(cell.td.textContent); emitSel(); }
-        return;
+        return !!r;
       }
-      if (!(await ensureOpen())) return;
+      if (!(await ensureOpen())) return false;
       const { s, e } = getEdSel();
       const r = fn(open.text, s, e);
       if (r) applyBlock(r.v, r.s, r.e);
+      return !!r;
     }
     function insertBlockText(v, s, e, md) {
       md = md.replace(/^\n+|\n+$/g, '');
@@ -1573,7 +1596,8 @@
         if ((m = /^align(Left|Center|Right|Justify)$/.exec(kind))) return op((v, s, e) => Ops.align(v, s, e, m[1].toLowerCase()));
       },
       async color(c) { if (!c) return op(Ops.clear); await op((v, s, e) => { if (s === e) return null; const t = `<span style="color:${c}">${v.slice(s, e)}</span>`; return Ops.R(v, s, e, t, s, s + t.length); }); },
-      async highlightColor(c) { if (!c || /ffd60a|yellow/i.test(c)) return adapter.format('highlight'); await op((v, s, e) => (s === e ? null : Ops.R(v, s, e, `<mark style="background:${c}">${v.slice(s, e)}</mark>`))); },
+      unhighlight() { return op(Ops.unhighlight); },
+      async highlightColor(c) { if (!c) return op(Ops.unhighlight); if (/ffd60a|yellow/i.test(c)) return adapter.format('highlight'); await op((v, s, e) => (s === e ? null : Ops.R(v, s, e, `<mark style="background:${c}">${v.slice(s, e)}</mark>`))); },
       startPainter() { if (!open) { app.ui.toast?.(app.t('Click into the text you want to copy the look from first.')); return; } const { s, e } = getEdSel(); painter = Ops.states(open.text, s, e); root.style.cursor = 'copy'; app.ui.toast?.(app.t('Select the text to paint. Press Esc to cancel.')); },
       insertTable(rows, cols) {
         const head = '| ' + Array.from({ length: cols }, (_, i) => 'Column ' + (i + 1)).join(' | ') + ' |';

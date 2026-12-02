@@ -53,6 +53,13 @@
       { icon: 'table', title: app.tm('Tables with Word and Excel'), text: app.tm('Paste tables from Word, Excel and Google Sheets as real tables, and copy them back with Ctrl+C.') },
       { icon: 'spell', title: app.tm('Smarter typing and spelling'), text: app.tm('Better spelling suggestions, technical terms and place names, brackets and quotes that close themselves, and a Date & time dialog.') },
     ],
+    '2.0.0': [
+      { icon: 'sigma', title: app.tm('Math with your equations'), text: app.tm('Right-click an equation to simplify, solve, differentiate, integrate or graph it, check its units, or turn it into Python code.') },
+      { icon: 'doc', title: app.tm('Start from a template'), text: app.tm('File → New: research papers, blog and LinkedIn posts, letters and reports with sample text, and your own templates.') },
+      { icon: 'sparkle', title: app.tm('Run code in your documents'), text: app.tm('Python code blocks run on the page, with NumPy and Matplotlib plots. Practice in Developer → Playground.') },
+      { icon: 'keyboard', title: app.tm('Roman Urdu as you type'), text: app.tm('Type “main ghar ja raha hun” and get میں گھر جا رہا ہوں. Turn it on from the keyboard chip on the status bar.') },
+      { icon: 'lang', title: app.tm('Urdu and English, together'), text: app.tm('F8 selects the English phrase inside an Urdu sentence, the Writing Assistant checks mixed text, and aarab suggestions read the sentence.') },
+    ],
   };
   const highlightsFor = v => HIGHLIGHTS[String(v || '').replace(/^v/, '').split('-')[0]] || null;
 

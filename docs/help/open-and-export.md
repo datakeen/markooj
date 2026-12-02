@@ -23,6 +23,8 @@ Most of a Word file comes across, but not everything: Markdown has no text boxes
 
 **File → Open** also lists your recent files, and **Open recent…** finds them by name.
 
+**Places** on the same page open the Open window right in a folder: your **pinned folders** first, then the folders of your recent files, **Desktop**, **Documents** and **Downloads**. Pin any folder with the pin button on a recent folder, with **Pin a folder…**, or with a right-click; right-click a pinned folder to unpin it or move it. The Open, Save As, Export and picture windows also start in the folder you used last for that kind of file, and in the project folder when the document has one (see [Figures and tables](figures-and-tables.md)).
+
 ## Save
 
 **Ctrl+S** saves the document as Markdown. **Save all** saves every open document with changes. If another program changed the file after you opened it, Markooj asks you to choose how to save: **Save as Copy…** (the default, keeps both), **Overwrite**, or **Cancel**.

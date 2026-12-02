@@ -63,6 +63,9 @@ jobs:
       - name: Fetch Pandoc, pdf2djvu and DjVuLibre (with their GPL sources)
         run: node scripts/fetch-tools.js --platform=win32 --with-source
 
+      - name: Fetch the Python packages for the Python feature (SymPy, NumPy, Matplotlib)
+        run: node scripts/fetch-pywheels.js
+
       - name: Make the thesaurus data if it is missing
         shell: bash
         run: test -f data/thesaurus-en.json || node scripts/make-thesaurus.js
@@ -139,6 +142,7 @@ jobs:
         run: |
           TAG="${FEATURES_TAG:-v$(node -p "require('./package.json').version")}"
           node scripts/fetch-tools.js --platform=darwin --arch=${{ matrix.arch }} --only=pandoc
+          node scripts/fetch-pywheels.js
           node scripts/make-features.js --platform=darwin --arch=${{ matrix.arch }} --out=dist/features --tag="$TAG"
           node scripts/make-features.js --python --out=dist/features --tag="$TAG"
           node scripts/make-features.js --embed --out=dist/features
@@ -190,6 +194,7 @@ jobs:
         run: |
           TAG="${FEATURES_TAG:-v$(node -p "require('./package.json').version")}"
           node scripts/fetch-tools.js --platform=linux --arch=x64 --only=pandoc
+          node scripts/fetch-pywheels.js
           node scripts/make-features.js --platform=linux --arch=x64 --out=dist/features --tag="$TAG"
           node scripts/make-features.js --python --out=dist/features --tag="$TAG"
           node scripts/make-features.js --embed --out=dist/features

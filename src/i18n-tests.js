@@ -83,7 +83,7 @@
     try {
       await withLanguage('ur', async () => {
         A(de.getAttribute('dir') === 'rtl' && de.getAttribute('lang') === 'ur', `html dir/lang: ${de.dir} ${de.lang}`);
-        A(de.classList.contains('mk-ui-rtl') && de.classList.contains('mk-ui-lang-ur') && de.classList.contains('mk-ui-font-naskh-nastaliq'), 'hook classes: ' + de.className);
+        A(de.classList.contains('mk-ui-rtl') && de.classList.contains('mk-ui-lang-ur') && de.classList.contains('mk-ui-font-nastaliq'), 'hook classes: ' + de.className);
         A(I.isRtl() && I.dir() === 'rtl' && I.language() === 'ur', 'api');
         A(seen && seen.language === 'ur' && seen.rtl === true, 'onChange: ' + JSON.stringify(seen));
         A(app.settings.get('uiLanguage', '') === 'ur', 'setting in the window');
@@ -205,8 +205,8 @@
         const ink = f => { ctx.font = f; const m = ctx.measureText('فائل محفوظ کریں ہجے کی جانچ'); return m.actualBoundingBoxAscent + m.actualBoundingBoxDescent; };
         const naskh = ink('13px "Noto Naskh Arabic"'), nast = ink('13px "Noto Nastaliq Urdu"');
         console.log(`[i18n] ink height at 13 px: Naskh ${naskh.toFixed(1)} px, Nastaliq ${nast.toFixed(1)} px`);
-        A(nast > naskh * 1.25, `Nastaliq needs much more line height (${nast.toFixed(1)} vs ${naskh.toFixed(1)} px), so the interface uses Naskh`);
-        A(getComputedStyle(document.documentElement).getPropertyValue('--font').includes('Noto Naskh Arabic'), 'Urdu interface font is Naskh');
+        A(nast > naskh, `Nastaliq is the taller script (${nast.toFixed(1)} vs ${naskh.toFixed(1)} px): its lines get more height`);
+        A(getComputedStyle(document.documentElement).getPropertyValue('--font').includes('Noto Nastaliq Urdu'), 'Urdu interface font is Nastaliq (PLAN-v6 item 86)');
         await shot('i18n-ur-fonts');
       } finally { box.remove(); }
     });

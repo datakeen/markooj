@@ -634,7 +634,6 @@
   "Hide aarab": "إخفاء التشكيل",
   "Show the text without aarab in Read mode and the Simple mode preview, for easy reading. The file keeps its marks. Click again to show them.": "إظهار النص دون تشكيل في وضع القراءة وفي معاينة الوضع البسيط لتسهيل القراءة. يحتفظ الملف بحركاته. انقر مرة أخرى لإظهارها.",
   "Add aarab from the word list": "إضافة التشكيل من قائمة الكلمات",
-  "Add aarab to the words of the selection (or the whole document) that the Urdu, Arabic or Punjabi word list knows with exactly one reading. Words with several readings stay as typed.": "تشكيل كلمات التحديد (أو المستند بأكمله) التي تعرف لها قائمة الكلمات الأردية أو العربية أو البنجابية قراءة واحدة فقط. تبقى الكلمات ذات القراءات المتعددة كما كُتبت.",
   "From the selection, or the whole document when nothing is selected. Undo brings them back.": "من التحديد، أو من المستند بأكمله إذا لم يكن هناك تحديد. يعيدها «تراجع».",
   "Every mark in the document; code stays as it is.": "كل الحركات في المستند، وتبقى التعليمات البرمجية كما هي.",
   "Read mode shows the text without aarab. The file keeps them.": "يعرض وضع القراءة النص دون تشكيل. ويحتفظ الملف به.",

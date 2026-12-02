@@ -11,6 +11,7 @@ New here? Start with **[Getting started](getting-started.md)**. It takes about t
 - [Writing and formatting](writing-and-formatting.md): text, headings, lists, styles, fonts, pictures, links and page layout.
 - [Markdown for Word users](markdown-for-word-users.md): what each Word feature becomes in Markdown.
 - [Tutorials](tutorials.md): step-by-step walkthroughs of the main tasks.
+- [Templates](templates.md): research papers, blog posts, LinkedIn posts, letters and reports to start from, and your own templates.
 
 ## Research tools
 

@@ -29,6 +29,7 @@
   const onBody = fn => document.body ? fn() : document.addEventListener('DOMContentLoaded', fn, { once: true });
 
   const ICONS = {
+    'dev-learn': '<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3V11M21.5 9v5.5"/>',
     'dev-macros': '<path d="M4 6h10M4 11h10M4 16h6"/><path d="m15 14 6 3.5-6 3.5z"/>',
     'dev-record': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"/>',
     'dev-editor': '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 8.5h18M8 12.5l-2 2 2 2M12 16.5h4"/>',
@@ -1385,8 +1386,13 @@ def _guard_stop():
     ta.addEventListener('scroll', sync);
     ['keyup', 'mouseup', 'focus'].forEach(ev => ta.addEventListener(ev, sync));
     ta.value = value; paint();
+    const cc = app.codeComplete?.attach(ta, {
+      lang: () => lang, python: () => py.inst, namespace: () => null,
+      roots: () => ({ doc, docs, ui, run, commands, print, app, console: { log() {}, info() {}, warn() {}, error() {} }, markooj: api }),
+      get docs() { return apiDocs(lang); },
+    });
     return {
-      el: root, textarea: ta,
+      el: root, textarea: ta, complete: cc,
       get value() { return ta.value; },
       set value(v) { ta.value = String(v ?? ''); clearError(); paint(); ta.scrollTop = 0; ta.scrollLeft = 0; ta.setSelectionRange(0, 0); },
       get lang() { return lang; },
@@ -1439,9 +1445,9 @@ def _guard_stop():
       js: "const name = await ui.prompt('Who is the author?', '');\nif (name) {\n    doc.setMeta('author', name);\n    ui.toast(`Author set to ${name}`);\n}\n",
     },
   ];
-  function referenceHtml(lang) {
+  function apiRows(lang) {
     const P = lang === 'python';
-    const rows = [
+    return [
       ['doc.text', app.t('The whole document as Markdown. Assign to it to replace everything.')],
       ['doc.title · doc.path', app.t('The document name and file path (empty if not saved yet).')],
       ['doc.selection', app.t('The selected text.')],
@@ -1459,6 +1465,16 @@ def _guard_stop():
       ['commands()', app.t('All command ids (the same ones the macro recorder writes).')],
       [P ? 'print(...)' : 'print(...) · console.log(...)', app.t('Write to the Output panel.')],
     ];
+  }
+  // { 'doc.insert': 'Insert text at the cursor.', … } for code completion
+  function apiDocs(lang) {
+    const out = {};
+    for (const [c, d] of apiRows(lang)) for (const part of c.split(' · ')) { const name = part.replace(/^await\s+/, '').replace(/\(.*$/, '').trim(); if (name && !out[name]) out[name] = d; }
+    return out;
+  }
+  function referenceHtml(lang) {
+    const P = lang === 'python';
+    const rows = apiRows(lang);
     const notes = P
       ? `<div class="mkd-note">${app.th('Python runs offline, right inside Markooj. The standard library works (re, math, statistics, datetime, json, collections). Extra packages cannot be installed.')}</div>
          <div class="mkd-note">${app.th('Start with <code>from markooj import doc, ui</code> (it is also imported for you). <code>ui.prompt(...)</code> waits for the answer where your system supports it; <code>await ui.prompt_async(...)</code> always works.')}</div>`
@@ -1736,6 +1752,7 @@ def _guard_stop():
       });
       const grow = () => { inp.style.height = '20px'; inp.style.height = Math.min(160, inp.scrollHeight) + 'px'; prompt.textContent = inp.value.includes('\n') ? '>>>\n' + '...\n'.repeat(inp.value.split('\n').length - 1).trimEnd() : '>>>'; };
       inp.addEventListener('input', grow);
+      app.codeComplete?.attach(inp, { lang: () => 'python', python: () => py.inst, namespace: () => py.consoleNs, docs: apiDocs('python'), pairs: true });
       el.addEventListener('keydown', e => {
         if (e.key === 'Escape') { e.preventDefault(); if (busy) stopMacro(); else close(); }
         else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') { e.preventDefault(); outEl.textContent = ''; }
@@ -1803,6 +1820,22 @@ def _guard_stop():
 
   // Code that came with a document (not text the user selected) runs only after a yes, once per document
   const trustedDocs = new Set();
+  /** Code that came with a document runs only after a yes (once per document, or always for a saved file). → true to run */
+  async function trustDocument(d) {
+    const key = d.path || d.id;
+    const trusted = trustedDocs.has(key) || (d.path && (app.settings.get('pyTrustedFiles', []) || []).includes(d.path));
+    if (trusted) return true;
+    const v = await app.ui.dialog({
+      title: app.t('Run the Python code in this document?'),
+      body: `<p>${app.th('Only run code you trust. Python in Markooj can read and change files on your computer.')}</p>`,
+      buttons: [{ label: app.t('Cancel'), value: 'cancel' }, ...(d.path ? [{ label: app.t('Always run for this file'), value: 'always' }] : []), { label: app.t('Run@@macro'), value: 'run', primary: true }],
+      cancelValue: 'cancel',
+    });
+    if (v !== 'run' && v !== 'always') return false;
+    trustedDocs.add(key);
+    if (v === 'always') app.settings.set('pyTrustedFiles', [...new Set([...(app.settings.get('pyTrustedFiles', []) || []), d.path])].slice(-200));
+    return true;
+  }
   async function runSelection() {
     const d = app.docs.active();
     if (!d) return;
@@ -1812,19 +1845,7 @@ def _guard_stop():
       while ((m = fence.exec(d.text))) if (s.start >= m.index && s.start <= m.index + m[0].length) { codeText = m[3]; fromDoc = true; break; }
     }
     if (!codeText.trim()) { toast(app.t('Select some Python code first (or click inside a ```python code block).')); return; }
-    const key = d.path || d.id;
-    const trusted = trustedDocs.has(key) || (d.path && (app.settings.get('pyTrustedFiles', []) || []).includes(d.path));
-    if (fromDoc && !trusted) {
-      const v = await app.ui.dialog({
-        title: app.t('Run the Python code in this document?'),
-        body: `<p>${app.th('Only run code you trust. Python in Markooj can read and change files on your computer.')}</p>`,
-        buttons: [{ label: app.t('Cancel'), value: 'cancel' }, ...(d.path ? [{ label: app.t('Always run for this file'), value: 'always' }] : []), { label: app.t('Run@@macro'), value: 'run', primary: true }],
-        cancelValue: 'cancel',
-      });
-      if (v !== 'run' && v !== 'always') return;
-      trustedDocs.add(key);
-      if (v === 'always') app.settings.set('pyTrustedFiles', [...new Set([...(app.settings.get('pyTrustedFiles', []) || []), d.path])].slice(-200));
-    }
+    if (fromDoc && !(await trustDocument(d))) return;
     pyConsole.open(false);
     pyConsole.exec(codeText.replace(/\r\n/g, '\n'), true);
   }
@@ -2069,6 +2090,7 @@ def _guard_stop():
     id: 'dev-run', label: app.tm('Run@@macro'), order: 20, items: [
       { type: 'big', command: 'dev.runSelection', label: app.tm('Run code'), icon: 'dev-run' },
       { type: 'big', command: 'dev.pythonConsole', label: app.tm('Console'), icon: 'dev-console' },
+      { type: 'big', command: 'dev.playground', label: app.tm('Playground'), icon: 'dev-learn' },
     ],
   });
   app.ribbon.addGroup('developer', { id: 'dev-math', label: app.tm('Math@@ribbon group'), order: 30, items: [{ type: 'big', command: 'dev.mathMacros', label: app.tm('Math macros'), icon: 'sigma' }] });
@@ -2112,6 +2134,7 @@ def _guard_stop():
   // Public API: app.developer
   // =====================================================================================
   app.developer = {
+    sheetKit: { openSheet, h, svg, seg },
     api,
     mathMacros, mathMacrosFor, macrosToLatex,
     parseMathMacros: parseMath,
@@ -2119,6 +2142,7 @@ def _guard_stop():
     macros: { list: () => store.list.slice(), get: n => store.get(n), save: m => store.save(m), remove: n => store.remove(n), load: () => store.load(), run: n => runSaved(n) },
     runMacro,
     stopMacro,
+    trustDocument,
     runPython: (code, opts = {}) => runMacro({ lang: 'python', code }, opts),
     runJavaScript: (code, opts = {}) => runMacro({ lang: 'js', code }, opts),
     loadPython,

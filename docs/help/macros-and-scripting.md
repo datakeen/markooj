@@ -11,8 +11,21 @@ Like VBA in Word, the **Developer** tab lets you automate Markooj. Macros are sm
 | **Editor** (Alt+F11) | Write and test macros, with code colors and an Output panel. |
 | **Run code** (Ctrl+Alt+Enter) | Run the selected Python code, or the Python code block the cursor is in. |
 | **Console** (Ctrl+Alt+P) | A Python console: type a line, see the result. |
+| **Playground** | Practice Python or JavaScript: code next to its output, with exercises. See below. |
 | **Math macros** | Your own LaTeX commands. See [Math macros](math-macros.md). |
 | **Add-ins** | Manage add-ins. See [Add-ins](add-ins.md). |
+
+## Completion while you type
+
+In the macro editor, the console and the playground, a list of names appears as you type: after a dot it shows what an object offers (`math.` → `sqrt`, `pi`…; `doc.` → `insert`, `replace`…), with each function's parameters and a one-line description. **Tab** or **Enter** inserts the name, **Up** and **Down** pick another, **Esc** closes the list, and **Ctrl+Space** opens it any time. Python's own completion needs Python to be running: until then you get keywords, built-in functions and the names in your code. Brackets and quotes close themselves; typing the closing one steps over it.
+
+## The playground: practice Python
+
+**Developer → Playground** opens an editor next to its output, for learning and trying out code. Press **Run** (Ctrl+Enter or F5) to run it and **Stop** (Esc) to stop it. `input()` asks in a box under the output. **Open** and **Save** work with `.py` and `.js` files.
+
+Pick an **exercise** at the top to practice step by step: printing, variables, functions, lists and loops, decisions, and then open-channel hydraulics: the Froude number, Manning's equation, critical depth, the hydraulic jump, the Shields parameter and Muskingum flood routing. Each has a task, starter code, a **Hint** and **Show solution**. **Check my answer** runs your code and tests it. Finished exercises get a ✓.
+
+The playground runs Python with its standard library (math, statistics, re, json and more), offline. Packages such as numpy are not included yet.
 
 ## Record a macro
 
@@ -109,6 +122,17 @@ print(statistics.mean([12.5, 18.0, 15.2]))
 ````
 
 Click inside the block and press **Ctrl+Alt+Enter**. The result shows in the Python console. Before running code that came with a document, Markooj asks once whether you trust it. Only run code you trust.
+
+### Run code blocks in the document
+
+Each `python` or `js` code block on the page has a **Run** button (or press **Shift+Enter** in the block). The output shows under the block:
+
+- Python blocks of one document share their variables, like the cells of a notebook: define `h = 2.5` in one block and use it in the next.
+- **NumPy** and **Matplotlib** come with the Python feature. A plot made with `matplotlib.pyplot` shows under the block.
+- **Insert output** adds the printed result as a `text` block and the plot as a picture, so they travel with the document.
+- **Developer → Code blocks → Run all** runs every block from the top; **Restart** starts Python fresh for the document.
+
+As with Ctrl+Alt+Enter, Markooj asks once whether you trust code that came with a document.
 
 ## Stopping a macro
 

@@ -626,7 +626,6 @@
   "Hide aarab": "Dölj vokaltecken",
   "Show the text without aarab in Read mode and the Simple mode preview, for easy reading. The file keeps its marks. Click again to show them.": "Visa texten utan vokaltecken i Läsläget och i förhandsgranskningen i Enkelt läge, så att den blir lättläst. Filen behåller tecknen. Klicka igen för att visa dem.",
   "Add aarab from the word list": "Lägg till vokaltecken från ordlistan",
-  "Add aarab to the words of the selection (or the whole document) that the Urdu, Arabic or Punjabi word list knows with exactly one reading. Words with several readings stay as typed.": "Lägg till vokaltecken i de ord i markeringen (eller i hela dokumentet) som ordlistan för urdu, arabiska eller punjabi känner till med exakt en läsning. Ord med flera läsningar lämnas som de skrevs.",
   "From the selection, or the whole document when nothing is selected. Undo brings them back.": "Från markeringen, eller hela dokumentet om inget är markerat. Ångra tar tillbaka dem.",
   "Every mark in the document; code stays as it is.": "Alla tecken i dokumentet. Kod lämnas som den är.",
   "Read mode shows the text without aarab. The file keeps them.": "Läsläget visar texten utan vokaltecken. Filen behåller dem.",

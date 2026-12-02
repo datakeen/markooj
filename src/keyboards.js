@@ -219,7 +219,9 @@
   function paintChip() {
     if (!chipEl) return; // (drawn before the status bar puts it on the page)
     const L = layout();
-    chipEl.innerHTML = `<span class="mk-kbd-chip-t" ${L.dir === 'rtl' ? 'dir="rtl" lang="' + esc(L.lang) + '"' : ''}>${esc(L.chip)}</span>`;
+    const ru = L.id === 'en' && app.romanUrdu?.on?.();
+    chipEl.innerHTML = ru ? `<span class="mk-kbd-chip-t">${esc(app.t('Roman'))} → <span dir="rtl" lang="ur">اردو</span></span>`
+      : `<span class="mk-kbd-chip-t" ${L.dir === 'rtl' ? 'dir="rtl" lang="' + esc(L.lang) + '"' : ''}>${esc(L.chip)}</span>`;
     chipEl.classList.toggle('rtl', L.dir === 'rtl');
     chipEl.dataset.layout = L.id;
     chipEl.dataset.tip = app.t('Keyboard: {layout}', { layout: app.t(L.title) });
@@ -236,6 +238,7 @@
     }
     items.push({ sep: true },
       { label: current === 'en' ? app.t('Switch to {language}', { language: app.t(LAYOUTS[lastRtl].name) }) : app.t('Switch to English'), shortcut: 'Ctrl+Shift+K', checked: false, run: () => toggle() },
+      { label: app.t('Roman Urdu as you type (kitab → کتاب)'), checked: !!app.romanUrdu?.on?.(), run: () => app.commands.run('keyboard.romanUrdu') },
       { label: osk.isOpen() ? app.t('Hide the on-screen keyboard') : app.t('Show the on-screen keyboard'), checked: osk.isOpen(), run: () => osk.toggle() },
       { label: app.t('Keyboard options…'), checked: false, run: () => openOptions() },
       { note: app.t('Works without installing anything on your computer. Keys are read by their place on the keyboard.') });
@@ -395,6 +398,7 @@
       { type: 'col', items: [
         { type: 'small', command: 'keyboard.toggle', label: app.tm('Switch keyboard'), icon: 'mk-kbd-switch', showLabel: true },
         { type: 'small', command: 'keyboard.onScreen', label: app.tm('On-screen'), icon: 'mk-kbd-osk', showLabel: true },
+        { type: 'small', command: 'keyboard.romanUrdu', label: app.tm('Roman Urdu'), icon: 'mk-kbd-roman', showLabel: true },
       ] },
     ] });
   }
@@ -419,6 +423,8 @@
       box.append(sw('keyboard.everywhere', false, app.t('Also type in search boxes and dialogs'), app.t('Off: only the document uses the keyboard, so the command search (Alt+Q) and Find stay in English letters.')));
       box.append(sw('keyboard.onScreen', false, app.t('Show the on-screen keyboard'), app.t('Keys with their letters at the bottom of the window. Click a key to type it.'), v => (v ? osk.open() : osk.close())));
     }
+    if (sw) box.append(sw('keyboard.romanUrdu', false, app.t('Roman Urdu as you type'), app.t('Type Urdu in Latin letters; each word becomes Urdu script when it ends.')));
+    try { app.mixedSelect?.renderOption?.(box, row); } catch (e) { console.warn(e); }
     const note = document.createElement('small'); note.className = 'mk-kbd-about';
     note.textContent = app.t('Already have an Urdu, Arabic or Persian keyboard on your computer? Keep English here and use yours: Markooj never changes keys that already type these letters.');
     box.append(note);
@@ -442,7 +448,7 @@
   app.keyboards = {
     layouts: () => ORDER.map(id => ({ ...LAYOUTS[id], keys: LAYOUTS[id].keys ? { ...LAYOUTS[id].keys } : null })),
     get: id => (LAYOUTS[id] ? { ...LAYOUTS[id] } : null),
-    current: () => current, lastRtl: () => lastRtl, isRtl, set: setLayout, toggle, charFor, mapKey, insertText, openMenu, menuItems, openOptions, renderOptions,
+    current: () => current, lastRtl: () => lastRtl, isRtl, set: setLayout, toggle, charFor, mapKey, insertText, openMenu, menuItems, openOptions, renderOptions, repaint: () => paintChip(),
     onScreen: osk,
   };
 
@@ -558,7 +564,7 @@
         if (app.tooltips?.info) A(app.tooltips.info(id)?.title, id + ' ScreenTip');
       }
       const el = document.createElement('div'); renderOptions(el);
-      A(el.querySelectorAll('select').length === 2 && /Typing keyboard/.test(el.textContent) && /Ctrl\+Shift\+K/.test(el.textContent), 'Options: keyboard rows');
+      A(el.querySelectorAll('select').length === 2 + (app.mixedSelect ? 1 : 0) && /Typing keyboard/.test(el.textContent) && /Ctrl\+Shift\+K/.test(el.textContent), 'Options: keyboard rows');
       const items = menuItems(); A(items.filter(i => i.label).length >= 7 && items.some(i => i.shortcut === 'Ctrl+Shift+K'), 'chip menu');
     } finally { setLayout(k0, { quiet: true }); }
   });

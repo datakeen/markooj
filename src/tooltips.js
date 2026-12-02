@@ -368,7 +368,7 @@
   document.addEventListener('focusout', e => { if (target && e.target === target) hide(); });
   document.addEventListener('mousedown', () => hide(), true);
   document.addEventListener('keydown', e => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) hide(); }, true);
-  document.addEventListener('scroll', () => { if (visible || timer) hide(); }, true);
+  document.addEventListener('scroll', e => { if ((visible || timer) && (!target || e.target === document || e.target.contains?.(target))) hide(); }, true);
   addEventListener('blur', hide);
   addEventListener('resize', hide);
 

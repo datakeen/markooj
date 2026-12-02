@@ -216,7 +216,8 @@
     },
     async saveAs(doc = docs.active(), opts = {}) {
       if (!doc || doc.kind !== 'markdown') return false;
-      const base = (doc.path || doc.title).replace(/\.[^.\\/]+$/, '');
+      const proj = !doc.path && app.project?.dirFor?.(doc); // an unsaved document with a project folder saves there
+      const base = (doc.path || (proj ? proj.replace(/[\\/]+$/, '') + (proj.includes('\\') ? '\\' : '/') + doc.title : doc.title)).replace(/\.[^.\\/]+$/, '');
       const out = await mk.invoke('save-dialog', { defaultPath: (opts.copy ? app.t('{name} (copy)', { name: base }) : base) + '.md', filters: [{ name: 'Markdown', extensions: ['md', 'markdown'] }, { name: app.t('Text@@file type'), extensions: ['txt'] }] });
       if (!out) return false;
       const prev = { path: doc.path, convertedFrom: doc.convertedFrom, ext: doc.ext, title: doc.title, mtime: doc.mtime };

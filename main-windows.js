@@ -113,6 +113,8 @@ module.exports = function init(ctx) {
     for (const m of e.members) if (m !== ev.sender.id) send(m, 'win-doc-saved', { key: e.key, path: e.path, title: e.title, savedText: e.savedText, mtime: e.mtime, ext: o.ext || null });
     return true;
   });
+  // every document open in any Markooj window (View Side by Side lists the ones in other windows too)
+  ipcMain.handle('win-docs', ev => [...entries.values()].map(e => ({ key: e.key, title: e.title, path: e.path, here: e.members.has(ev.sender.id), windows: e.members.size })));
   ipcMain.handle('win-doc-leave', (ev, key) => { const e = entries.get(String(key)); if (e) leave(e, ev.sender.id); return true; });
   // Closing: a window may leave a shared document to another window only when that window is not closing too
   // ("Close all windows" on the taskbar, signing out, Cmd+Q close every window at once). Main answers one window at a
@@ -219,6 +221,13 @@ module.exports = function init(ctx) {
     if (!ctx.SMOKE) throw new Error('Only available in a test run.');
     const wc = wcOf(id); if (!wc) throw new Error('No window ' + id);
     return wc.executeJavaScript(String(js), true);
+  });
+  // the test window's own bounds, read or set back (Arrange All tiles the main window; the next tests need its size)
+  ipcMain.handle('win-smoke-bounds', (ev, b) => {
+    if (!ctx.SMOKE) throw new Error('Only available in a test run.');
+    const w = BrowserWindow.fromWebContents(ev.sender); if (!alive(w)) return null;
+    if (b && b.width && b.height) { if (w.isMaximized()) w.unmaximize(); w.setBounds({ x: b.x, y: b.y, width: b.width, height: b.height }); }
+    return w.getBounds();
   });
   ipcMain.handle('win-smoke-close', (_ev, id) => {
     if (!ctx.SMOKE) throw new Error('Only available in a test run.');

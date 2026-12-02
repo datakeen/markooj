@@ -569,7 +569,6 @@
   "Hide aarab": "Ocultar sinais vocálicos",
   "Show the text without aarab in Read mode and the Simple mode preview, for easy reading. The file keeps its marks. Click again to show them.": "Mostre o texto sem sinais vocálicos no modo de leitura e na visualização do modo simples, para facilitar a leitura. O arquivo mantém os sinais. Clique novamente para mostrá-los.",
   "Add aarab from the word list": "Adicionar sinais vocálicos pela lista de palavras",
-  "Add aarab to the words of the selection (or the whole document) that the Urdu, Arabic or Punjabi word list knows with exactly one reading. Words with several readings stay as typed.": "Adicione sinais vocálicos às palavras da seleção (ou do documento inteiro) que a lista de palavras de urdu, árabe ou punjabi conhece com exatamente uma leitura. Palavras com várias leituras ficam como foram digitadas.",
   "From the selection, or the whole document when nothing is selected. Undo brings them back.": "Da seleção ou do documento inteiro, quando nada estiver selecionado. Desfazer traz os sinais de volta.",
   "Every mark in the document; code stays as it is.": "Todos os sinais do documento; o código continua como está.",
   "Read mode shows the text without aarab. The file keeps them.": "O modo de leitura mostra o texto sem sinais vocálicos. O arquivo continua com eles.",

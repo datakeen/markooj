@@ -333,7 +333,11 @@
     const bFav = el('button', { type: 'button', class: 'mkeq-ghost', title: app.t('Add to favorites (Alt+F)'), 'aria-label': app.t('Add to favorites'), 'aria-pressed': 'false' }, svg('star'));
     const bKb = el('button', { type: 'button', class: 'mkeq-ghost', title: app.t('Math keyboard on screen (Alt+K)'), 'aria-label': app.t('Math keyboard'), 'aria-pressed': 'false' }, svg('kb') + `<span class="lbl">${app.th('Keyboard')}</span>`);
     const bHelp = el('button', { type: 'button', class: 'mkeq-ghost', title: app.t('Typing shortcuts (Alt+H)'), 'aria-label': app.t('Typing shortcuts'), 'aria-pressed': 'false' }, svg('help'));
-    head.append(h3, bFav, bHelp, bKb, seg);
+    // Draw a symbol (PLAN-v6 items 84, 85): the recognized command goes into this equation
+    const bDraw = el('button', { type: 'button', class: 'mkeq-ghost', title: app.t('Draw a symbol…'), 'aria-label': app.t('Draw a symbol…') }, `<svg class="i"><use href="#mk-draw"/></svg><span class="lbl">${app.th('Draw')}</span>`);
+    bDraw.addEventListener('mousedown', e => e.preventDefault());
+    bDraw.addEventListener('click', () => app.drawSymbol?.open?.({ into: cmd => insertTpl(cmd) }));
+    head.append(h3, bFav, bHelp, bKb, bDraw, seg);
 
     const tabs = el('div', { class: 'mkeq-tabs', role: 'tablist', 'aria-label': app.t('Equation palettes') });
     const ink = el('span', { class: 'ink' });

@@ -762,6 +762,20 @@
     { group: app.tm('Python') },
     { name: 'Pyodide', what: app.tm('Python macros, offline'), license: 'MPL-2.0', url: 'https://pyodide.org', file: 'pyodide-LICENSE.txt', npm: 'pyodide' },
     { name: 'CPython', what: app.tm('Python itself, inside Pyodide'), license: 'PSF-2.0', url: 'https://www.python.org', file: 'cpython-LICENSE.txt' },
+    { name: 'SymPy', what: app.tm('Math with equations: solve, differentiate, integrate, units'), license: 'BSD-3-Clause', url: 'https://www.sympy.org', file: 'sympy-LICENSE.txt', ver: /\*\*SymPy\*\* ([\w.]+)/ },
+    { name: 'mpmath', what: app.tm('Exact numbers for SymPy'), license: 'BSD-3-Clause', url: 'https://mpmath.org', file: 'mpmath-LICENSE.txt', ver: /\*\*mpmath\*\* ([\w.]+)/ },
+    { name: 'NumPy', what: app.tm('Numbers in code blocks and the playground'), license: 'BSD-3-Clause', url: 'https://numpy.org', file: 'numpy-LICENSE.txt', ver: /\*\*NumPy\*\* ([\w.]+)/ },
+    { name: 'Matplotlib', what: app.tm('Plots in code blocks and the playground'), license: 'Matplotlib License (PSF-based)', url: 'https://matplotlib.org', file: 'matplotlib-LICENSE.txt', ver: /\*\*Matplotlib\*\* ([\w.]+)/ },
+    { name: 'contourpy', what: app.tm('Used by Matplotlib'), license: 'BSD-3-Clause', url: 'https://github.com/contourpy/contourpy', file: 'contourpy-LICENSE.txt', ver: /\*\*contourpy\*\* ([\w.]+)/ },
+    { name: 'cycler', what: app.tm('Used by Matplotlib'), license: 'BSD-3-Clause', url: 'https://github.com/matplotlib/cycler', file: 'cycler-LICENSE.txt', ver: /\*\*cycler\*\* ([\w.]+)/ },
+    { name: 'fontTools', what: app.tm('Used by Matplotlib'), license: 'MIT', url: 'https://github.com/fonttools/fonttools', file: 'fonttools-LICENSE.txt', ver: /\*\*fontTools\*\* ([\w.]+)/ },
+    { name: 'kiwisolver', what: app.tm('Used by Matplotlib'), license: 'BSD-3-Clause', url: 'https://github.com/nucleic/kiwi', file: 'kiwisolver-LICENSE.txt', ver: /\*\*kiwisolver\*\* ([\w.]+)/ },
+    { name: 'packaging', what: app.tm('Used by Matplotlib'), license: 'Apache-2.0 or BSD-2-Clause', url: 'https://github.com/pypa/packaging', file: 'packaging-LICENSE.txt', ver: /\*\*packaging\*\* ([\w.]+)/ },
+    { name: 'Pillow', what: app.tm('Used by Matplotlib'), license: 'MIT-CMU', url: 'https://python-pillow.org', file: 'Pillow-LICENSE.txt', ver: /\*\*Pillow\*\* ([\w.]+)/ },
+    { name: 'pyparsing', what: app.tm('Used by Matplotlib'), license: 'MIT', url: 'https://github.com/pyparsing/pyparsing', file: 'pyparsing-LICENSE.txt', ver: /\*\*pyparsing\*\* ([\w.]+)/ },
+    { name: 'python-dateutil', what: app.tm('Used by Matplotlib'), license: 'Apache-2.0 and BSD-3-Clause', url: 'https://github.com/dateutil/dateutil', file: 'python-dateutil-LICENSE.txt', ver: /\*\*python-dateutil\*\* ([\w.]+)/ },
+    { name: 'pytz', what: app.tm('Used by Matplotlib'), license: 'MIT', url: 'https://pythonhosted.org/pytz/', file: 'pytz-LICENSE.txt', ver: /\*\*pytz\*\* ([\w.]+)/ },
+    { name: 'six', what: app.tm('Used by Matplotlib'), license: 'MIT', url: 'https://github.com/benjaminp/six', file: 'six-LICENSE.txt', ver: /\*\*six\*\* ([\w.]+)/ },
     { group: app.tm('Writing Assistant and languages') },
     { name: 'Harper', what: app.tm('Grammar checking'), license: 'Apache-2.0', url: 'https://github.com/automattic/harper', file: 'harper-LICENSE.txt', ver: /^###\s+Harper.*?([\d.]+)\s*$/m },
     { name: 'nspell', what: app.tm('Spelling'), license: 'MIT', url: 'https://github.com/wooorm/nspell', file: 'nspell-LICENSE.txt', npm: 'nspell' },
@@ -903,6 +917,52 @@
     return app.ui.dialog({ title: app.t('Tutorials'), icon: 'mkh-i-tour', wide: true, body, buttons: [{ label: app.t('Close'), value: null, primary: true }], onOpen: (_b, close) => { closeFn = close; } });
   }
 
+  // ---- Help → Markooj folders (PLAN-v6 item 89) ----
+  const FOLDER_INFO = {
+    program: [app.tm('Program'), app.tm('Markooj itself. Updates replace it, so keep your own files elsewhere.')],
+    styles: [app.tm('Citation styles'), app.tm('APA, IEEE and the other bibliography styles that come with Markooj.')],
+    licenses: [app.tm('Licenses'), app.tm('The license texts of Markooj and the parts it is built on.')],
+    user: [app.tm('Your Markooj folder'), app.tm('Everything below lives here. Updates keep it.')],
+    settings: [app.tm('Settings'), app.tm('All your options, in one file.')],
+    recovery: [app.tm('Recovered text'), app.tm('Text saved automatically, for File → Info → Recover unsaved text.')],
+    macros: [app.tm('Macros'), app.tm('Your Python and JavaScript macros.')],
+    addons: [app.tm('Add-ins'), app.tm('The add-ins you installed.')],
+    langpacks: [app.tm('Language packs'), app.tm('Spelling and writing checks for Urdu, Arabic, Punjabi and Persian.')],
+    features: [app.tm('Optional features'), app.tm('Pandoc, the DjVu tools and Python, if you downloaded them.')],
+    samples: [app.tm('Sample documents'), app.tm('Your copies of the sample documents you opened.')],
+    templates: [app.tm('Your templates'), app.tm('Documents you saved with File → Save as template. They appear in File → New.')],
+  };
+  async function foldersDialog() {
+    let rows = [];
+    try { rows = await mk.invoke('app-folders'); } catch (e) { toast(app.t('Restart Markooj, then open Help → Markooj folders again.'), { kind: 'warn' }); return; }
+    const body = h('div', { class: 'mkh-folders' });
+    const group = (g, title) => {
+      body.append(h('h4', { text: title }));
+      for (const r of rows.filter(x => x.group === g)) {
+        const [name, desc] = FOLDER_INFO[r.id] || [r.id, ''];
+        const openB = h('button', { type: 'button', class: 'mkh-fbtn', text: r.file ? app.t('Show') : app.t('Open') });
+        openB.addEventListener('click', () => (r.file ? mk.invoke('reveal', r.path) : mk.invoke('open-folder', r.path)).catch(e => app.ui.fail?.(e, { lead: app.t('Open the folder yourself in your file manager: {path}', { path: r.path }) })));
+        const copyB = h('button', { type: 'button', class: 'mkh-fbtn', text: app.t('Copy path') });
+        copyB.addEventListener('click', () => copyText(r.path, app.t('Path copied')));
+        body.append(h('div', { class: 'mkh-frow' + (r.exists ? '' : ' empty') },
+          h('div', { class: 'mkh-ft' }, h('b', { text: app.t(name) }), h('small', { text: app.t(desc) }), h('code', { text: r.path.length > 72 ? r.path.slice(0, 24) + '…' + r.path.slice(-46) : r.path, title: r.path, dir: 'ltr' })),
+          h('div', { class: 'mkh-fa' }, openB, copyB)));
+      }
+    };
+    group('user', app.t('Your files'));
+    group('program', app.t('Program files'));
+    const help = h('div', { class: 'mkh-frow' },
+      h('div', { class: 'mkh-ft' }, h('b', { text: app.t('Help pages') }), h('small', { text: app.t('The help is inside the program, so it works offline: press F1 to read it. To keep the pages as Markdown files, export them.') })),
+      h('div', { class: 'mkh-fa' }));
+    const expB = h('button', { type: 'button', class: 'mkh-fbtn', text: app.t('Export help as files…') });
+    expB.addEventListener('click', async () => {
+      try { const r = await mk.invoke('help-export'); if (r) toast(app.t('The help pages are saved in {folder}', { folder: r.folder }), { kind: 'ok', actions: [{ label: app.t('Open folder'), run: () => mk.invoke('open-folder', r.folder) }] }); }
+      catch (e) { app.ui.fail?.(e, { lead: app.t('Pick another folder: Markooj could not write there.') }); }
+    });
+    help.lastChild.append(expB); body.append(help);
+    return app.ui.dialog({ title: app.t('Markooj folders'), icon: 'open', wide: true, body, buttons: [{ label: app.t('Close'), value: null, primary: true }] });
+  }
+
   // =====================================================================
   //  Commands, ribbon tab, File → Help
   // =====================================================================
@@ -919,6 +979,7 @@
     'help.whatsNew': { label: app.tm('What’s New'), icon: 'mkh-i-new', description: app.tm('What changed in this version of Markooj.'), run: () => whatsNew() },
     'help.reportProblem': { label: app.tm('Report a Problem'), icon: 'mkh-i-bug', description: app.tm('Opens a new issue on GitHub in your browser, where you can describe what went wrong.'), run: () => reportProblem() },
     'help.projectPage': { label: app.tm('Project Page'), icon: 'mkh-i-home', description: app.tm('The Markooj page on GitHub: downloads, source code and news. Opens in your browser.'), run: () => projectPage() },
+    'help.folders': { label: app.tm('Markooj folders'), icon: 'open', description: app.tm('Where Markooj keeps its program files and your own files (settings, macros, add-ins, recovered text), each with Open and Copy path.'), run: () => foldersDialog() },
     'help.about': { label: app.tm('About Markooj'), icon: 'mkh-i-about', description: app.tm('Version, copyright, license and the projects Markooj is built on.'), run: () => about() },
   };
   for (const [id, c] of Object.entries(CMDS)) {
@@ -941,6 +1002,7 @@
     { type: 'col', items: [
       { type: 'small', command: 'help.projectPage', label: app.tm('Project Page'), icon: 'mkh-i-home', showLabel: true },
       { type: 'small', command: 'help.checkTools', label: app.tm('Check Tools'), icon: 'mkh-i-tools', showLabel: true },
+      { type: 'small', command: 'help.folders', label: app.tm('Markooj folders'), icon: 'open', showLabel: true },
     ] },
   ] });
   app.ribbon.addGroup('help', { id: 'help-about', label: app.tm('About'), order: 40, items: [
@@ -1001,6 +1063,19 @@
     if (ok) ok.click(); else document.querySelector('.dlg.show')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await sleep(320);
   };
+  T.register('help: Markooj folders lists program and user folders with Open and Copy path', async () => {
+    const rows = await mk.invoke('app-folders');
+    const by = id => rows.find(r => r.id === id);
+    A(by('settings') && /settings.json$/.test(by('settings').path) && by('settings').file, 'settings file listed: ' + JSON.stringify(by('settings')));
+    A(by('user') && by('user').exists && by('program') && by('program').exists, 'program and user folders exist');
+    A(['recovery', 'macros', 'addons', 'langpacks', 'features', 'samples', 'styles', 'licenses'].every(id => by(id)), 'every folder listed');
+    const done = app.commands.run('help.folders');
+    const dlg = await waitDlg(/Markooj folders/);
+    A(dlg && dlg.querySelectorAll('.mkh-frow').length === rows.length + 1, 'one row per folder, plus the help pages');
+    A(/Export help as files/.test(dlg.textContent), 'help export offered');
+    await shot('help-folders');
+    await closeTopDialog(); await done;
+  });
   T.register('help: Help tab sits after Add-ins and every Help command has a ScreenTip', async () => {
     const tabs = app.ribbon.tabs().filter(t => !t.contextual).map(t => t.id);
     A(tabs.includes('help'), 'Help tab registered');
@@ -1121,4 +1196,5 @@
     await shot('help-about');
     app.backstage.close(); await sleep(300);
   });
+  { const st = document.createElement('style'); st.textContent = '.mkh-folders h4{margin:14px 0 6px;font-size:12px;color:var(--text-3);font-weight:600}.mkh-folders h4:first-child{margin-top:0}.mkh-frow{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:.5px solid var(--line)}.mkh-frow.empty{opacity:.6}.mkh-ft{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mkh-ft small{color:var(--text-2)}.mkh-ft code{font-size:11.5px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:isolate}.mkh-fa{display:flex;gap:6px;flex:none}.mkh-fbtn{border:.5px solid var(--line);background:var(--surface);color:var(--text);border-radius:7px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}.mkh-fbtn:hover{background:var(--hover)}'; document.head.append(st); }
 })();

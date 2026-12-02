@@ -122,6 +122,17 @@ html.mk-ui-rtl body.mk-split .mk-split-host{direction:ltr}
    only sideways (overflow-x:clip), so marks above and below the letters always show. */
 html:is(.mk-ui-font-cjk-sc,.mk-ui-font-cjk-jp) .big > span{line-height:1.3}
 html:is(.mk-ui-font-naskh,.mk-ui-font-naskh-nastaliq) .big > span{line-height:1.45}
-html:is(.mk-ui-font-cjk-sc,.mk-ui-font-cjk-jp,.mk-ui-font-naskh,.mk-ui-font-naskh-nastaliq) :is(.select > span,.mi .mi-label,.dtab .name,.ritem .rinfo b,.ritem .rinfo small,.palette .pi .pl,.palette .pi .ph,.mkw-goals span,.mkw-i-txt,.mkt-count,.mk-i18n-chip-t,.mk-split-label b,.mk-split-doc .t,.sty .n,.doc-title .t,.oitem,.mk-osk-note,.mks-facts dd,.mk-split-item small,.mk-dt-ex){line-height:1.7}
+html:is(.mk-ui-font-cjk-sc,.mk-ui-font-cjk-jp,.mk-ui-font-naskh,.mk-ui-font-naskh-nastaliq,.mk-ui-font-nastaliq) :is(.select > span,.mi .mi-label,.dtab .name,.ritem .rinfo b,.ritem .rinfo small,.palette .pi .pl,.palette .pi .ph,.mkw-goals span,.mkw-i-txt,.mkt-count,.mk-i18n-chip-t,.mk-split-label b,.mk-split-doc .t,.sty .n,.doc-title .t,.oitem,.mk-osk-note,.mks-facts dd,.mk-split-item small,.mk-dt-ex){line-height:1.7}
 /* uppercase small captions are a Latin habit; scripts without capitals keep their normal letter spacing */
-html:is(.mk-ui-font-cjk-sc,.mk-ui-font-cjk-jp,.mk-ui-font-naskh,.mk-ui-font-naskh-nastaliq) :is(.side-h h5,.vtabs h6,.pop h6,.palette h6,.kb-group,.mkh-sec,.mkw-c-cat,.mkw-th-res h4,.mk-mdpeek .mp-t){letter-spacing:0}
+html:is(.mk-ui-font-cjk-sc,.mk-ui-font-cjk-jp,.mk-ui-font-naskh,.mk-ui-font-naskh-nastaliq,.mk-ui-font-nastaliq) :is(.side-h h5,.vtabs h6,.pop h6,.palette h6,.kb-group,.mkh-sec,.mkw-c-cat,.mkw-th-res h4,.mk-mdpeek .mp-t){letter-spacing:0}
+
+/* Urdu and Punjabi (Shahmukhi) read the interface in Nastaliq, the script local readers prefer (PLAN-v6 item 86).
+   Latin letters and digits fall through to the system font (the Nastaliq font covers Arabic script only). Nastaliq is
+   tall and sits low, so text gets taller lines below, and labels in fixed-height places get a little smaller type. */
+html.mk-ui-font-nastaliq{--font:"Noto Nastaliq Urdu",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--mk-ui-heading-font:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif}
+html.mk-ui-font-nastaliq :is(.bs-page > h2,.opt-sec-title,.mkwel-head h1,.mkwel-head h2,.mk-i18n-heading){font-family:var(--mk-ui-heading-font);line-height:2.1;font-weight:400}
+html.mk-ui-font-nastaliq :is(.rtab,.group .glabel,.dtab .name,.mi .mi-label,.status,.toast,.btn,button){line-height:1.9}
+/* the large ribbon buttons keep their 62px: two lines of slightly smaller Nastaliq fit under the icon */
+html.mk-ui-font-nastaliq .big{gap:2px}
+html.mk-ui-font-nastaliq .big > span{font-size:10px;line-height:1.65}
+html.mk-ui-font-nastaliq .group .glabel{font-size:10px;padding-top:0}

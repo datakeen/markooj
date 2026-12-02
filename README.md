@@ -31,6 +31,7 @@ Markooj is for them:
 - **Word habits that just work:** undo one step at a time, Format Painter, Styles, Find and Replace, Change Case (with APA and Chicago Title Case), Grow and Shrink Font, AutoCorrect, smart quotes, paste from Word with its formatting, drag-and-drop pictures.
 - **"What's this in Markdown?"** (Ctrl+Shift+/) shows the Markdown behind any selection, so you learn as you go.
 - **Tabs for many documents**, at the top, the bottom or the left, an outline of your headings, zoom, focus mode, typewriter scrolling, and light and dark themes.
+- **Start from a template** (File → New): about 30 documents with sample text, from a research article in IMRaD form, a review, a thesis chapter and a proposal to blog posts, LinkedIn posts, a cover letter, a response to reviewers, a CV and an exam paper with its solution key. Papers come with their references. Save your own documents as templates too.
 
 ![Word mode with numbered equations on the page](docs/images/word-mode.png)
 
@@ -39,6 +40,9 @@ Markooj is for them:
 - **A visual equation editor** that also speaks LaTeX, both kept in step: palettes for fractions, roots, big operators, brackets, matrices with a size picker, accents, Greek letters, arrows and units; typing shortcuts such as `/` for a fraction and `alpha` for α; an on-screen math keyboard; recent and favorite equations.
 - **Inline and display math**, with a Numbered switch and a label.
 - **Math macros:** define `\R` once for ℝ and use it everywhere. Paste `\newcommand` lines straight from a LaTeX preamble; a gallery of examples shows what each one does.
+- **Math with your equations:** right-click an equation to simplify, solve, differentiate or integrate it (calculus written in the equation works too), check that its units agree, turn it into a Python function that stays linked to it, or test it against a table of measurements. It runs offline with SymPy.
+- **Graph this equation:** draw it against any variable, with sliders for the others and several curves at once, next to your measured points, and insert the graph as a numbered figure.
+- **LaTeX completion** in every place you type math, with each symbol shown as it will look, and **Draw a symbol** when you don't know its name.
 
 ![The equation editor, with visual input and LaTeX side by side](docs/images/equations.png)
 
@@ -56,6 +60,7 @@ Markooj is for them:
 - **Wrong prepositions**, the slips that are easy to make when you write in your second language: *discuss about*, *comprise of*, *different than*, *married with* and many more.
 - **Every card says why**, with a wrong and a right example. Accept, dismiss, ignore the rule, or add the word to your dictionary. A writing score, goals for audience, formality and domain (academic, general or business), and an F7 dialog like Word's Editor.
 - **Synonyms** on a double-click and a **Thesaurus** (Shift+F7), from WordNet. Optional word completion as you type.
+- **Journal check** (Review → Journal check) before you submit: abstract and text length, keywords, required sections, highlights, numbers of figures and tables, picture resolution and citations without a reference, against typical Elsevier, Springer, IEEE, ASCE or MDPI requirements that you can change.
 - It never changes your text by itself, and it runs entirely on your computer.
 
 ![The Writing Assistant with a Why? card open](docs/images/writing-assistant.png)
@@ -74,6 +79,8 @@ Markooj is made for English (US and UK built in) and works with every left-to-ri
 
 - **Right-to-left writing** with each paragraph finding its own direction, **Right-to-left** and **Left-to-right** buttons on the Home tab like Word's, and a document language and direction that go into every export.
 - **Fonts included:** Noto Nastaliq Urdu (also used for Punjabi), Noto Naskh Arabic and Vazirmatn.
+- **Roman Urdu as you type:** write "main ghar ja raha hun" and get میں گھر جا رہا ہوں, word by word, with a numbered box of other spellings that learns your choices.
+- **Urdu and English in one sentence:** F8 selects the English phrase inside an Urdu sentence (then the sentence, then the paragraph), the Writing Assistant catches the slips of switching languages (a missing space between scripts, a dot where Urdu wants ۔, Roman words left in Urdu text), and aarab suggestions read the words around a word to pick its reading.
 - **Language packs** add spelling and writing checks. Install them from **File → Options → Language** or **File → Add-ins → Language packs**. Markooj downloads them from GitHub only when you ask, and checks every file before it installs anything.
 - **Full Urdu spelling** with about 95,000 words, and suggestions that know which Urdu letters sound or look alike.
 - **Spelling that stays quiet while the word lists grow.** For Arabic and Punjabi, only words that look like a typo of a known word are underlined, so you see few false alarms.
@@ -124,8 +131,9 @@ Files from other formats open as a new Markdown document, so the original is nev
 
 ### Automate it
 
-- **Macros in Python and JavaScript**, like VBA in Word. Python runs inside Markooj (Pyodide), offline, with its standard library; it is an optional feature of about 6 MB (File → Options → Features).
+- **Macros in Python and JavaScript**, like VBA in Word. Python runs inside Markooj (Pyodide), offline, with its standard library, SymPy, NumPy and Matplotlib; it is an optional feature of about 25 MB (File → Options → Features).
 - A **macro recorder**, a **macro editor** with an API reference and examples, a **Python console**, and shortcuts and ribbon buttons for your macros.
+- **Code blocks that run in the document:** a Run button on every Python and JavaScript block, with shared variables like a notebook and Matplotlib plots under the block. **Insert output** keeps the result in the document. A **Python playground** (Developer → Playground) with exercises is there for practice.
 - **Add-ins** add commands, ribbon buttons, Markdown features, status bar items, settings or a new export format. Find them in the add-in store (below), or write your own: see [docs/ADDINS.md](docs/ADDINS.md).
 
 ![A Python macro in the Macro Editor, with its output](docs/images/developer.png)
@@ -180,6 +188,8 @@ Markooj has no account, no cloud, no analytics and no tracking. Your documents, 
 - when you turn on **Load pictures from the web** for documents that show pictures from other websites (off by default);
 - when you click a web link, which opens in your browser.
 
+The website (not the app) counts visits with [GoatCounter](https://www.goatcounter.com), without cookies or personal data.
+
 More in [Privacy](docs/help/privacy.md).
 
 ## Build from source
@@ -198,7 +208,7 @@ npm start
 
 ## What is new, and what is next
 
-Version 1.2.0 speaks 11 languages: the menus, ribbon, dialogs and messages come in English, Chinese (Simplified), Urdu, Roman Urdu, Punjabi (Shahmukhi), Japanese, Arabic, Swedish, Spanish, French and Portuguese (Brazil), chosen in the installer and switched any time from the status bar. It also installs at about half the size, with Pandoc, the DjVu tools and Python macros as optional features, and adds split and side-by-side windows, rulers and guides, built-in Urdu, Arabic, Persian and Punjabi keyboards, and tables pasted from Word and Excel. Every release is listed in [CHANGELOG.md](CHANGELOG.md). Where Markooj is heading is in [ROADMAP.md](ROADMAP.md).
+Version 2.0.0 brings math to your equations (calculus, unit checks, graphs and linked Python code), code blocks that run in the document with NumPy and Matplotlib, a templates gallery, LaTeX completion and Draw a symbol, a journal check before you submit, Roman Urdu as you type, and selection and grammar checks made for mixed Urdu and English. It also fits the ribbon to the window like Word, saves figures as pictures at the resolution you choose, and gives documents a project folder. Every release is listed in [CHANGELOG.md](CHANGELOG.md). Where Markooj is heading is in [ROADMAP.md](ROADMAP.md).
 
 ## Feedback and contributing
 
@@ -248,7 +258,8 @@ Markooj includes other open-source software, and each part keeps its own license
 - **Urdu spelling:** Urdu word list from the Urdu Spell Checker v1.0 by the Center for Language Engineering (CLE), KICS, UET Lahore (originally CRULP), used under the GNU GPL v3. Source: [cle.org.pk](https://www.cle.org.pk/software/langproc/spellcheck.htm). It comes in the Urdu language pack, which you download separately.
 - **Math and diagrams:** [KaTeX](https://katex.org) (MIT), [MathLive](https://mathlive.io) (MIT) and [Mermaid](https://mermaid.js.org) (MIT).
 - **Markdown and documents:** [markdown-it](https://github.com/markdown-it/markdown-it) and its plugins (MIT), [Turndown](https://github.com/mixmark-io/turndown) (MIT), [DOMPurify](https://github.com/cure53/DOMPurify) (MPL-2.0 or Apache-2.0), [highlight.js](https://highlightjs.org) (BSD-3-Clause), [pdf.js](https://mozilla.github.io/pdf.js/) (Apache-2.0), [pdf-lib](https://pdf-lib.js.org) (MIT), [mammoth](https://github.com/mwilliamson/mammoth.js) (BSD-2-Clause), [html-to-docx](https://github.com/privateOmega/html-to-docx) (MIT), [JSZip](https://stuk.github.io/jszip/) (MIT) and [yaml](https://eemeli.org/yaml/) (ISC).
-- **Python:** [Pyodide](https://pyodide.org) (MPL-2.0), with CPython (PSF License).
+- **Python:** [Pyodide](https://pyodide.org) (MPL-2.0), with CPython (PSF License), [SymPy](https://www.sympy.org) and mpmath (BSD-3-Clause), [NumPy](https://numpy.org) (BSD-3-Clause) and [Matplotlib](https://matplotlib.org) (Matplotlib License) with contourpy, cycler, fontTools, kiwisolver, packaging, Pillow, pyparsing, python-dateutil, pytz and six (licenses in `licenses/`).
+- **Website:** visit counts by [GoatCounter](https://www.goatcounter.com) (EUPL-1.2).
 - **Fonts:** Noto Nastaliq Urdu and Noto Naskh Arabic by the Noto Project Authors, and Vazirmatn by the Vazirmatn Project Authors, all under the SIL Open Font License 1.1, from [Fontsource](https://fontsource.org).
 - **Citation styles:** APA, Chicago and IEEE from the [Citation Style Language](https://citationstyles.org) project (CC BY-SA 3.0).
 - **App:** [Electron](https://www.electronjs.org) and [electron-builder](https://www.electron.build) (MIT).

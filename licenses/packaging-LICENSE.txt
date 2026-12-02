@@ -1,0 +1,5 @@
+packaging 26.1 (from packaging-26.1-py3-none-any.whl, packaging-26.1.dist-info/licenses/LICENSE)
+
+This software is made available under the terms of *either* of the licenses
+found in LICENSE.APACHE or LICENSE.BSD. Contributions to this software is made
+under the terms of *both* these licenses.

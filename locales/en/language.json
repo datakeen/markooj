@@ -569,7 +569,6 @@
   "Hide aarab": "Hide aarab",
   "Show the text without aarab in Read mode and the Simple mode preview, for easy reading. The file keeps its marks. Click again to show them.": "Show the text without aarab in Read mode and the Simple mode preview, for easy reading. The file keeps its marks. Click again to show them.",
   "Add aarab from the word list": "Add aarab from the word list",
-  "Add aarab to the words of the selection (or the whole document) that the Urdu, Arabic or Punjabi word list knows with exactly one reading. Words with several readings stay as typed.": "Add aarab to the words of the selection (or the whole document) that the Urdu, Arabic or Punjabi word list knows with exactly one reading. Words with several readings stay as typed.",
   "From the selection, or the whole document when nothing is selected. Undo brings them back.": "From the selection, or the whole document when nothing is selected. Undo brings them back.",
   "Every mark in the document; code stays as it is.": "Every mark in the document; code stays as it is.",
   "Read mode shows the text without aarab. The file keeps them.": "Read mode shows the text without aarab. The file keeps them.",

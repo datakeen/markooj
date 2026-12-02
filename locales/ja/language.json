@@ -553,7 +553,6 @@
   "Hide aarab": "母音記号を非表示",
   "Show the text without aarab in Read mode and the Simple mode preview, for easy reading. The file keeps its marks. Click again to show them.": "閲覧モードとシンプル モードのプレビューで、読みやすいように母音記号なしで文字列を表示します。ファイル内の記号はそのままです。もう一度クリックすると表示されます。",
   "Add aarab from the word list": "単語リストから母音記号を追加",
-  "Add aarab to the words of the selection (or the whole document) that the Urdu, Arabic or Punjabi word list knows with exactly one reading. Words with several readings stay as typed.": "ウルドゥー語、アラビア語、パンジャーブ語の単語リストに読みが 1 つだけ登録されている単語に、母音記号を付けます（選択範囲、または文書全体）。読みが複数ある単語は入力したままです。",
   "From the selection, or the whole document when nothing is selected. Undo brings them back.": "選択範囲から（何も選択していない場合は文書全体から）削除します。「元に戻す」で復元できます。",
   "Every mark in the document; code stays as it is.": "文書内のすべての記号を削除します。コードはそのまま残ります。",
   "Read mode shows the text without aarab. The file keeps them.": "閲覧モードでは母音記号なしで表示されます。ファイル内の記号はそのままです。",

@@ -119,9 +119,35 @@ Choose which categories to show in File → Options → Writing → Show suggest
 
 **Fewer false alarms.** The passive-voice hint appears at most once per paragraph. It skips phrases that name a status, such as "is marked as" or "is known as", and time or condition clauses such as "when the file is opened". The comma hint appears only for three or more describing words in a row, and never for words that build on each other, such as "a big old red car". Unit names such as MB and min, and key names such as Ctrl, are not marked.
 
+### Urdu with English words
+
+In text that mixes Urdu and English, the Writing Assistant points out the slips that come with switching between them, each with a one-click fix:
+
+| Check | Wrong | Right |
+| --- | --- | --- |
+| Space between scripts | Manningکی | Manning کی |
+| Urdu full stop | استعمال کی. | استعمال کی۔ |
+| Urdu comma and question mark | ہم , وہ — کیا ہے? | ہم، وہ — کیا ہے؟ |
+| English article before an Urdu word | یہ the کتاب ہے | یہ کتاب ہے |
+| Two kinds of digits in one number | 20۲۵ | 2025 or ۲۰۲۵ |
+| Roman Urdu word left in Urdu text (Urdu and Punjabi documents) | یہ ki کتاب | یہ کی کتاب |
+
+These checks need Urdu letters next to the match, so English text is never affected, and they work without a language pack.
+
 ### What it skips
 
 Front matter, code, math, web and file addresses, citations, cross-references, comments and hidden notes are never checked. Words in another script than the document's language, such as Urdu words in an English document, are not marked as misspelled.
+
+## Journal check
+
+Before you submit a paper, click **Review → Journal check**. Markooj compares the document with a journal's usual requirements and lists what to look at:
+
+- the length of the title and the abstract, the number of keywords, and the length of the main text (without the abstract, references and statements);
+- required sections (for example Data availability or Conflicts of interest) and Highlights (3 to 5 bullet points of at most 85 characters);
+- the number of figures and tables, and pictures too small for print at the chosen DPI and column width;
+- citations without a reference.
+
+Choose a **Journal type** (typical Elsevier, Springer, IEEE, ASCE or MDPI papers, or General). These are typical numbers, not one journal's rules: check the journal's guide for authors and change the numbers in the table to match it. **Remember for this document** keeps your numbers in the document's front matter. Click a line to go to the place in the text.
 
 ## Synonyms and the Thesaurus
 

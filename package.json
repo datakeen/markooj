@@ -1,7 +1,7 @@
 {
   "name": "markooj",
   "productName": "Markooj",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "A calm, Word-like Markdown editor and viewer for researchers.",
   "homepage": "https://datakeen.github.io/markooj/",
   "bugs": {
@@ -58,6 +58,7 @@
       "docs/help/**",
       "CHANGELOG.md",
       "samples/sediment-transport/**",
+      "templates/**",
       "!**/*.map",
       "!**/*.d.ts",
       "!**/*.d.mts",

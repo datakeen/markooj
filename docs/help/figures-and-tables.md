@@ -10,6 +10,22 @@ Click **Insert → Picture**, drag a picture onto the page, or paste one. Markoo
 
 If the document has not been saved yet, the picture is stored inside the document itself. Keep the `assets` folder with the document when you move or share it.
 
+### A project folder
+
+In **File → Info → Project folder**, click **Set project folder…** to give a document a working folder for its project. Then pictures you paste or insert are saved in the project's pictures folder (`assets` unless you name it otherwise on the same card), Open, Save As and Export start there, and the link in your file stays relative, so the project can move as a whole. **Collect pictures** copies pictures the document links to from other folders (for example from another editor) into the pictures folder and updates the links.
+
+### Save a picture, equation or diagram as a file
+
+Right-click a picture, an equation or a diagram on the page and choose **Save as picture…**, or **Save all figures…** for every one in the document. Pick the format and settings:
+
+- **PNG, JPEG or TIFF** at the resolution you need: **300 DPI** for papers and print, 150 for slides, 96 for screens. The DPI is written into the file, so Word and journals print it at the right size. PNG and TIFF can have a transparent background.
+- **PDF**: text and lines stay sharp at any size. A good choice for journals and LaTeX.
+- **SVG** (diagrams and SVG pictures): sharp at any size and editable in Inkscape or Illustrator.
+- **EPS**: holds a picture at the chosen resolution, for journals that ask for EPS.
+- **Size**, **Colors** (color or grayscale) and **JPEG quality**. Markooj remembers your choices.
+
+Diagrams are saved in their light colors and equations in black, even when Markooj shows a dark theme.
+
 To give a picture a number and a caption, select it and click **References → Insert Caption** (Ctrl+Alt+Shift+C). It then shows as **Fig. 1.** with your caption, and you can refer to it anywhere. See [Numbering and cross-references](numbering-and-cross-references.md).
 
 Pictures from the web (links starting with `http`) are not loaded unless you allow it in File → Options → Privacy. See [Privacy](privacy.md).

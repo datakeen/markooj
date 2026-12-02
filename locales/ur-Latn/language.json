@@ -656,7 +656,6 @@
   "Hide aarab": "Aarab chhupayein",
   "Show the text without aarab in Read mode and the Simple mode preview, for easy reading. The file keeps its marks. Click again to show them.": "Aasaani se parhne ke liye Parhne ke mode aur Saada mode ki jhalak mein text aarab ke baghair dikhayein. File mein alamaat maujood rehti hain. Dobara click karne se woh phir nazar aayengi.",
   "Add aarab from the word list": "Alfaaz ki list se aarab lagayein",
-  "Add aarab to the words of the selection (or the whole document) that the Urdu, Arabic or Punjabi word list knows with exactly one reading. Words with several readings stay as typed.": "Chune hue hisse (ya poore document) ke un alfaaz par aarab lagayein jin ka Urdu, Arabi ya Punjabi alfaaz ki list mein theek ek talaffuz maujood hai. Kai talaffuz wale alfaaz waise hi rehte hain jaise likhe gaye.",
   "From the selection, or the whole document when nothing is selected. Undo brings them back.": "Chune hue hisse se, ya kuch na chuna ho to poore document se. “Wapas lein” inhein wapas le aata hai.",
   "Every mark in the document; code stays as it is.": "Document ki har alamat; code waisa hi rehta hai.",
   "Read mode shows the text without aarab. The file keeps them.": "Parhne ka mode text aarab ke baghair dikhata hai. File mein woh maujood rehte hain.",

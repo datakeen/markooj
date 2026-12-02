@@ -575,7 +575,6 @@
   "Hide aarab": "اعراب چھپائیں",
   "Show the text without aarab in Read mode and the Simple mode preview, for easy reading. The file keeps its marks. Click again to show them.": "آسانی سے پڑھنے کے لیے مطالعہ موڈ اور سادہ موڈ کے پیش منظر میں متن اعراب کے بغیر دکھائیں۔ فائل میں نشانات برقرار رہتے ہیں۔ انہیں دوبارہ دکھانے کے لیے پھر کلک کریں۔",
   "Add aarab from the word list": "الفاظ کی فہرست سے اعراب لگائیں",
-  "Add aarab to the words of the selection (or the whole document) that the Urdu, Arabic or Punjabi word list knows with exactly one reading. Words with several readings stay as typed.": "انتخاب (یا پوری دستاویز) کے ان الفاظ پر اعراب لگائیں جن کا اردو، عربی یا پنجابی الفاظ کی فہرست میں بالکل ایک ہی تلفظ ہے۔ ایک سے زیادہ تلفظ والے الفاظ جیسے لکھے ہیں ویسے ہی رہتے ہیں۔",
   "From the selection, or the whole document when nothing is selected. Undo brings them back.": "انتخاب سے، یا کچھ منتخب نہ ہو تو پوری دستاویز سے۔ کالعدم کرنے سے یہ واپس آ جاتے ہیں۔",
   "Every mark in the document; code stays as it is.": "دستاویز کا ہر نشان؛ کوڈ جوں کا توں رہتا ہے۔",
   "Read mode shows the text without aarab. The file keeps them.": "مطالعہ موڈ متن کو اعراب کے بغیر دکھاتا ہے۔ فائل میں وہ برقرار رہتے ہیں۔",

@@ -522,7 +522,6 @@
   "Hide aarab": "隐藏元音符号",
   "Show the text without aarab in Read mode and the Simple mode preview, for easy reading. The file keeps its marks. Click again to show them.": "在阅读模式和简易模式预览中显示不带元音符号的文本，便于阅读。文件仍保留这些符号。再次单击可重新显示。",
   "Add aarab from the word list": "从词表添加元音符号",
-  "Add aarab to the words of the selection (or the whole document) that the Urdu, Arabic or Punjabi word list knows with exactly one reading. Words with several readings stay as typed.": "为所选内容（或整篇文档）中的词添加元音符号，仅限乌尔都语、阿拉伯语或旁遮普语词表中只有一种读法的词。有多种读法的词保持原样。",
   "From the selection, or the whole document when nothing is selected. Undo brings them back.": "作用于所选内容；未选择内容时作用于整篇文档。撤消即可恢复。",
   "Every mark in the document; code stays as it is.": "文档中的所有符号；代码保持原样。",
   "Read mode shows the text without aarab. The file keeps them.": "阅读模式显示不带元音符号的文本。文件仍保留这些符号。",

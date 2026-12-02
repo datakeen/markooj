@@ -5,9 +5,9 @@
   "languages": [
     { "code": "en", "name": "English", "native": "English", "dir": "ltr", "intl": "en-US", "plural": "en", "font": "system", "completeness": 100 },
     { "code": "zh-CN", "name": "Chinese (Simplified)", "native": "简体中文", "dir": "ltr", "intl": "zh-CN", "plural": "zh", "font": "cjk-sc", "completeness": 100 },
-    { "code": "ur", "name": "Urdu", "native": "اردو", "dir": "rtl", "intl": "ur-PK", "plural": "ur", "font": "naskh-nastaliq", "completeness": 100 },
+    { "code": "ur", "name": "Urdu", "native": "اردو", "dir": "rtl", "intl": "ur-PK", "plural": "ur", "font": "nastaliq", "completeness": 100 },
     { "code": "ur-Latn", "name": "Roman Urdu", "native": "Roman Urdu", "dir": "ltr", "intl": "en-PK", "plural": "ur", "font": "system", "completeness": 100 },
-    { "code": "pnb", "name": "Punjabi (Shahmukhi)", "native": "پنجابی", "dir": "rtl", "intl": "ur-PK", "plural": "pa-Arab-PK", "font": "naskh-nastaliq", "completeness": 100 },
+    { "code": "pnb", "name": "Punjabi (Shahmukhi)", "native": "پنجابی", "dir": "rtl", "intl": "ur-PK", "plural": "pa-Arab-PK", "font": "nastaliq", "completeness": 100 },
     { "code": "ja", "name": "Japanese", "native": "日本語", "dir": "ltr", "intl": "ja-JP", "plural": "ja", "font": "cjk-jp", "completeness": 100 },
     { "code": "ar", "name": "Arabic", "native": "العربية", "dir": "rtl", "intl": "ar", "plural": "ar", "font": "naskh", "completeness": 100 },
     { "code": "sv", "name": "Swedish", "native": "Svenska", "dir": "ltr", "intl": "sv-SE", "plural": "sv", "font": "system", "completeness": 100 },

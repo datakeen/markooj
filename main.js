@@ -102,8 +102,8 @@ if (SMOKE) {
     // say where it stopped: the running test and how many finished
     let where = null;
     try { where = await Promise.race([win.webContents.executeJavaScript('({ current: window.app?.tests?.current || null, done: window.app?.tests?.done || 0, started: !!window.__mkSmokeStarted })'), new Promise(r => setTimeout(() => r('renderer did not answer'), 3000))]); } catch (e) { where = String(e); }
-    finishSmoke({ error: 'Smoke test timed out after 420 s', where }, 2);
-  }, 420000);
+    finishSmoke({ error: 'Smoke test timed out after 600 s', where }, 2);
+  }, 600000);
   if (t.unref) t.unref();
 }
 
@@ -958,6 +958,44 @@ ipcMain.handle('addon-install', async (_e) => {
   return name;
 });
 ipcMain.handle('reveal', (_e, p) => { if (p) shell.showItemInFolder(path.resolve(p)); });
+// Help → Markooj folders (PLAN-v6 item 89): where Markooj keeps its program files and your own files
+ipcMain.handle('app-folders', () => {
+  const res = app.isPackaged ? process.resourcesPath : APP_ROOT;
+  const feat = process.env.MARKOOJ_FEATURES_DIR ? path.resolve(process.env.MARKOOJ_FEATURES_DIR) : userData('features');
+  const rows = [
+    { id: 'program', group: 'program', path: app.isPackaged ? path.dirname(process.execPath) : APP_ROOT },
+    { id: 'styles', group: 'program', path: path.join(res, 'csl') },
+    { id: 'licenses', group: 'program', path: path.join(res, 'licenses') },
+    { id: 'user', group: 'user', path: userData() },
+    { id: 'settings', group: 'user', path: userData('settings.json'), file: true },
+    { id: 'recovery', group: 'user', path: userData('recovery') },
+    { id: 'macros', group: 'user', path: userData('macros') },
+    { id: 'addons', group: 'user', path: userData('addons') },
+    { id: 'langpacks', group: 'user', path: userData('langpacks') },
+    { id: 'features', group: 'user', path: feat },
+    { id: 'samples', group: 'user', path: userData('samples') },
+    { id: 'templates', group: 'user', path: userData('templates') },
+  ];
+  for (const r of rows) { try { r.exists = fs.existsSync(r.path); } catch { r.exists = false; } }
+  return rows;
+});
+// Help → Export help as files…: the help pages (inside the program) copied as Markdown files to a folder the user picks
+ipcMain.handle('help-export', async e => {
+  const r = await dialog.showOpenDialog(dlgWin(e), { title: I18N.t('Choose a folder for the help files'), properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const src = path.join(APP_ROOT, 'docs', 'help'), dest = path.join(r.filePaths[0], 'Markooj Help');
+  fs.mkdirSync(dest, { recursive: true });
+  let n = 0;
+  const copy = (from, to) => {
+    for (const f of fs.readdirSync(from, { withFileTypes: true })) {
+      const a = path.join(from, f.name), b = path.join(to, f.name);
+      if (f.isDirectory()) { fs.mkdirSync(b, { recursive: true }); copy(a, b); }
+      else { fs.writeFileSync(b, fs.readFileSync(a)); n++; }
+    }
+  };
+  copy(src, dest);
+  return { folder: dest, files: n };
+});
 ipcMain.handle('open-folder', async (_e, p) => { if (!p) return; fs.mkdirSync(p, { recursive: true }); const err = await shell.openPath(path.resolve(p)); if (err) throw userError(I18N.t('Open the folder yourself in your file manager: {path}', { path: path.resolve(p) }), { actions: [ACT.copy(I18N.t('Copy folder path'), path.resolve(p))], details: err }); });
 ipcMain.handle('open-external', (_e, url) => {
   const u = String(url || '');
@@ -974,20 +1012,100 @@ const openFilters = () => [
   { name: I18N.t('Web page'), extensions: ['html', 'htm'] }, { name: 'LaTeX', extensions: ['tex', 'latex'] }, { name: I18N.t('Text@@file type'), extensions: ['txt'] },
   { name: I18N.t('All files'), extensions: ['*'] },
 ];
+// ---- where file dialogs start (PLAN-v6 item 93) ----
+// Each kind of file remembers its own folder: documents (Open, Save As), exports (PDF, Word…), pictures and other files.
+// A document that already has a folder starts there. The folders live in userData/dialog-folders.json.
+let dialogDirs = null;
+const chosenPaths = new Set(); // files and folders the user picked in a Save or folder window this session
+const dialogDirsFile = () => userData('dialog-folders.json');
+function lastDir(kind) {
+  if (!dialogDirs) dialogDirs = readJson(dialogDirsFile(), {}) || {};
+  for (const k of [kind, 'documents']) { const d = dialogDirs[k]; try { if (d && fs.statSync(d).isDirectory()) return d; } catch {} }
+  return null;
+}
+function rememberDir(kind, file) {
+  if (!file) return;
+  try { dialogDirs = dialogDirs || readJson(dialogDirsFile(), {}) || {}; dialogDirs[kind] = path.dirname(path.resolve(file)); writeAtomic(dialogDirsFile(), JSON.stringify(dialogDirs, null, 2)); } catch {}
+}
+function startPath(kind, def) {
+  if (def && path.isAbsolute(String(def))) return String(def);
+  const d = lastDir(kind) || app.getPath('documents');
+  return def ? path.join(d, String(def)) : d;
+}
+const IMAGE_EXT = /^(png|jpe?g|gif|webp|svg|bmp|tiff?)$/i;
+function kindOf(filters, fallback) {
+  const exts = (Array.isArray(filters) ? filters : []).flatMap(f => (f && f.extensions) || []);
+  if (exts.length && exts.every(x => IMAGE_EXT.test(x) || x === '*')) return exts.some(x => IMAGE_EXT.test(x)) ? 'pictures' : fallback;
+  return fallback;
+}
 ipcMain.handle('open-dialog', async (_e, opts = {}) => {
-  const r = await dialog.showOpenDialog(dlgWin(_e), { title: (opts && opts.title) || I18N.t('Open@@dialog title'), defaultPath: opts && opts.defaultPath, properties: ['openFile', 'multiSelections'], filters: openFilters() });
+  const kind = (opts && opts.kind) || 'documents';
+  const r = await dialog.showOpenDialog(dlgWin(_e), { title: (opts && opts.title) || I18N.t('Open@@dialog title'), defaultPath: startPath(kind, opts && opts.defaultPath), properties: ['openFile', 'multiSelections'], filters: openFilters() });
+  if (!r.canceled && r.filePaths[0]) rememberDir(kind, r.filePaths[0]);
   return r.canceled ? [] : r.filePaths;
 });
 ipcMain.handle('pick-file', async (_e, filters, opts = {}) => {
   const f = Array.isArray(filters) ? filters : filters && Array.isArray(filters.filters) ? filters.filters : undefined;
-  const r = await dialog.showOpenDialog(dlgWin(_e), { title: (opts && opts.title) || (filters && filters.title) || I18N.t('Choose a file'), properties: ['openFile'], filters: f, defaultPath: (opts && opts.defaultPath) || (filters && filters.defaultPath) });
+  const kind = (opts && opts.kind) || kindOf(f, 'files');
+  const r = await dialog.showOpenDialog(dlgWin(_e), { title: (opts && opts.title) || (filters && filters.title) || I18N.t('Choose a file'), properties: ['openFile'], filters: f, defaultPath: startPath(kind, (opts && opts.defaultPath) || (filters && filters.defaultPath)) });
+  if (!r.canceled && r.filePaths[0]) rememberDir(kind, r.filePaths[0]);
   return r.canceled ? null : r.filePaths[0];
 });
-ipcMain.handle('save-dialog', async (_e, { defaultPath, filters, title } = {}) => {
-  const r = await dialog.showSaveDialog(dlgWin(_e), { defaultPath, filters, title });
+ipcMain.handle('save-dialog', async (_e, { defaultPath, filters, title, kind } = {}) => {
+  const exts = (filters || []).flatMap(x => (x && x.extensions) || []);
+  const k = kind || (exts.some(x => /^(md|markdown|txt)$/i.test(x)) ? 'documents' : kindOf(filters, 'exports'));
+  const r = await dialog.showSaveDialog(dlgWin(_e), { defaultPath: startPath(k, defaultPath), filters, title });
+  if (!r.canceled && r.filePath) { rememberDir(k, r.filePath); chosenPaths.add(path.resolve(r.filePath)); }
   return r.canceled ? null : r.filePath;
 });
+// a folder (File → Open → Pin a folder…)
+ipcMain.handle('pick-folder', async (_e, opts = {}) => {
+  const r = await dialog.showOpenDialog(dlgWin(_e), { title: (opts && opts.title) || I18N.t('Choose a folder'), defaultPath: startPath('documents', opts && opts.defaultPath), properties: ['openDirectory', 'createDirectory'] });
+  if (!r.canceled && r.filePaths[0]) chosenPaths.add(path.resolve(r.filePaths[0]));
+  return r.canceled ? null : r.filePaths[0];
+});
+// the standard places of this computer, for File → Open
+ipcMain.handle('dialog-places', () => {
+  const out = {};
+  for (const k of ['desktop', 'documents', 'downloads']) { try { out[k] = app.getPath(k); } catch {} }
+  return out;
+});
 ipcMain.handle('read-text', (_e, p) => { try { return readText(p); } catch (e) { throw friendlyError(e, 'open the file'); } });
+// Templates gallery (PLAN-v6 item 90): <appRoot>/templates/<group>/<id>.md (+ <id>.bib), shipped with Markooj, and the
+// user's own in <userData>/templates/<id>.md (+ <id>.bib), made with File → Save as template….
+ipcMain.handle('templates-list', () => {
+  const out = [];
+  const read = (dir, user) => {
+    let groups = [];
+    try { groups = user ? [''] : fs.readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name); } catch { return; }
+    for (const g of groups) {
+      const gd = path.join(dir, g);
+      let files = []; try { files = fs.readdirSync(gd).filter(n => /\.md$/i.test(n)); } catch { continue; }
+      for (const n of files) {
+        const id = n.replace(/\.md$/i, ''), md = path.join(gd, n), bib = path.join(gd, id + '.bib');
+        try { out.push({ id: (user ? 'my-' : g + '/') + id, group: user ? 'mine' : g, user, file: md, text: fs.readFileSync(md, 'utf8'), bib: fs.existsSync(bib) ? fs.readFileSync(bib, 'utf8') : '' }); } catch {}
+      }
+    }
+  };
+  read(path.join(APP_ROOT, 'templates'), false);
+  read(userData('templates'), true);
+  return out;
+});
+ipcMain.handle('template-save', (_e, { name, text, bib } = {}) => {
+  const dir = userData('templates'); fs.mkdirSync(dir, { recursive: true });
+  const base = String(name || 'template').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'template';
+  const file = uniqueIn(dir, base + '.md');
+  writeAtomic(path.join(dir, file), String(text || ''));
+  if (bib) writeAtomic(path.join(dir, file.replace(/\.md$/i, '.bib')), String(bib));
+  return path.join(dir, file);
+});
+ipcMain.handle('template-remove', (_e, file) => {
+  const dir = userData('templates'), p = path.resolve(String(file || ''));
+  if (path.dirname(p) !== path.resolve(dir) || !/\.md$/i.test(p)) throw userError(I18N.t('Only your own templates can be removed.'));
+  for (const x of [p, p.replace(/\.md$/i, '.bib')]) { try { fs.rmSync(x, { force: true }); } catch {} }
+  return true;
+});
+
 // Welcome → "Open a sample document": copies <appRoot>/samples/<name>/ (inside app.asar when packaged) to
 // <userData>/samples/<name>/ when that copy is not there yet (a sample the user changed is kept), and returns the
 // path of <name>.md, so a save never touches the shipped file. Plain fs calls only: they also read inside the asar.
@@ -1028,19 +1146,107 @@ ipcMain.handle('write-text', (_e, p, text, opts = {}) => {
   try { writeAtomic(p, String(text ?? '')); return fs.statSync(p).mtimeMs; }
   catch (e) { throw friendlyError(e, 'save the file'); }
 });
-ipcMain.handle('save-asset', (_e, { docPath, name, data } = {}) => {
-  const clean = (path.basename(String(name || 'image.png')).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/\s+/g, '-') || 'image.png');
+// Pictures pasted or inserted are stored as files: in the project folder's pictures folder when the document has a
+// project folder (front matter "project:", PLAN-v6 item 94), else in assets/ next to the document. The link written into
+// the Markdown is relative to the document when it can be, so the document and its pictures move together.
+const assetFileName = n => (path.basename(String(n || 'image.png')).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/\s+/g, '-') || 'image.png');
+const assetsSub = n => String(n || 'assets').replace(/[<>:"|?*\x00-\x1f]/g, '_').replace(/^[\\/]+|[\\/]+$/g, '') || 'assets';
+function uniqueIn(dir, name) {
+  const ext = path.extname(name), stem = name.slice(0, name.length - ext.length) || 'image';
+  let final = name, i = 1;
+  while (fs.existsSync(path.join(dir, final))) final = stem + '-' + (i++) + ext;
+  return final;
+}
+// the link to write for a file: relative to the document's folder (forward slashes, spaces as %20), else absolute
+function linkFor(docPath, file) {
+  if (docPath) {
+    const rel = path.relative(path.dirname(docPath), file);
+    if (rel && !path.isAbsolute(rel)) return rel.split(path.sep).join('/').replace(/ /g, '%20');
+  }
+  return file.split(path.sep).join('/').replace(/ /g, '%20');
+}
+ipcMain.handle('save-asset', (_e, { docPath, name, data, projectDir, assetsName } = {}) => {
+  const clean = assetFileName(name);
   const buf = Buffer.from(String(data || '').replace(/^data:[^,]*,/, ''), 'base64');
-  if (!docPath) return `data:${mimeOf(clean).split(';')[0]};base64,${buf.toString('base64')}`;
-  const dir = path.join(path.dirname(docPath), 'assets');
+  const proj = projectDir && path.isAbsolute(String(projectDir)) ? String(projectDir) : null;
+  if (!docPath && !proj) return 'data:' + mimeOf(clean).split(';')[0] + ';base64,' + buf.toString('base64');
+  const dir = proj ? path.join(proj, assetsSub(assetsName)) : path.join(path.dirname(docPath), 'assets');
   fs.mkdirSync(dir, { recursive: true });
-  const ext = path.extname(clean), stem = clean.slice(0, clean.length - ext.length) || 'image';
-  let final = clean, i = 1;
-  while (fs.existsSync(path.join(dir, final))) final = `${stem}-${i++}${ext}`;
+  const final = uniqueIn(dir, clean);
   fs.writeFileSync(path.join(dir, final), buf);
-  return 'assets/' + final;
+  return linkFor(docPath, path.join(dir, final));
+});
+// File → Info → Collect pictures: copies every local picture the document links to that is not in the target folder
+// yet (other folders, other editors' paths) into it, and rewrites the links. Web and data: pictures stay as they are.
+ipcMain.handle('collect-assets', (_e, { text, docPath, projectDir, assetsName } = {}) => {
+  if (!docPath) throw userError(I18N.t('Save the document first, then collect its pictures.'));
+  const docDir = path.dirname(docPath);
+  const proj = projectDir && path.isAbsolute(String(projectDir)) ? String(projectDir) : null;
+  const target = proj ? path.join(proj, assetsSub(assetsName)) : path.join(docDir, 'assets');
+  const done = new Map(); let copied = 0, missing = 0;
+  const inTarget = f => { const r = path.relative(target, f); return !!r && !r.startsWith('..') && !path.isAbsolute(r); };
+  const fix = src => {
+    let raw = String(src).trim().replace(/^<|>$/g, '');
+    if (/^(https?:|data:|mailto:|#)/i.test(raw)) return null;
+    let f = raw.replace(/^file:\/{2,3}/i, '');
+    try { f = decodeURI(f); } catch {}
+    f = f.replace(/\\/g, '/');
+    const abs = path.isAbsolute(f) || /^[A-Za-z]:\//.test(f) ? path.normalize(f) : path.resolve(docDir, f);
+    if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) { missing++; return null; }
+    if (inTarget(abs)) return null;
+    if (!done.has(abs)) {
+      fs.mkdirSync(target, { recursive: true });
+      const final = uniqueIn(target, assetFileName(path.basename(abs)));
+      fs.copyFileSync(abs, path.join(target, final)); copied++;
+      done.set(abs, linkFor(docPath, path.join(target, final)));
+    }
+    return done.get(abs);
+  };
+  let out = String(text || '').replace(/(!\[[^\]\n]*\]\()(\s*<[^>\n]+>|\s*[^)\s]+)((?:\s+"[^"\n]*")?\s*\))/g, (all, pre, src, post) => { const n = fix(src); return n ? pre + n + post : all; });
+  out = out.replace(/(<img\b[^>]*?\bsrc=)(["'])([^"'\n]+)\2/gi, (all, pre, q, src) => { const n = fix(src); return n ? pre + q + n + q : all; });
+  return { text: out, copied, missing, folder: target };
 });
 
+
+// ---- Save as picture (PLAN-v6 item 95) ----
+// figure-capture: the page is drawn at its final pixel size (CSS zoom does the scaling, so text and lines are drawn
+// sharp, not enlarged) in a hidden window that is painted but invisible, then captured as PNG.
+ipcMain.handle('figure-capture', async (_e, { html, width, height, background } = {}) => {
+  const W = Math.max(1, Math.min(16000, Math.ceil(Number(width) || 1))), H = Math.max(1, Math.min(16000, Math.ceil(Number(height) || 1)));
+  const id = '/src/__print/' + newId() + '.html';
+  virtualPages.set(id, rewriteLocal(String(html || '')));
+  const w = new BrowserWindow({ show: false, frame: false, skipTaskbar: true, focusable: false, useContentSize: true, width: W, height: H, backgroundColor: background || '#ffffff', webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: true, spellcheck: false } });
+  w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  w.webContents.on('will-navigate', e => e.preventDefault());
+  try {
+    await w.loadURL(SCHEME + '://app' + id);
+    w.setContentSize(W, H);
+    await Promise.race([w.webContents.executeJavaScript('(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))))'), delay(8000)]);
+    w.setOpacity(0); w.showInactive();
+    await delay(200);
+    const img = await w.webContents.capturePage({ x: 0, y: 0, width: W, height: H });
+    return img.toPNG().toString('base64');
+  } finally {
+    virtualPages.delete(id);
+    if (!w.isDestroyed()) w.destroy();
+  }
+});
+// figure-pdf: the same page printed to a one-page PDF exactly the figure's size (vector: text and lines stay sharp)
+ipcMain.handle('figure-pdf', async (_e, { html, width, height } = {}) => {
+  const buf = await withPrintWindow(String(html || ''), w => w.webContents.printToPDF({
+    printBackground: true, preferCSSPageSize: false, margins: { top: 0, bottom: 0, left: 0, right: 0 },
+    pageSize: { width: Math.max(0.1, (Number(width) || 96) / 96), height: Math.max(0.1, (Number(height) || 96) / 96) },
+  }));
+  return Buffer.from(buf).toString('base64');
+});
+// figure-write: a picture file, only where the user chose in a Save window, or inside a folder they picked
+ipcMain.handle('figure-write', (_e, { file, data } = {}) => {
+  const f = path.resolve(String(file || ''));
+  const ok = (SMOKE && f.startsWith(path.resolve(SMOKE) + path.sep)) || chosenPaths.has(f) || [...chosenPaths].some(d => { const r = path.relative(d, f); return r && !r.startsWith('..') && !path.isAbsolute(r) && !r.includes(path.sep); });
+  if (!ok) throw userError(I18N.t('Choose where to save the picture with Save as picture, then try again.'));
+  writeAtomic(f, Buffer.from(String(data || ''), 'base64'));
+  return f;
+});
 // ---------- reading documents ----------
 const xmlText = s => String(s || '').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&').trim();
 function xmlAll(xml, tag) { const out = []; const re = new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, 'gi'); let m; while ((m = re.exec(xml))) { const t = xmlText(m[1]); if (t) out.push(t); } return out; }

@@ -82,6 +82,7 @@
     return assign(items);
   }
   function levelOne() {
+    try { app.ribbon?.fit?.(); } catch {} // the open tab at its final size (groups may fold in a narrow window)
     const rb = ribbon();
     const panel = rb?.querySelector('.panel.on');
     if (!panel) return [];
@@ -258,7 +259,7 @@
       A(app.keytips.level() === 1 && document.querySelector('#ribbon .panel.on')?.dataset.tab === 'home', 'H opens Home');
       const ctl = app.keytips.keys();
       A(ctl.length > 8, 'controls have KeyTips: ' + ctl.length);
-      A(ctl.some(k => k.id === 'format.bold' && k.key === '1'), 'Bold is 1 like Word');
+      A(ctl.some(k => k.id === 'format.bold' && k.key === '1'), 'Bold is 1 like Word: ' + JSON.stringify(ctl.filter(k => k.id === 'format.bold' || k.key === '1').map(k => [k.id, k.key])) + ' folded: ' + [...document.querySelectorAll('#ribbon .panel.on > .group.folded, #ribbon .panel.on > .group.sz1')].map(g => g.dataset.group + ':' + g.className).join(' ') + ` | win ${innerWidth} body ${document.querySelector('#ribbon .rbody')?.clientWidth}/${document.querySelector('#ribbon .rbody')?.scrollWidth} scroll ${document.querySelector('#ribbon .rbody')?.scrollLeft} bold: ${(() => { const b = document.querySelector('#ribbon .panel.on [data-tip-cmd="format.bold"], #ribbon .panel.on [data-cmd="format.bold"]'); if (!b) return 'none'; const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), !!b.offsetParent, b.hidden, b.closest('.group')?.className].join(','); })()}`);
       const all = ctl.map(k => k.key);
       A(all.every(k => !all.some(o => o !== k && o.startsWith(k))), 'no KeyTip is the start of another: ' + all.join(' '));
       try { await app.mk.invoke('smoke-shot', 'keytips'); } catch {}

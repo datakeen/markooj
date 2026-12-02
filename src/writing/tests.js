@@ -60,6 +60,20 @@
     A(s && W.suggest('recieved').includes('received'), 'spelling + suggestion: ' + JSON.stringify(sp.map(x => [x.rule, x.text])));
   });
 
+  T('academic-writing rules of 1.3 fire on the wrong example and stay quiet on the right one', async () => {
+    const NEW = ['numberUnit', 'etAl', 'egComma', 'itsOwn', 'itsIs', 'theirIs', 'comprisedOf', 'lessNumber', 'inLastYears', 'tillDate', 'centPercent', 'preponed'];
+    for (const id of NEW) {
+      const p = R.PREPOSITIONS.find(x => x.id === id); A(p, 'rule ' + id + ' exists');
+      const bad = await W.checkText(p.wrong, { lang: 'en-US', harper: false }), good = await W.checkText(p.right, { lang: 'en-US', harper: false });
+      A(bad.some(x => x.sub === id), id + ' fires on: ' + p.wrong + ' → ' + JSON.stringify(bad.map(x => x.sub || x.rule)));
+      A(!good.some(x => x.sub === id), id + ' is quiet on: ' + p.right);
+    }
+    const quiet = await W.checkText('The 1990s saw 3D models. Shields et al. reported it. Use a weir, e.g., a sharp-crested one. There is a gauge, and it has its own datum.', { lang: 'en-US', harper: false });
+    A(!quiet.some(x => NEW.includes(x.sub)), 'correct text stays quiet: ' + JSON.stringify(quiet.filter(x => NEW.includes(x.sub)).map(x => [x.sub, x.text])));
+    const tech = await W.checkText('The hyporheic zone below the postconfluence reach and the fishway were sampled with a flowmeter.', { lang: 'en-US', harper: false });
+    A(!tech.some(x => x.rule === 'spelling'), 'new technical words are accepted: ' + JSON.stringify(tech.filter(x => x.rule === 'spelling').map(x => x.text)));
+  });
+
   T('every rule and every grammar kind has an explanation with a wrong and a right example', async () => {
     for (const [id, r] of Object.entries(R.RULES)) A(r.explain && r.wrong && r.right && r.title && R.CATS.includes(r.cat), 'rule ' + id);
     for (const p of R.PREPOSITIONS) A(p.message && p.wrong && p.right, 'preposition ' + p.id);
@@ -604,5 +618,19 @@
     A(f.some(x => x.rule === 'confusable') && f.some(x => x.rule === 'adjCommas'), 'the new rules fire in the big document');
     A(ownMs < 900 * slow && varyMs < 100 * slow && fullMs < 3000 * slow, `rules ${Math.round(ownMs)} ms, wording ${Math.round(varyMs)} ms, full check with spelling ${Math.round(fullMs)} ms (machine factor ${slow.toFixed(2)})`);
     console.log(`[writing] 10,000 words (${words}): rules ${Math.round(ownMs)} ms in the page, wording ${Math.round(varyMs)} ms, worker check + spelling ${Math.round(fullMs)} ms, ${f.length} findings`);
+  });
+  T('Urdu with English words: space between scripts, Urdu punctuation, articles, digits, Roman Urdu leftovers', async () => {
+    const text = 'ہم نے Manningکی equation استعمال کی. یہ the کتاب ہے ki نہیں? سال 20۲۵ میں ہم , وہ گئے۔';
+    const f = await W.checkText(text, { lang: 'ur', harper: false, spelling: false });
+    const has = id => f.find(x => x.rule === 'lang:' + id);
+    A(has('cs-space') && has('cs-space').replacements[0] === 'g ک', 'space between scripts: ' + JSON.stringify(has('cs-space')));
+    A(has('cs-stop') && has('cs-stop').replacements[0] === '۔', 'Urdu full stop');
+    A(has('cs-question') && has('cs-comma') && has('cs-digits'), 'question mark, comma and digits: ' + f.map(x => x.rule).join(' '));
+    A(has('cs-article') || has('cs-roman-the'), 'article before an Urdu word');
+    A(has('cs-roman-ki') && has('cs-roman-ki').replacements[0] === 'کی', 'Roman Urdu leftover');
+    const clean = await W.checkText('ہم نے Manning کی equation استعمال کی۔ یہ کتاب ہے۔', { lang: 'ur', harper: false, spelling: false });
+    A(!clean.some(x => /^lang:cs-/.test(x.rule)), 'clean mixed text has no findings: ' + clean.map(x => x.rule).join(' '));
+    const en = await W.checkText('The model was run in 2025. It worked, mostly?', { lang: 'en-US', harper: false, spelling: false });
+    A(!en.some(x => /^lang:cs-/.test(x.rule)), 'English-only text is left alone');
   });
 })();

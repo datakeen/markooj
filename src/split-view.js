@@ -129,7 +129,7 @@
   const clampRatio = r => Math.max(0.15, Math.min(0.85, Number(r) || 0.5));
   // Split stacks the panes like Word (one above the other, so a Word-mode page keeps its full width); View Side by Side puts
   // two documents next to each other. Once the user picks an orientation, it is used for both.
-  function orientation() { const v = settings.get('splitOrientation', null); if (v === 'stacked' || v === 'side') return v; return st.kind === 'side' ? 'side' : 'stacked'; }
+  function orientation() { if (st.orientOnce) return st.orientOnce; const v = settings.get('splitOrientation', null); if (v === 'stacked' || v === 'side') return v; return st.kind === 'side' ? 'side' : 'stacked'; }
   function applyLayout() {
     const on = st.on, o = orientation(), r = clampRatio(st.ratio ?? settings.get('splitRatio', 0.5));
     st.ratio = r;
@@ -315,7 +315,7 @@
     setFocus2(false);
     st.mounting++;
     unmountPane();
-    st.on = false; st.kind = null; st.docId = null;
+    st.on = false; st.kind = null; st.docId = null; st.orientOnce = null;
     applyLayout();
     if (bar) bar.innerHTML = '';
     app.events.emit('split:changed', { on: false });
@@ -361,8 +361,18 @@
     if (keep && d && keep.id !== d.id && app.docs.get(keep.id)) app.docs.activate(keep.id);
     return d && d.id !== keep?.id ? d : null;
   }
-  async function chooseSideDoc() {
-    const list = otherDocs();
+  // What View Side by Side can show (PLAN-v6 item 91): other documents in this window, documents open only in other
+  // Markooj windows, and this document itself when it is open in a second window too (shown twice, like Word).
+  async function sideChoices() {
+    const a = app.docs.active();
+    const here = otherDocs().map(d => ({ id: 'doc:' + d.id, title: d.title, sub: d.path || app.t('Not saved yet') }));
+    let away = [];
+    try { away = (await app.windows?.docsElsewhere?.()) || []; } catch {}
+    const elsewhere = away.map(e => ({ id: 'key:' + e.key, title: e.title, sub: app.t('In another Markooj window') + (e.path ? ' · ' + e.path : '') }));
+    const self = a && a.kind === 'markdown' && app.windows?.sharedElsewhere?.(a) ? [{ id: 'self', title: a.title, sub: app.t('This document again, as in your other window') }] : [];
+    return [...here, ...elsewhere, ...self];
+  }
+  async function chooseSideDoc(list) {
     const body = document.createElement('div');
     body.className = 'mk-split-pick';
     const p = document.createElement('p');
@@ -376,8 +386,8 @@
         if (!list.length) return;
         const ul = document.createElement('div'); ul.className = 'mk-split-list'; ul.setAttribute('role', 'listbox'); ul.setAttribute('aria-label', app.t('Open documents'));
         list.forEach((d, i) => {
-          const b = document.createElement('button'); b.type = 'button'; b.className = 'mk-split-item'; b.setAttribute('role', 'option');
-          b.innerHTML = `<svg class="i"><use href="#doc"/></svg><span><b>${esc(d.title)}</b><small>${esc(d.path || app.t('Not saved yet'))}</small></span>`;
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'mk-split-item'; b.setAttribute('role', 'option'); b.dataset.choice = d.id;
+          b.innerHTML = '<svg class="i"><use href="#doc"/></svg><span><b>' + esc(d.title) + '</b><small>' + esc(d.sub) + '</small></span>';
           const pickIt = () => { chosen = d.id; $$('.mk-split-item', ul).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); }); };
           b.addEventListener('click', pickIt);
           b.addEventListener('dblclick', () => { pickIt(); closeDlg(d.id); });
@@ -392,21 +402,29 @@
       },
     });
   }
+  // a choice from sideChoices() → open it
+  async function openChoice(v, mode) {
+    if (!v) return false;
+    if (v === 'self') { st.orientOnce = 'side'; return open({ kind: 'split', mode }); } // the same document twice, next to each other
+    let id = null;
+    if (v.startsWith('doc:')) id = v.slice(4);
+    else if (v.startsWith('key:')) {
+      const keep = app.docs.active();
+      const d = await app.windows?.openFromOtherWindow?.(v.slice(4));
+      if (keep && d && keep.id !== d.id && app.docs.get(keep.id)) app.docs.activate(keep.id);
+      id = d?.id || null;
+    }
+    return id ? open({ kind: 'side', docId: id, mode }) : false;
+  }
   async function sideBySide(args = {}) {
     if (st.on && st.kind === 'side' && !args.docId) { close(); return true; }
-    let id = args.docId || null;
-    if (!id) {
-      const list = otherDocs();
-      // two documents open: like Word, show them side by side right away
-      if (list.length === 1 && !args.ask) id = list[0].id;
-      else {
-        const v = await chooseSideDoc();
-        if (v === 'file') { const d = await openFileForSide(); id = d?.id || null; }
-        else id = v || null;
-      }
-    }
-    if (!id) return false;
-    return open({ kind: 'side', docId: id, mode: args.mode });
+    if (args.docId) return open({ kind: 'side', docId: args.docId, mode: args.mode });
+    const list = await sideChoices();
+    // two documents open: like Word, show them side by side right away
+    if (list.length === 1 && !args.ask) return openChoice(list[0].id, args.mode);
+    const v = await chooseSideDoc(list);
+    if (v === 'file') { const d = await openFileForSide(); return d ? open({ kind: 'side', docId: d.id, mode: args.mode }) : false; }
+    return openChoice(v, args.mode);
   }
   function pickDoc(anchor) {
     const items = otherDocs().map(d => ({ label: d.title, checked: d.id === st.docId, run: () => { st.docId = d.id; mountPane().then(renderBar); } }));
@@ -711,6 +729,30 @@
       await app.commands.run('view.sideBySide');
       A(!st.on, 'View Side by Side again closes it');
     } finally { close(); app.setMode(m0); await app.docs.close(b.id, { force: true }); await app.docs.close(a.id, { force: true }); }
+  });
+  app.tests.register('split: View Side by Side also lists documents in other windows and this one in a second window', async () => {
+    const W = app.windows, keep = { docsElsewhere: W.docsElsewhere, sharedElsewhere: W.sharedElsewhere, openFromOtherWindow: W.openFromOtherWindow };
+    const a = app.docs.create({ title: 'Only doc here', text: '# One\n\nText.\n' });
+    let opened = null;
+    try {
+      app.docs.activate(a.id);
+      W.docsElsewhere = async () => [{ key: 'k-test', title: 'From the other window', path: null, windows: 1 }];
+      W.sharedElsewhere = d => d === a;
+      W.openFromOtherWindow = async key => (opened = app.docs.create({ title: 'From the other window', text: '# Other\n' }), key === 'k-test' ? opened : null);
+      const list = await sideChoices();
+      A(list.some(c => c.id === 'key:k-test') && list.some(c => c.id === 'self'), 'other-window document and "this document again" listed: ' + JSON.stringify(list.map(c => c.id)));
+      A(await openChoice('key:k-test', 'simple'), 'a document from another window opens side by side');
+      A(st.kind === 'side' && st.realDoc === opened && app.docs.active() === a, 'it shows on the right, this document stays on the left');
+      close();
+      A(await openChoice('self', 'simple'), 'this document again opens');
+      A(st.kind === 'split' && orientation() === 'side', 'the same document twice, next to each other');
+      close();
+      A(!st.orientOnce, 'the one-time orientation is cleared on close');
+    } finally {
+      close(); Object.assign(W, keep);
+      if (opened) await app.docs.close(opened.id, { force: true });
+      await app.docs.close(a.id, { force: true });
+    }
   });
   app.tests.register('split: Synchronous Scrolling lines up both panes', () => withDoc(LONG, async d => {
     app.setMode('read');

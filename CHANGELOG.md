@@ -5,6 +5,50 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-03
+
+Markooj 2.0: math with your equations (calculus, units, graphs and Python code), code blocks that run in the document, a templates gallery, Roman Urdu as you type, script-aware selection and grammar for mixed Urdu and English, and a journal check before you submit.
+
+### Added
+
+- **Code completion** in the macro editor, the Python console and the new playground. As you type, a list shows the names you can use. After a dot it shows what an object offers (`math.` → `sqrt`, `pi`…; `doc.` → `insert`, `replace`…), with each function's parameters and a one-line description. Tab or Enter inserts a name, Ctrl+Space opens the list any time, and brackets and quotes close themselves.
+- **Python playground** (Developer → Playground): code next to its output for practice, with Run, Stop, `input()` in a box under the output, and Open and Save for `.py` and `.js` files. It comes with **11 exercises**, from printing and loops to open-channel hydraulics (Froude number, Manning's equation, critical depth, hydraulic jump, Shields parameter, Muskingum flood routing). Each has a hint, a solution and **Check my answer**.
+- **Save as picture:** right-click a picture, an equation or a diagram and save it as PNG, JPEG, TIFF, SVG, PDF or EPS. You choose the DPI (300 for print), the size, a white or transparent background, color or grayscale, and the JPEG quality. **Save all figures…** saves every one in the document into a folder. The DPI is written into the file, and diagrams and equations are saved in light colors even in the dark theme.
+- **Project folder** (File → Info): give a document a working folder. Pictures you add go into its pictures folder, Open, Save As and Export start there, and the links stay relative. **Collect pictures** copies pictures from other folders into it and updates the links.
+- **File → Open → Places:** pinned folders that always stay there, the folders of your recent files, Desktop, Documents and Downloads. Each file window also starts in the folder you used last for that kind of file (documents, exports, pictures).
+- **Help → Markooj folders:** where Markooj keeps its program files and your own files (settings, macros, add-ins, recovered text, language packs, features), each with Open and Copy path, plus **Export help as files…**.
+- **Choose the reading** (roadmap Part 4, Aarab II): **From Word List** now asks about words with several readings, such as عِلْم and عَلَم. It shows their Roman spelling and how often each appears, and your choice is used everywhere the word appears.
+- **Find ignores aarab:** searching Urdu, Arabic, Persian or Punjabi finds words with or without zabar, zer and pesh (کتاب finds کِتاب). You can turn it off in the Find box.
+- **Math with your equations:** right-click an equation → **Math with this equation…**. You can **Simplify**, **Expand**, **Factor**, **Solve for**, **Differentiate**, **Integrate** (also between limits) or **Put in values**: the variables are buttons, the result shows first, and **Insert below** adds it under the equation with a line saying what was done. It works offline, with SymPy inside the optional Python feature. It understands **calculus inside equations** too: derivatives (dQ/dx, ∂h/∂t), integrals, sums, products and limits. Variables an integral does not run over are kept as constants, and the result says so. A setting decides what a plain "d" is: a derivative (dz) or a variable times z (d × z).
+- **Check units:** Markooj reads the units of the variables from the "where" text after an equation ("$Q$ is the discharge (m³/s)") and checks that both sides, and every term you add, have the same units. It explains a mismatch in plain words.
+- **From an equation to Python code and back:** **Make Python function** writes a function for a numbered equation under it, linked to the equation. When the equation changes, Markooj offers to update the code. **Update equation from code** goes the other way. **Test against a table** computes the equation for every row of a table whose columns are its variables and marks the rows that match.
+- **Word count on the status bar:** rest the pointer on it for sentences, words, and characters without and with spaces. Review → Word Count lists them in that order.
+- **More writing checks:** a space between a number and its unit ("12 m"), "et al.", "e.g.," and "i.e.," (US), its/it's, there/their, "is composed of", "a smaller number of", "in the last decade", "to date", "one hundred percent" and "prepone". Each check comes with an example.
+- **Graph this equation:** right-click an equation → **Graph this equation…**. Choose the variable for the horizontal axis and its range, move sliders for the others, draw several curves at once ("several values of n"), and show the points of a table next to the curve. **Insert as figure** puts the graph under the equation as a numbered figure that links back to it.
+- **LaTeX completion everywhere you write math:** type a backslash (\) in an equation, between $ signs in Simple mode, or in the equation editor, and a list of LaTeX commands shows each symbol as it will look. Tab moves to the next {} box.
+- **Draw a symbol** (Insert → Draw a symbol, or Draw in the equation editor): draw a math symbol with the mouse, a pen or a finger, and Markooj suggests the LaTeX commands closest to it.
+- **Run code blocks in documents:** Python and JavaScript code blocks get a Run button. Python blocks of a document share their variables, plots from matplotlib show under the block, and **Insert output** adds the result and the plot to the document. Developer → Code blocks runs them all or starts Python fresh. **NumPy and Matplotlib** now come with the optional Python feature, in the playground too.
+- **Journal check** (Review → Journal check): compares a paper with a journal’s usual requirements: title and abstract length, keywords, length of the main text, required sections, highlights, numbers of figures and tables, picture resolution and citations without a reference. Presets for typical Elsevier, Springer, IEEE, ASCE and MDPI papers; you can change every number and remember it for the document.
+- **Roman Urdu as you type** (the keyboard chip on the status bar, or View → Keyboard → Roman Urdu): type Urdu in Latin letters and each word becomes Urdu script when it ends: "main ghar ja raha hun" → میں گھر جا رہا ہوں. With the Urdu language pack Markooj picks the spelling from its word list. Backspace right after a word keeps the Latin spelling; English words with no Roman Urdu spelling stay as typed. While you type, a box under the cursor shows the Urdu spellings numbered: Space takes the first, a number picks another, Esc keeps the Latin word, and your picks come first next time (language roadmap Part 5).
+- **Templates gallery** (File → New): about 30 ready-made documents with sample text, in groups with a search box: research papers (an original article in IMRaD form, a review, a technical note, a case study, a conference paper, a thesis chapter, a research proposal and a lab report), blog posts, LinkedIn posts, and letters, reports and teaching material (cover letter, response to reviewers, conference abstract, poster, CV, technical report, meeting minutes, lecture notes, exam paper with its solution key). The papers come with equations, tables, a diagram, real classic references and the statements journals ask for. A template with citations writes the document and its `references.bib` side by side. **Save as template…** keeps your own document as a template (File → New → My templates).
+- **Selecting in mixed Urdu and English text:** **F8** grows the selection from the word to the run of words in the same script (the English phrase inside an Urdu sentence), then the sentence and the paragraph; **Shift+F8** goes back. Double-click in a mixed paragraph selects one word of one script without the space after it. A new option, **Arrow keys move** (on screen or in reading order), works like Word’s Visual and Logical setting.
+- **Urdu with English words in the Writing Assistant:** checks for the slips of switching languages, each with a one-click fix: a missing space between an English and an Urdu word, a dot, comma or question mark where Urdu wants ۔ ، ؟, an English article before an Urdu word, two kinds of digits in one number, and Roman Urdu words such as "ki" or "hai" left between Urdu words.
+- **Aarab suggested from the sentence:** when From Word List asks about a word with several readings, it already picks the one the words around it point to ("علم حاصل کیا" → عِلْم, "علم لہرایا" → عَلَم) and says which words did it. It learns from your choices, and when a document uses a word in both senses it asks you to check each place.
+- **More technical words** pass the spelling check: confluence and eco-hydraulics terms (postconfluence, hyporheic, fishway, macroinvertebrate, periphyton), hydrology (baseflow, streamflow, hydroperiod) and civil practice (oedometer, triaxial, shotcrete, prestressed).
+
+### Changed
+
+- **The ribbon fits the window like Word's** instead of scrolling. In a narrow window, small buttons drop their text first, then large buttons get narrower, and then a whole group folds into one button that opens as a drop-down.
+
+- **Mixed Urdu and English paragraphs keep their order.** A paragraph now reads in the direction of most of its letters, not its first one, so an Urdu or Punjabi paragraph that starts with an English word ("Markooj …") stays right to left with every English word in its place. When a paragraph is evenly mixed, it follows the document's language, as in Word. To set a paragraph's direction yourself, use the two ¶ buttons in **Home → Paragraph**. This works in Word, Inline and Read mode, the Simple mode preview, print, PDF and exports. (The Markdown lines in Simple mode still follow their first letter.)
+- **The Urdu and Punjabi interface is in Nastaliq,** the script most local readers prefer, with taller lines so nothing is cut off.
+- **View Side by Side finds documents in every Markooj window.** It lists documents that are open only in another window, and the document you are working on when a second window shows it too (it then appears twice, next to each other).
+
+### Fixed
+
+- **Sentence counts in Urdu and Arabic:** the Urdu full stop (۔) and the Arabic question mark (؟) now end a sentence, so Word Count and readability count Urdu text correctly.
+- **Removing a highlight** in Simple and Inline mode: **No highlight** now takes off colored and layered highlights, clicking **Highlight** on highlighted text takes it off as in Word, and picking a new color replaces the old one instead of adding a second layer. "No highlight" was also saved as the highlight color, so the next click added a broken highlight.
+
 ## [1.2.0] - 2026-11-28
 
 Markooj in 11 languages, a Windows install half the size, split and side-by-side windows, rulers and guides, built-in right-to-left keyboards, and tables that travel to and from Word and Excel.
@@ -216,7 +260,8 @@ The first public release.
 - Works offline. The internet is used only to download language packs, for web pictures when you allow them, and for links you click.
 - Free and open source under the GNU Affero General Public License, version 3 or later.
 
-[Unreleased]: https://github.com/datakeen/markooj/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/datakeen/markooj/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/datakeen/markooj/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/datakeen/markooj/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/datakeen/markooj/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/datakeen/markooj/compare/v1.0.0...v1.1.0

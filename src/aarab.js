@@ -243,6 +243,131 @@
     for (const t of tries) { const p = t && has(t); if (p) return p.code; }
     return null;
   }
+  // ---- Aarab II (roadmap Part 4): pick the reading of words that have more than one ----
+  /** word → Map(reading → roman spellings) from the pack's word list, for the chooser */
+  function romanOf(lex) {
+    const out = new Map();
+    if (!lex || !Array.isArray(lex.fields)) return out;
+    const wi = lex.fields.indexOf('word'), ai = lex.fields.indexOf('aarab'), ri = lex.fields.indexOf('roman');
+    if (wi < 0 || ai < 0) return out;
+    for (const r of lex.rows || []) {
+      const w = String(r[wi] || '').normalize('NFC'), a = canon(String(r[ai] || '').normalize('NFC'));
+      if (!w || !a) continue;
+      const rom = ri >= 0 ? (Array.isArray(r[ri]) ? r[ri] : String(r[ri] || '').split(/[|,;]/)).map(x => String(x).trim()).filter(Boolean) : [];
+      if (!out.has(w)) out.set(w, new Map());
+      const m = out.get(w); m.set(a, [...new Set([...(m.get(a) || []), ...rom])]);
+    }
+    return out;
+  }
+  const FONT_OF = { ur: '"Noto Nastaliq Urdu"', pnb: '"Noto Nastaliq Urdu"', ar: '"Noto Naskh Arabic"', fa: 'Vazirmatn' };
+  // ---- Aarab from context (PLAN-v6 novelty N1): the chooser suggests the reading that the words around point to.
+  // Evidence, strongest first: what you picked before next to the same words (kept in settings, aarab.learned), cue
+  // words written for common homographs (CUES), and, only to break a tie, how common each reading is in the word list.
+  // A reading is matched to a cue by its short vowels (zabar a, zer i, pesh u), so عِلْم and عِلم are the same reading.
+  const VOWEL = { 'َ': 'a', 'ِ': 'i', 'ُ': 'u' };
+  const sig = r => [...String(r)].map(c => VOWEL[c] || '').join('');
+  const sameReading = (x, y) => { const a = sig(x), b = sig(y); return !!a && !!b && (a === b || a.startsWith(b) || b.startsWith(a)); };
+  // word → [{ v: vowel signature, why: English gloss, cues: [neighbor word stems] }]
+  const CUES = {
+    'علم': [{ v: 'i', why: 'knowledge', cues: ['حاصل', 'طالب', 'سیکھ', 'اہل', 'حصول', 'دین', 'تعلیم', 'سائنس', 'فن'] }, { v: 'aa', why: 'flag', cues: ['لہرا', 'جھنڈ', 'پرچم', 'بلند', 'اٹھا', 'سربلند'] }],
+    'ملک': [{ v: 'u', why: 'country', cues: ['پاکستان', 'بیرون', 'ترقی', 'وطن', 'قوم', 'سرحد', 'دنیا', 'اپنے'] }, { v: 'ai', why: 'king', cues: ['بادشاہ', 'شاہ', 'حکمران', 'تخت', 'دربار', 'رعایا'] }],
+    'قسم': [{ v: 'i', why: 'kind, type', cues: ['ہر', 'مختلف', 'کئی', 'اقسام', 'نوع', 'طرح'] }, { v: 'a', why: 'oath', cues: ['کھا', 'کھائی', 'کھاتا', 'اٹھا', 'وعدہ', 'خدا'] }],
+    'شکر': [{ v: 'u', why: 'thanks', cues: ['ادا', 'اللہ', 'گزار', 'شکریہ', 'خدا', 'رب'] }, { v: 'aa', why: 'sugar', cues: ['چائے', 'میٹھ', 'کلو', 'چمچ', 'دودھ', 'گڑ'] }],
+    'عالم': [{ v: 'i', why: 'scholar', cues: ['دین', 'بڑے', 'فاضل', 'مولانا', 'علما', 'استاد'] }, { v: 'a', why: 'world', cues: ['تمام', 'دونوں', 'اسلام', 'انسانیت', 'عالمی', 'کائنات'] }],
+    'عمر': [{ v: 'u', why: 'age', cues: ['سال', 'برس', 'زیادہ', 'کم', 'بچپن', 'بڑھاپ'] }, { v: 'ua', why: 'Umar (name)', cues: ['حضرت', 'فاروق', 'خلیفہ', 'رضی'] }],
+    'سحر': [{ v: 'aa', why: 'dawn', cues: ['صبح', 'وقت', 'اذان', 'سحری', 'روزہ'] }, { v: 'i', why: 'magic', cues: ['جادو', 'ٹونا', 'اثر', 'ساحر'] }],
+  };
+  const NEAR = 3; // words on each side
+  function neighbors(text, word) {
+    const words = []; String(text || '').replace(WORD_RE, w => { words.push(strip(w.normalize('NFC')).text); return w; });
+    const out = [];
+    words.forEach((w, i) => { if (w === word) out.push(words.slice(Math.max(0, i - NEAR), i).concat(words.slice(i + 1, i + 1 + NEAR))); });
+    return out; // one list per place the word appears
+  }
+  const learned = () => { const v = app.settings.get('aarab.learned', null); return v && typeof v === 'object' ? v : {}; };
+  /** { pick, why, conflict } for a word with several readings, from the text around it */
+  function suggestReading(word, readings, text, prior) {
+    const places = neighbors(text, word);
+    if (!places.length) return { pick: null };
+    const L = learned()[word] || {};
+    const score = new Map(readings.map(r => [r, { s: 0, hits: new Set(), places: new Set() }]));
+    places.forEach((nb, pi) => {
+      for (const r of readings) {
+        const sc = score.get(r);
+        for (const [rd, cues] of Object.entries(L)) if (rd === r || sameReading(rd, r)) for (const w of nb) if (cues[w]) { sc.s += 3 * Math.min(3, cues[w]); sc.hits.add(w); sc.places.add(pi); }
+        const cs = CUES[word] || [], exact = cs.filter(c => c.v === sig(r));
+        for (const c of exact.length ? exact : cs.filter(c => sig(r) && (sig(r).startsWith(c.v) || c.v.startsWith(sig(r))))) {
+          for (const w of nb) if (c.cues.some(k => w.startsWith(k))) { sc.s += 2; sc.hits.add(w); sc.places.add(pi); sc.gloss = c.why; }
+        }
+      }
+    });
+    const ranked = [...score.entries()].sort((a, b) => b[1].s - a[1].s || ((prior && prior.get(b[0])) || 0) - ((prior && prior.get(a[0])) || 0));
+    const [best, second] = ranked;
+    if (!best || !best[1].s) return { pick: null };
+    // the word is used in both senses: every place has to be checked by hand
+    if (second && second[1].s && [...second[1].places].some(p => !best[1].places.has(p))) return { pick: null, conflict: true };
+    return { pick: best[0], hits: [...best[1].hits].slice(0, 4), gloss: best[1].gloss || '' };
+  }
+  /** remembers the neighbors of a word whose reading you picked, so the next document gets the same suggestion */
+  function learnReading(word, reading, text) {
+    const all = { ...learned() }; const w = { ...(all[word] || {}) }; const cues = { ...(w[reading] || {}) };
+    for (const nb of neighbors(text, word)) for (const x of nb) if (x !== word && x.length > 1) cues[x] = Math.min(9, (cues[x] || 0) + 1);
+    w[reading] = Object.fromEntries(Object.entries(cues).sort((a, b) => b[1] - a[1]).slice(0, 30));
+    all[word] = w;
+    const keys = Object.keys(all); if (keys.length > 400) delete all[keys[0]];
+    app.settings.set('aarab.learned', all);
+  }
+  /** (word → Map(reading → count)) from the word list's count or freq column, for ties */
+  function priorOf(lex) {
+    const out = new Map(); if (!lex || !Array.isArray(lex.fields)) return out;
+    const wi = lex.fields.indexOf('word'), ai = lex.fields.indexOf('aarab'), ci = lex.fields.indexOf('count') >= 0 ? lex.fields.indexOf('count') : lex.fields.indexOf('freq');
+    if (wi < 0 || ai < 0 || ci < 0) return out;
+    for (const r of lex.rows || []) { const w = String(r[wi] || '').normalize('NFC'), a = canon(String(r[ai] || '').normalize('NFC')); if (!w || !a) continue; if (!out.has(w)) out.set(w, new Map()); out.get(w).set(a, Number(r[ci]) || 0); }
+    return out;
+  }
+
+  /** One window for every word with several readings: pick a reading or leave it as typed. → Map(word → reading) */
+  async function chooseReadings(items, lang) {
+    if (!items.length) return new Map();
+    const font = FONT_OF[base(lang)] || '"Noto Naskh Arabic"';
+    const body = document.createElement('div'); body.className = 'mk-aarab-choose';
+    const lead = document.createElement('p'); lead.className = 'mk-aarab-lead';
+    lead.textContent = app.t('These words can be read in more than one way. Pick how each one is read here, or leave it as typed. Your choice is used wherever the word appears.');
+    body.append(lead);
+    const picks = new Map();
+    for (const [n, it] of items.entries()) {
+      const row = document.createElement('fieldset'); row.className = 'mk-aarab-word';
+      const lg = document.createElement('legend');
+      const w = document.createElement('b'); w.textContent = it.word; w.style.fontFamily = font; w.dir = 'rtl';
+      const c = document.createElement('small'); c.textContent = app.tn('{count} times', it.count || 1);
+      lg.append(w, c); row.append(lg);
+      const opt = (value, label, roman, checked) => {
+        const l = document.createElement('label'); l.className = 'mk-aarab-opt';
+        const r = document.createElement('input'); r.type = 'radio'; r.name = 'mk-aarab-' + n; r.value = value; r.checked = checked;
+        r.addEventListener('change', () => { if (r.checked) { if (value) picks.set(it.word, value); else picks.delete(it.word); } });
+        const t = document.createElement('span'); t.className = 'mk-aarab-r' + (value ? '' : ' plain'); t.textContent = label; t.dir = 'rtl'; if (value) t.style.fontFamily = font;
+        l.append(r, t);
+        if (roman) { const rm = document.createElement('small'); rm.textContent = roman; rm.dir = 'ltr'; l.append(rm); }
+        row.append(l);
+      };
+      const sg = it.suggest || {};
+      if (sg.pick) picks.set(it.word, sg.pick);
+      for (const rd of it.readings) opt(rd, rd, (it.roman?.get?.(rd) || []).join(', '), rd === sg.pick);
+      opt('', app.t('Leave as typed'), '', !sg.pick);
+      if (sg.pick || sg.conflict) {
+        const why = document.createElement('small'); why.className = 'mk-aarab-why';
+        why.textContent = sg.conflict ? app.t('Used in more than one sense in this document: check each place, then add the marks with the buttons.')
+          : app.t('Suggested from the words around it: {words}', { words: (sg.hits || []).join('، ') });
+        if (sg.hits?.length) why.dir = 'auto';
+        row.append(why);
+      }
+      body.append(row);
+    }
+    const ok = await app.ui.dialog({ title: app.t('Choose the reading'), icon: 'mk-aarab-list', wide: true, body, buttons: [{ label: app.t('Cancel'), value: false }, { label: app.t('Add aarab'), value: true, primary: true }] });
+    return ok === true ? picks : new Map();
+  }
+  const countWord = (text, word) => { let n = 0; String(text || '').replace(WORD_RE, w => { if (w.normalize('NFC') === word) n++; return w; }); return n; };
+
   async function fromWordList(opts = {}) {
     if (!canEdit()) { say(why() || app.t('Open a document first.')); return null; }
     const doc = editableDoc();
@@ -262,12 +387,18 @@
     const inSel = !!r;
     if (!r) r = await transformDoc(fn);
     if (!r) return null;
-    // several readings: the chooser of roadmap Part 4 plugs in here
+    // several readings (roadmap Part 4): ask, in one window; a macro or test can answer instead through api.chooseReading
     const amb = [...new Set(r.ambiguous || [])];
     let chosen = 0;
-    if (amb.length && typeof api.chooseReading === 'function') {
-      const picks = new Map();
-      for (const word of amb) { try { const p = await api.chooseReading({ word, readings: [...map.get(word)], lang }); if (p && strip(p).text === word) picks.set(word, p); } catch {} }
+    if (amb.length && (typeof api.chooseReading === 'function' || (!opts.quiet && opts.choose !== false))) {
+      let picks = new Map();
+      if (typeof api.chooseReading === 'function') { for (const word of amb) { try { const p = await api.chooseReading({ word, readings: [...map.get(word)], lang }); if (p && strip(p).text === word) picks.set(word, p); } catch {} } }
+      else {
+        const rom = romanOf(lex), text = editableDoc()?.text || '', prior = priorOf(lex);
+        picks = await chooseReadings(amb.slice(0, 40).map(word => ({ word, readings: [...map.get(word)], roman: rom.get(word), count: countWord(text, word), suggest: suggestReading(word, [...map.get(word)], text, prior.get(word)) })), lang);
+        for (const [w, p] of [...picks]) if (strip(p).text !== w) picks.delete(w);
+        for (const [w, p] of picks) { try { learnReading(w, p, text); } catch {} }
+      }
       if (picks.size) { const r2 = await transformDoc(t => { let n = 0; const out = t.replace(WORD_RE, w => (picks.has(w) ? (n++, picks.get(w)) : w)); return { text: out, chosen: n }; }); chosen = r2?.chosen || 0; }
     }
     if (!opts.quiet) {
@@ -374,7 +505,7 @@
   });
   C('aarab.fromWordList', {
     label: app.tm('Add aarab from the word list'), icon: 'mk-aarab-list', shortcut: 'Ctrl+Alt+Shift+W',
-    description: app.tm('Add aarab to the words of the selection (or the whole document) that the Urdu, Arabic or Punjabi word list knows with exactly one reading. Words with several readings stay as typed.'),
+    description: app.tm('Add aarab to the words of the selection (or the whole document) that the Urdu, Arabic or Punjabi word list knows with exactly one reading. Words with several readings: Markooj asks which one you mean.'),
     run: () => fromWordList(),
   });
   app.tooltips?.register?.('aarab.remove', { title: app.tm('Remove Aarab'), description: app.tm('From the selection, or the whole document when nothing is selected. Undo brings them back.') });
@@ -405,9 +536,10 @@
   app.events.on('settings:changed', ({ key } = {}) => { if (key === 'aarab.group' || key === 'keyboard.layout') updateGroup(); if (key === 'aarab.hidden') applyView(); });
   app.events.on('ready', () => { addIcons(); updateGroup(); applyView(); });
   addIcons();
+  { const st = document.createElement('style'); st.textContent = '.mk-aarab-why{display:block;margin:4px 2px 0;font-size:11.5px;color:var(--accent,#0a66ff)}.mk-aarab-choose{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow:auto;min-width:420px}.mk-aarab-lead{margin:0;color:var(--text-2);font-size:13px;line-height:1.5}.mk-aarab-word{border:.5px solid var(--line);border-radius:10px;padding:6px 12px 10px;margin:0;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}.mk-aarab-word legend{display:flex;align-items:baseline;gap:8px;padding:0 4px}.mk-aarab-word{margin-top:6px}.mk-aarab-word legend b{font-size:20px;line-height:1.7;font-weight:400}.mk-aarab-r.plain{font-size:13px;line-height:1.5}.mk-aarab-word legend small,.mk-aarab-opt small{color:var(--text-3);font-size:11.5px}.mk-aarab-opt{display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:2px 8px;border-radius:8px}.mk-aarab-opt:hover{background:var(--hover)}.mk-aarab-r{font-size:20px;line-height:2}'; document.head.append(st); }
 
   const api = app.aarab = {
-    marks: () => MARKS.map(m => ({ ...m })), strip, mapProse, applyMark, addFromMap, readingsOf, canon,
+    marks: () => MARKS.map(m => ({ ...m })), strip, mapProse, applyMark, addFromMap, readingsOf, canon, romanOf, chooseReadings, suggestReading, learnReading,
     addMark, remove: removeAarab, fromWordList, toggleView, hidden, applyView, hideIn, showIn, updateGroup, wantGroup, renderOptions,
     /** Roadmap Part 4: set to async ({word, readings, lang}) → the chosen reading or null, to let people pick between readings. */
     chooseReading: null,
@@ -450,6 +582,53 @@
       try { const o2 = await fromWordList({ lexicon: lex, lang: 'ur', quiet: true }); A(o2.chosen === 1 && d.text.startsWith('ہَم کِتاب اور عِلْم'), 'chosen reading applied: ' + JSON.stringify(d.text)); }
       finally { api.chooseReading = null; }
     });
+  });
+  app.tests.register('aarab: Aarab II asks for the reading of words with several readings, with their roman spelling', async () => {
+    const lex = { fields: ['word', 'aarab', 'roman'], rows: [['کتاب', 'کِتاب', ['kitab']], ['علم', 'عِلْم', ['ilm']], ['علم', 'عَلَم', ['alam']]] };
+    const rom = romanOf(lex);
+    A(rom.get('علم').get(canon('عِلْم')).join() === 'ilm' && rom.get('علم').size === 2, 'roman spellings per reading');
+    await withDoc('علم اور کتاب۔ علم\n', 'simple', async (d) => {
+      const ta = document.querySelector('.mk-src-ta'); ta.focus(); ta.setSelectionRange(0, 0);
+      const run = fromWordList({ lexicon: lex, lang: 'ur' });
+      let dlg = null; for (let i = 0; i < 80 && !dlg; i++) { await sleep(50); dlg = [...document.querySelectorAll('.dlg.show')].find(x => x.querySelector('.mk-aarab-choose')); }
+      A(dlg, 'the chooser opens');
+      A(/2/.test(dlg.querySelector('.mk-aarab-word legend small').textContent) && /ilm/.test(dlg.textContent) && /alam/.test(dlg.textContent), 'count and roman spellings shown');
+      try { await app.mk.invoke('smoke-shot', 'aarab-chooser'); } catch {}
+      const pick = [...dlg.querySelectorAll('.mk-aarab-opt input')].find(r => r.value === canon('عِلْم')); pick.click();
+      [...dlg.querySelectorAll('.dlg-foot .btn')].find(b => b.classList.contains('primary') || /Add aarab/.test(b.textContent)).click();
+      const out = await run;
+      A(out.chosen === 2 && d.text === 'عِلْم اور کِتاب۔ عِلْم\n', 'the choice is used everywhere: ' + JSON.stringify(d.text));
+    });
+  });
+  app.tests.register('aarab: the chooser suggests the reading from the words around it and learns from your choice (N1)', async () => {
+    const R = [canon('عِلْم'), canon('عَلَم')];
+    const saved = app.settings.get('aarab.learned', null);
+    try {
+      app.settings.set('aarab.learned', {});
+      A(suggestReading('علم', R, 'اس نے علم حاصل کیا۔', null).pick === R[0], 'knowledge from حاصل');
+      A(suggestReading('علم', R, 'سپاہی نے علم لہرایا۔', null).pick === R[1], 'flag from لہرایا');
+      const both = suggestReading('علم', R, 'اس نے علم حاصل کیا۔ پھر کچھ اور باتیں ہوئیں اور ہم سب چلے۔ سپاہی نے علم لہرایا۔', null);
+      A(!both.pick && both.conflict, 'both senses in one document: no suggestion, a note instead');
+      A(!suggestReading('علم', R, 'یہ علم ہے۔', null).pick, 'no evidence, no suggestion');
+      A(suggestReading('ملک', [canon('مُلْک'), canon('مَلِک')], 'ہمارا ملک پاکستان ہے۔', null).pick === canon('مُلْک'), 'country from پاکستان');
+      // learning: a reading picked next to new words is suggested there next time
+      learnReading('علم', R[1], 'جلوس میں سبز علم تھا۔');
+      A(suggestReading('علم', R, 'جلوس کا علم دیکھا۔', null).pick === R[1], 'learned from your choice: ' + JSON.stringify(app.settings.get('aarab.learned')));
+      // the chooser opens with the suggestion picked and says why
+      const lex = { fields: ['word', 'aarab', 'roman'], rows: [['علم', 'عِلْم', ['ilm']], ['علم', 'عَلَم', ['alam']]] };
+      await withDoc('طالب علم نے علم حاصل کیا۔\n', 'simple', async (d) => {
+        const ta = document.querySelector('.mk-src-ta'); ta.focus(); ta.setSelectionRange(0, 0);
+        const run = fromWordList({ lexicon: lex, lang: 'ur' });
+        let dlg = null; for (let i = 0; i < 80 && !dlg; i++) { await sleep(50); dlg = [...document.querySelectorAll('.dlg.show')].find(x => x.querySelector('.mk-aarab-choose')); }
+        A(dlg, 'the chooser opens');
+        const on = [...dlg.querySelectorAll('.mk-aarab-opt input')].find(r => r.checked);
+        A(on && on.value === R[0] && dlg.querySelector('.mk-aarab-why'), 'the suggestion is picked, with the words that point to it');
+        try { await app.mk.invoke('smoke-shot', 'aarab-context'); } catch {}
+        [...dlg.querySelectorAll('.dlg-foot .btn')].find(b => b.classList.contains('primary')).click();
+        await run;
+        A(d.text.startsWith('طالب عِلْم نے عِلْم'), 'applied: ' + JSON.stringify(d.text));
+      });
+    } finally { app.settings.set('aarab.learned', saved || {}); }
   });
   app.tests.register('aarab: buttons add marks and Remove cleans the selection or document (Simple mode)', async () => {
     await withDoc('کتاب اور قلم\n\n`کِتاب`\n', 'simple', async (d, ad) => {

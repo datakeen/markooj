@@ -498,6 +498,8 @@ ${body}
     }
     const ext = fmt.ext || format;
     let base = doc.path ? doc.path.replace(/\.[^.\\/]+$/, '') : (doc.title || 'Untitled').replace(/[\\/:*?"<>|]+/g, '-');
+    const proj = !doc.path && app.project?.dirFor?.(doc); // exports of an unsaved document go to its project folder
+    if (proj) base = proj.replace(/[\\/]+$/, '') + (proj.includes('\\') ? '\\' : '/') + base;
     // never suggest the original Word/ODT file of a converted document as the export target
     if (doc.path && (doc.convertedFrom || doc.ext || '').toLowerCase() === String(ext).toLowerCase()) base += ' (edited)';
     let out;

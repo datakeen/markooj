@@ -512,7 +512,8 @@
   });
   document.addEventListener('mousedown', hideTip, true);
   document.addEventListener('keydown', hideTip, true);
-  document.addEventListener('scroll', hideTip, true);
+  // a scroll hides the tip only when the scrolled area holds its control (the tab strip scrolling to a new tab does not)
+  document.addEventListener('scroll', e => { const t = app.tooltips?.target?.() ?? tipFor; if (!t || e.target === document || e.target.contains?.(t)) hideTip(); }, true);
 
   Object.assign(app.ui, { toast, dialog, prompt, confirm, popover, closePopover, menu, contextMenu, hideTip,
     fail, solution, showDetails, friendlyError, technicalText, copyText, reportProblem, isActionable, toastLog, remedyVerbs: REMEDY_VERBS, platformName: PLATFORM });
@@ -870,8 +871,64 @@
     wireHScroll(body, ribbonEl, 'ribbon');
     selectTab(activeTab, false, true);
     refreshRibbon();
+    queueFit();
     renderSlimbar();
   }
+  // ---- a ribbon that fits (PLAN-v6 item 92) ----
+  // When the groups of the open tab are wider than the window, they shrink step by step, as in Word, starting with the
+  // groups on the far end: (1) small buttons drop their text labels and the style gallery shows fewer styles, (2) large
+  // buttons get narrower, (3) a whole group folds into one button that opens it as a drop-down. Scrolling with the
+  // edge arrows stays only for windows too narrow even for that.
+  function setGroupLevel(g, n) {
+    g.classList.toggle('sz1', n >= 1); g.classList.toggle('sz2', n >= 2);
+    const was = g.classList.contains('folded');
+    g.classList.toggle('folded', n >= 3);
+    if (n >= 3 && !was) {
+      let b = g.querySelector(':scope > .gfold');
+      if (!b) {
+        const first = g.querySelector('.gbody svg.i'), label = g.querySelector(':scope > .glabel')?.textContent || '';
+        b = h('button.big.gfold', { type: 'button', 'aria-haspopup': 'dialog', 'data-tip': label, html: (first ? first.outerHTML : icon('chev')) + '<span></span>' + icon('chev') });
+        b.querySelector('span').textContent = label;
+        b.addEventListener('mousedown', e => e.preventDefault());
+        b.addEventListener('click', () => openFoldedGroup(g, b));
+        g.prepend(b);
+      }
+    }
+  }
+  function openFoldedGroup(g, b) {
+    const gb = g.querySelector(':scope > .gbody') || g.__mkGbody; if (!gb) return;
+    g.__mkGbody = gb;
+    const box = h('div.rgfold');
+    box.append(gb, h('div.glabel', { text: g.querySelector(':scope > .glabel')?.textContent || '' }));
+    // put the buttons back once the drop-down has faded out (a menu opened from inside it is placed first)
+    const back = () => setTimeout(() => { if (g.isConnected && gb.parentElement === box) g.insertBefore(gb, g.querySelector(':scope > .glabel')); }, 300);
+    const pop = popover(b, box, { className: 'rgpop', onClose: back });
+    if (!pop) back();
+  }
+  // the tab, width and language of the last fit: nothing to do when they are the same (no flicker when switching back)
+  const fitDone = new WeakMap();
+  function fitRibbon(force) {
+    const body = $('.rbody', ribbonEl), panel = $('.panel.on', ribbonEl);
+    if (!body || !panel || body.clientWidth < 200 || !body.offsetParent) return; // hidden, collapsed or still opening: fit later
+    const key = body.clientWidth + '|' + document.documentElement.lang + '|' + panel.childElementCount;
+    if (!force && fitDone.get(panel) === key && body.scrollWidth <= body.clientWidth + 1) return;
+    fitDone.set(panel, key);
+    const groups = $$(':scope > .group', panel);
+    for (const g of groups) setGroupLevel(g, 0);
+    const over = () => body.scrollWidth > body.clientWidth + 1;
+    if (over()) {
+      const order = groups.slice().reverse();
+      outer: for (const lvl of [1, 2, 3]) for (const g of order) { setGroupLevel(g, lvl); if (!over()) break outer; }
+    }
+    ribbonEl.__mkHsUpdate?.();
+  }
+  let fitQueued = false;
+  const queueFit = () => { if (fitQueued) return; fitQueued = true; raf(() => { fitQueued = false; fitRibbon(); }); };
+  window.addEventListener('resize', queueFit);
+  app.events.on('i18n:changed', () => { for (const p of $$('.panel', ribbonEl)) fitDone.delete(p); queueFit(); });
+  app.events.on('ribbon:collapsed', () => { queueFit(); setTimeout(queueFit, 350); }); // after Show tabs only, full screen and back
+  app.ribbon.fit = () => fitRibbon(); // KeyTips fit the ribbon before placing their letters
+
   // Groups that do not fit stay reachable with the mouse: edge chevrons (with a fade) and the plain wheel scroll sideways.
   const CHEV = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d === 'l' ? 'm14.5 6-6 6 6 6' : 'm9.5 6 6 6-6 6'}"/></svg>`;
   function wireHScroll(sc, holder, what) {
@@ -928,7 +985,8 @@
       p.classList.toggle('on', on);
     });
     raf(moveInk);
-    raf(() => { const b = $('.rbody', ribbonEl); if (b) b.scrollLeft = 0; ribbonEl.__mkHsUpdate?.(); });
+    fitRibbon(); // now, so KeyTips and tests see the final layout of the tab
+    raf(() => { const b = $('.rbody', ribbonEl); if (b) b.scrollLeft = 0; fitRibbon(); });
     if (user) settings.set('ribbonTab', id);
     app.events.emit('ribbon:tab', id);
   }
@@ -1760,6 +1818,12 @@
     $('#sbWeb').addEventListener('click', () => app.commands.run('view.webLayout'));
     $('#sbFocus').addEventListener('click', () => app.commands.run('view.focus'));
     $('#sbFlavor').addEventListener('click', e => flavorPopover(e.currentTarget));
+    // the card on the word count shows the four counts people ask for most (PLAN-v6 item 100)
+    $('#sbWords').addEventListener('mouseenter', e => {
+      const doc = app.docs.active(); const st = doc?.kind === 'markdown' ? safe(() => app.research?.stats?.(doc.text), null) : null; if (!st) return;
+      const n = v => Number(v || 0).toLocaleString();
+      e.currentTarget.dataset.tipD = app.t('Sentences: {sentences} · Words: {words} · Characters: {chars} without spaces, {charsAll} with spaces. Click for details.', { sentences: n(st.sentences), words: n(st.words), chars: n(st.charactersNoSpaces), charsAll: n(st.characters) });
+    });
     $('#sbWords').addEventListener('click', e => {
       const id = ['review.wordCount', 'research.wordCount', 'review.count'].find(x => app.commands.get(x));
       if (id) app.commands.run(id); else wordCountPopover(e.currentTarget);
@@ -2394,6 +2458,7 @@ Write a short paragraph and cite the key studies [@author2020].
     return `<div class="thumb"><div class="th1">${esc(tl(t.name))}</div>${bars(2)}<div class="th2">${T('Section@@template preview')}</div>${bars(3)}${extra}<div class="th2">${T('Section@@template preview')}</div>${bars(4)}<span class="tic" style="background:${t.color}">${icon(t.icon, 'i', 'width:14px;height:14px')}</span></div>`;
   }
   app.backstage.addPage({ id: 'new', label: app.tm('New@@file page'), icon: 'plus', order: 10, shortcut: 'Ctrl+N', render(el) {
+    if (app.templates?.renderNew) return app.templates.renderNew(el, { quick: TEMPLATES, thumb: tplThumb, tl });
     el.innerHTML = `<h2>${T('New@@file page')}</h2><p class="sub">${T('Start with a blank page or a ready-made layout. Everything stays plain Markdown.')}</p>`;
     const grid = h('div.tpl-grid');
     const blank = h('button.tpl', { type: 'button', html: `${tplThumb(null)}<b>${T('Blank document')}</b><span>${T('An empty page')}</span>` });
@@ -2418,9 +2483,10 @@ Write a short paragraph and cite the key studies [@author2020].
       return false;
     }
   }
-  async function openDialog() {
+  async function openDialog(defaultPath) {
     let paths = [];
-    try { paths = await mk.invoke('open-dialog'); } catch (e) { fail(e, { lead: app.t('Try File → Open again, or drag the file onto the Markooj window.'), hideReason: true, retry: () => openDialog() }); return false; }
+    if (!defaultPath) defaultPath = app.project?.startFolder?.() || null; // the active document's project folder
+    try { paths = await mk.invoke('open-dialog', defaultPath ? { defaultPath } : {}); } catch (e) { fail(e, { lead: app.t('Try File → Open again, or drag the file onto the Markooj window.'), hideReason: true, retry: () => openDialog() }); return false; }
     let ok = false;
     for (const p of paths || []) ok = (await openPath(p)) || ok;
     return ok;
@@ -2436,7 +2502,57 @@ Write a short paragraph and cite the key studies [@author2020].
       rec.addEventListener('click', () => app.backstage.open('recover'));
       acts.append(rec);
     }
-    el.append(acts, h('div.sec-title', { text: app.t('Recent') }));
+    el.append(acts);
+    // Places: pinned folders stay at the front; recent folders and the standard places follow. A click opens the
+    // Open window in that folder. Pin with the pin button or right-click; right-click a pinned folder to unpin or move it.
+    const places = h('div.bs-places', { role: 'list', 'aria-label': app.t('Places') });
+    el.append(h('div.sec-title', { text: app.t('Places') }), places);
+    const folderOf = f => f.replace(/[\\/][^\\/]*$/, '');
+    const nameOf = f => f.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || f;
+    const samePath = (a, b) => String(a).replace(/[\\/]+$/, '').toLowerCase() === String(b).replace(/[\\/]+$/, '').toLowerCase();
+    const pinned = () => settings.get('pinnedFolders', []) || [];
+    const setPinned = list => { settings.set('pinnedFolders', list); drawPlaces(); };
+    const pin = f => { if (!pinned().some(x => samePath(x, f))) setPinned([...pinned(), f]); toast(app.t('“{name}” is pinned to File → Open.', { name: nameOf(f) })); };
+    const unpin = f => setPinned(pinned().filter(x => !samePath(x, f)));
+    const move = (f, d) => { const l = pinned().slice(); const i = l.findIndex(x => samePath(x, f)); const j = i + d; if (i < 0 || j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; setPinned(l); };
+    let std = {};
+    const chip = (f, label, kind) => {
+      const isPinned = kind === 'pinned';
+      const b = h('button.bs-place' + (isPinned ? '.pinned' : ''), { type: 'button', role: 'listitem', title: f, html: icon(isPinned ? 'pin' : 'folder') + '<span></span>' });
+      b.querySelector('span').textContent = label;
+      b.addEventListener('click', async () => { if (await openDialog(f)) app.backstage.close(); });
+      const items = [
+        { label: app.tm('Open…'), icon: 'open', run: () => b.click() },
+        isPinned ? { label: app.tm('Unpin from this list'), icon: 'x', run: () => unpin(f) } : { label: app.tm('Pin to this list'), icon: 'pin', run: () => pin(f) },
+        ...(isPinned ? [{ label: app.tm('Move left'), run: () => move(f, -1) }, { label: app.tm('Move right'), run: () => move(f, 1) }] : []),
+        { sep: 1 }, { label: app.tm('Reveal in folder'), icon: 'folder', run: () => mk.invoke('open-folder', f) },
+        { label: app.tm('Copy path'), icon: 'copy', run: () => navigator.clipboard.writeText(f).then(() => toast(app.t('Path copied'))) },
+      ];
+      b.addEventListener('contextmenu', ev => contextMenu(ev, items));
+      if (!isPinned && kind === 'recent') {
+        const pb = h('span.bs-place-pin', { role: 'button', tabindex: '-1', html: icon('pin'), 'data-tip': app.t('Pin to this list'), 'aria-label': app.t('Pin to this list') });
+        pb.addEventListener('click', ev => { ev.stopPropagation(); pin(f); });
+        b.append(pb);
+      }
+      return b;
+    };
+    function drawPlaces() {
+      places.innerHTML = '';
+      const pins = pinned();
+      for (const f of pins) places.append(chip(f, nameOf(f), 'pinned'));
+      const seen = new Set(pins.map(x => x.toLowerCase()));
+      const recentDirs = [];
+      for (const f of settings.get('recent', []) || []) { const d = folderOf(f); if (d && !seen.has(d.toLowerCase())) { seen.add(d.toLowerCase()); recentDirs.push(d); } if (recentDirs.length >= 4) break; }
+      for (const d of recentDirs) places.append(chip(d, nameOf(d), 'recent'));
+      for (const [k, label] of [['desktop', app.t('Desktop')], ['documents', app.t('Documents')], ['downloads', app.t('Downloads')]]) if (std[k] && !seen.has(std[k].toLowerCase())) places.append(chip(std[k], label, 'std'));
+      const add = h('button.bs-place.add', { type: 'button', html: icon('plus') + '<span></span>' });
+      add.querySelector('span').textContent = app.t('Pin a folder…');
+      add.addEventListener('click', async () => { let f = null; try { f = await mk.invoke('pick-folder', { title: app.t('Pin a folder to File → Open') }); } catch {} if (f) pin(f); });
+      places.append(add);
+    }
+    drawPlaces();
+    mk.invoke('dialog-places').then(r => { std = r || {}; drawPlaces(); }).catch(() => {});
+    el.append(h('div.sec-title', { text: app.t('Recent') }));
     const list = h('div.recent', { role: 'list' });
     const draw = () => {
       list.innerHTML = '';
@@ -2533,6 +2649,10 @@ Write a short paragraph and cite the key studies [@author2020].
     if (fromAddins.length) {
       el.append(h('div.sec-title', { text: app.t('From add-ins') }));
       const g3 = h('div.fmt-grid'); fromAddins.forEach(f => g3.append(fmtCard(f, pick))); el.append(g3);
+    }
+    if (app.templates && doc.kind === 'markdown') {
+      el.append(h('div.sec-title', { text: app.t('Template') }));
+      el.append(h('button.btn', { type: 'button', html: `${icon('doc')}<span>${T('Save as template…')}</span>`, onclick: async () => { if (await app.templates.saveAsTemplate(doc)) app.backstage.close(); } }));
     }
   } });
 
@@ -3513,6 +3633,48 @@ Write a short paragraph and cite the key studies [@author2020].
     }
     app.backstage.close(); await sleep(20);
     assert(!bsEl.classList.contains('show'), 'backstage closed');
+  });
+
+  app.tests.register('shell: the ribbon shrinks group by group to fit a narrow window, and a folded group opens as a drop-down', async () => {
+    const tab0 = activeTab, w0 = ribbonEl.style.width;
+    try {
+      selectTab('view'); await sleep(120);
+      const body = $('.rbody', ribbonEl);
+      fitRibbon();
+      const wide = $$('.panel.on > .group', ribbonEl).filter(g => g.classList.contains('folded')).length;
+      ribbonEl.style.width = '900px'; await sleep(60); fitRibbon();
+      const panel = $('.panel.on', ribbonEl), groups = $$(':scope > .group', panel);
+      assert(body.scrollWidth <= body.clientWidth + 1, `the View tab fits in 900 px: ${body.scrollWidth} > ${body.clientWidth}`);
+      const folded = groups.filter(g => g.classList.contains('folded'));
+      assert(folded.length > wide && folded.length < groups.length, `some groups fold, not all (${folded.length} of ${groups.length})`);
+      assert(groups.indexOf(folded[folded.length - 1]) === groups.length - 1, 'the far end folds first');
+      try { await mk.invoke('smoke-shot', 'ribbon-narrow'); } catch {}
+      const g = folded[0], b = g.querySelector('.gfold');
+      b.click(); await sleep(80);
+      const pop = $('.pop.rgpop'); assert(pop && pop.querySelector('.gbody button'), 'the folded group opens with its buttons');
+      closePopover(); await sleep(400);
+      assert(g.querySelector(':scope > .gbody'), 'the buttons go back into the group');
+      selectTab('home'); ribbonEl.style.width = '1000px'; await sleep(80); fitRibbon(); await sleep(60);
+      try { await mk.invoke('smoke-shot', 'ribbon-home-1000'); } catch {}
+      ribbonEl.style.width = '700px'; await sleep(80); fitRibbon(); await sleep(60);
+      assert(body.scrollWidth <= body.clientWidth + 1, 'Home fits in 700 px too');
+      try { await mk.invoke('smoke-shot', 'ribbon-home-700'); } catch {}
+    } finally { ribbonEl.style.width = w0; selectTab(tab0); fitRibbon(); }
+  });
+  app.tests.register('shell: File → Open shows pinned folders, recent folders and the standard places', async () => {
+    const pins0 = settings.get('pinnedFolders', []), recent0 = settings.get('recent', []);
+    const places = await mk.invoke('dialog-places');
+    assert(places && places.documents, 'the computer’s Documents folder is known: ' + JSON.stringify(places));
+    try {
+      settings.set('pinnedFolders', [places.documents + (places.documents.includes('\\') ? '\\Pinned test' : '/Pinned test')]);
+      settings.set('recent', [(places.desktop || places.documents) + (places.documents.includes('\\') ? '\\Thesis\\chapter.md' : '/Thesis/chapter.md')]);
+      app.backstage.open('open'); await sleep(400);
+      const pg = bsEl.querySelector('.bs-page[data-page="open"]');
+      const chips = [...pg.querySelectorAll('.bs-place')].map(b => b.textContent.trim());
+      assert(pg.querySelector('.bs-place.pinned') && chips[0] === 'Pinned test', 'pinned folder first: ' + chips.join(' | '));
+      assert(chips.includes('Thesis') && chips.some(t => /Documents|Desktop|Downloads/.test(t)) && pg.querySelector('.bs-place.add'), 'recent folder, places and Pin a folder…: ' + chips.join(' | '));
+      try { await mk.invoke('smoke-shot', 'open-places'); } catch {}
+    } finally { settings.set('pinnedFolders', pins0); settings.set('recent', recent0); app.backstage.close(); await sleep(20); }
   });
 
   // ---------- round 2 ----------

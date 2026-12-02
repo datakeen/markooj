@@ -189,6 +189,10 @@
     try { r = await mk.invoke('win-doc-get', key); } catch {}
     if (!r) { toast(app.t('Open the document again from File → Open. It was closed in the other window before this one was ready.'), { kind: 'warn', actions: [{ label: app.t('Open…'), run: () => app.commands.run('file.open') }] }); return; }
     const blank = app.docs.list().filter(d => !d.path && !d.dirty && !d.text);
+    const doc = createLinked(r);
+    for (const b of blank) if (b.id !== doc.id) app.docs.close(b.id, { force: true });
+  }
+  function createLinked(r) {
     pendingKey = r.key;
     let doc;
     try { doc = app.docs.create({ text: r.text, path: r.path || null, title: r.title, ext: r.path ? r.path.split('.').pop() : 'md' }); }
@@ -197,7 +201,17 @@
     if (r.mtime != null) doc.mtime = r.mtime;
     doc.dirty = doc.text !== doc.savedText;
     app.events.emit('doc:changed', { doc, origin: SYNC });
-    for (const b of blank) if (b.id !== doc.id) app.docs.close(b.id, { force: true });
+    return doc;
+  }
+  /** Documents open in other Markooj windows that are not open in this one: [{key, title, path, windows}]. */
+  async function docsElsewhere() {
+    let all = []; try { all = await mk.invoke('win-docs'); } catch { return []; }
+    return (all || []).filter(e => !e.here);
+  }
+  /** Opens a document from another window here, linked to it (typing in either shows up in both). */
+  async function openFromOtherWindow(key) {
+    let r = null; try { r = await mk.invoke('win-doc-get', key); } catch {}
+    return r ? createLinked(r) : null;
   }
   if (isExtra) app.events.on('ready', () => { bootExtra().catch(e => console.error('windows: boot', e)); });
 
@@ -240,7 +254,7 @@
   C('view.nextWindow', { label: app.tm('Next window'), icon: 'mkw-switch', shortcut: 'Ctrl+F6', description: app.tm('Bring the next Markooj window to the front, like Ctrl+F6 in Word.'), run: () => mk.invoke('win-cycle', 1) });
   C('view.prevWindow', { label: app.tm('Previous window'), icon: 'mkw-switch', shortcut: 'Ctrl+Shift+F6', description: app.tm('Bring the previous Markooj window to the front.'), run: () => mk.invoke('win-cycle', -1) });
 
-  app.windows = { isExtra, join, links, sharedElsewhere, sendNow, prepareClose, closeCancelled, list, newWindow, openInNewWindow, switchWindows, merge3, linkOf: doc => links.get(doc?.id) || null };
+  app.windows = { isExtra, join, links, sharedElsewhere, docsElsewhere, openFromOtherWindow, sendNow, prepareClose, closeCancelled, list, newWindow, openInNewWindow, switchWindows, merge3, linkOf: doc => links.get(doc?.id) || null };
 
   // ---------- smoke tests ----------
   const A = app.assert;
@@ -280,7 +294,11 @@
       await until(async () => { const t = await ev(`${other}.text`); return /# Shared title/.test(t) && /Tail from/.test(t); }, 4000, 'the merged text in the second window');
       A(sharedElsewhere(doc), 'the document counts as open elsewhere');
       const wins = await list(); A(wins.length >= 2 && wins.some(w => w.current), 'Switch Windows lists both windows');
-      const ar = await mk.invoke('win-arrange'); A(ar.length >= 2 && ar[0].bounds.x !== ar[1].bounds.x, 'Arrange All puts the windows side by side');
+      // Arrange All tiles this window too: put it back afterwards, or every later test runs in a half-width window
+      // (on the 1600 px Linux test screen that hid ribbon buttons and broke 9 tests)
+      const b0 = await mk.invoke('win-smoke-bounds');
+      try { const ar = await mk.invoke('win-arrange'); A(ar.length >= 2 && ar[0].bounds.x !== ar[1].bounds.x, 'Arrange All puts the windows side by side'); }
+      finally { if (b0) await mk.invoke('win-smoke-bounds', b0); await sleep(150); }
     } finally {
       if (id) await mk.invoke('win-smoke-close', id).catch(() => {});
       await sleep(200);

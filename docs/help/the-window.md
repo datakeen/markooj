@@ -15,9 +15,11 @@ The ribbon has the tabs you know from Word:
 | **References** | Table of contents, footnotes, citations and bibliography, captions and numbering. |
 | **Review** | Spelling and grammar, Thesaurus, Word count, Readability, the Writing Assistant, comments and Compare. |
 | **View** | Print or Web layout, Focus, writing goals, the outline, the ruler and guides, zoom, the Window group (New Window, Arrange All, Split, View Side by Side, Synchronous Scrolling, Reset Window Position, Switch Windows), editing mode and theme. |
-| **Developer** | Macros, the recorder, the macro editor, the Python console, math macros and add-ins. |
+| **Developer** | Macros, the recorder, the macro editor, the Python console, the Playground, math macros and add-ins. |
 | **Add-ins** | The buttons your add-ins add. |
-| **Help** | This manual (F1), Tutorials, Keyboard Shortcuts, Welcome, What's New, Report a Problem, Check Tools and About Markooj. File → Help has the same. |
+| **Help** | This manual (F1), Tutorials, Keyboard Shortcuts, Welcome, What's New, Report a Problem, Check Tools, Markooj folders (where Markooj keeps its files, with Open and Copy path) and About Markooj. File → Help has the same. |
+
+**When the window is narrow**, the ribbon shrinks the way Word's does instead of scrolling: first small buttons drop their text, then large buttons get narrower, and then a whole group folds into one button that opens it as a drop-down. Groups at the far end shrink first.
 
 Two more tabs appear only when you need them: **Table Design** and **Table Layout** show up when the cursor is in a table, in a color of their own, like Word's table tools.
 
@@ -66,7 +68,7 @@ The outline on the left lists your headings. Click one to jump there. **Ctrl+\\*
 
 ## The status bar
 
-From left to right: the page and word count, the writing score (click it to open the Writing Assistant), the Markdown flavor Markooj detected (for example CommonMark, GitHub, Pandoc or Obsidian), the text encoding, the document language (click to change it), the goal ring, the editing mode and the zoom slider.
+From left to right: the page and word count (rest the pointer on it for sentences, words, and characters with and without spaces; click it for **Review → Word Count**), the writing score (click it to open the Writing Assistant), the Markdown flavor Markooj detected (for example CommonMark, GitHub, Pandoc or Obsidian), the text encoding, the document language (click to change it), the goal ring, the editing mode and the zoom slider.
 
 ## Zoom and layout
 

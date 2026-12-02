@@ -258,11 +258,15 @@
   const TC = [[app.tm('Red'), '#e5383b'], [app.tm('Orange'), '#e07a00'], [app.tm('Green'), '#1f8a3b'], [app.tm('Blue'), '#0a66ff'], [app.tm('Purple'), '#7a4fe0'], [app.tm('Gray'), '#6e6e73']];
   reg('format.highlight', {
     label: app.tm('Highlight'), icon: 'hl', shortcut: 'Ctrl+Shift+H', isActive: active('highlight'),
-    run: run((e, a) => {
-      const c = a.value || app.settings.get('highlightColor', '#ffd60a');
-      if (a.value) app.settings.set('highlightColor', a.value);
-      if (a.value === 'none') return isWord() ? e.highlightColor?.(null) : e.format('highlight');
+    run: run(async (e, a) => {
+      if (a.value === 'none') return isWord() ? e.highlightColor?.(null) : e.unhighlight ? e.unhighlight() : e.format('highlight');
+      let c = a.value || app.settings.get('highlightColor', '#ffd60a');
+      if (!/^#[0-9a-f]{3,8}$/i.test(String(c))) c = '#ffd60a'; // an old "none" saved by 1.2.0
+      if (a.value) app.settings.set('highlightColor', c);
       if (isWord() && e.highlightColor && !/ffd60a/i.test(c)) return e.highlightColor(c);
+      // Simple and Inline: the Highlight button on highlighted text takes the highlight off (as in Word);
+      // a color from the list replaces the old highlight instead of nesting a second one
+      if (!isWord() && e.unhighlight) { const removed = await e.unhighlight(); if (removed && !a.value) return; }
       if (!isWord() && !/ffd60a/i.test(c)) return e.wrap(`<mark style="background:${c}">`, '</mark>');
       return e.format('highlight');
     }),

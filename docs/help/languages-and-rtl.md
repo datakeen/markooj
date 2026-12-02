@@ -52,6 +52,14 @@ Keys are read by their place on the keyboard, so the layouts work with any keybo
 
 **The on-screen keyboard** (**View → On-screen**) shows every key of the layout at the bottom of the window. Click a key to type it; **Shift** shows the second character of each key (aarab, ٹ ڈ ڑ and more) and **AltGr** the signs and honorifics. Holding the real Shift shows the Shift keys too.
 
+**Roman Urdu as you type.** Prefer writing Urdu in English letters? Click the keyboard chip on the status bar → **Roman Urdu as you type** (or **View → Keyboard → Roman Urdu**). Type as you would in a message, and each word becomes Urdu script when you press Space, Enter or a punctuation mark: `main ghar ja raha hun.` → میں گھر جا رہا ہوں۔
+
+- With the **Urdu language pack** installed, Markooj picks each word from its word list, so `kitab` and `kitaab` both give کتاب and `khana` gives کھانا. Without the pack it spells letter by letter.
+- **Choose the spelling:** while you type a word, a small box under the cursor shows its Urdu spellings, numbered. **Space** takes the first, a **number** takes that one (the last number keeps the English letters), **Esc** keeps the word as typed, and a click works too. When you pick a spelling other than the first, Markooj remembers it: next time that Roman spelling gives your choice first.
+- **Backspace** right after a word brings back the English letters and keeps them (for a name or an English word). **Ctrl+Z** works too.
+- English words with no Roman Urdu spelling (`computer`, `software`) and words with capitals inside (`iPhone`, `NASA`) stay as typed. Code, math, links and e-mail addresses are never changed.
+- After an Urdu word, the full stop, comma, question mark and semicolon become ۔ ، ؟ ؛.
+
 **Already have an Urdu, Arabic or Persian keyboard?** Keep using it. Markooj never changes a key that already types these letters, and it leaves input methods alone, so the two never fight.
 
 When you switch to a right-to-left keyboard in an empty paragraph, the cursor moves to the right at once. Each paragraph finds its own direction from its first letters: a paragraph that starts in Urdu runs right to left, and an English paragraph next to it stays left to right.
@@ -62,13 +70,19 @@ Where the layouts come from: the Urdu Phonetic layout follows the CRULP Urdu Pho
 
 An English term, a number or an equation inside an Urdu sentence (or Urdu inside English) is laid out the way the Unicode standard asks, and Markooj helps it along:
 
-- **A paragraph reads in the direction of its first real letter.** Math, code and numbers at the start do not count, so `$x$ کے بعد…` still reads right to left.
+- **A paragraph reads in the direction of most of its letters.** An Urdu paragraph that starts with an English word ("Markooj تہاڈے…") still reads right to left, with every English word in its place. When a paragraph is about half Urdu and half English, it follows the document's language. Math, code and numbers do not count. To set a paragraph's direction yourself, use the two buttons described in *Direction of one paragraph* below.
 - **Pieces that read the other way are kept together** (isolated): English links, **bold** or *italic* English words, code and math inside an Urdu paragraph, and Urdu inside an English one. The words around them keep their order.
 - **Lines broken with Shift+Enter** each find their own direction.
 - **In Read mode**, runs of English words inside Urdu paragraphs (and Urdu inside English) are isolated too, so numbers and punctuation next to them stay where you put them.
-- **In Simple mode**, every line of the Markdown takes the direction of its own first letter.
+- **In Simple mode**, every line of the Markdown takes the direction of its own first letter (a plain text box can do no more); the preview next to it follows the rule above.
 
 Selecting mixed text: **Shift+Ctrl+→** and **Shift+Ctrl+←** grow the selection word by word in reading order, and **Shift+→ / Shift+←** letter by letter, as in Word. In a right-to-left paragraph the arrow keys follow what you see: **→** moves toward the start of an Urdu line. When a selection crosses from Urdu into English, the highlight can look split in two places on the screen; it still holds exactly the words between where you started and where you stopped, in reading order, and that is what Copy, Cut and formatting use.
+
+**Grow the selection with F8.** Click in a word and press **F8**: the word is selected. Press it again for the run of words in the same script (the English phrase inside an Urdu sentence, such as "Manning equation", or the Urdu words around it), again for the whole sentence (up to ۔ ? ! or .), and again for the paragraph. **Shift+F8** goes back one step. This works in Word, Inline and Simple mode, and is the quickest way to pick exactly the English part of an Urdu sentence.
+
+**Double-click** in a paragraph that mixes Urdu and English selects one word of one script, without the space after it, so "Markoojمیں" gives "Markooj" or "میں".
+
+**Arrow keys** (File → Options → Language → **Arrow keys move**): **On screen (visual)** is the default: → always moves the cursor to the right. **In reading order (logical)**: → moves to the next letter of an English paragraph and to the previous letter of an Urdu paragraph, as Word's Logical setting does; Shift and Ctrl+Shift with the arrows grow the selection the same way.
 
 ### Aarab: zabar, zer, pesh and more
 
@@ -77,7 +91,9 @@ When you write Urdu, Arabic, Persian or Punjabi (or a right-to-left keyboard is 
 - **Remove Aarab** (Ctrl+Alt+Shift+R): takes zabar, zer, pesh, shadd, jazm, tanween and khari zabar out of the selection, or out of the whole document when nothing is selected. Code is left alone, and the madda of آ and the hamza of ۂ stay. Undo brings the marks back.
 - **A button for each mark**: zabar ◌َ (Ctrl+Alt+Shift+A), zer ◌ِ (Ctrl+Alt+Shift+I), pesh ◌ُ (Ctrl+Alt+Shift+U), shadd ◌ّ (Ctrl+Alt+Shift+S), jazm ◌ْ (Ctrl+Alt+Shift+J), tanween zabar ◌ً (Ctrl+Alt+Shift+N), tanween zer ◌ٍ, tanween pesh ◌ٌ and khari zabar ◌ٰ (Ctrl+Alt+Shift+K). The mark goes on the letter just before the cursor. Click the same mark again to take it off; another vowel mark replaces the one there; shadd goes together with a vowel.
 - **Hide Aarab** (Ctrl+Alt+Shift+H): Read mode and the Simple mode preview show the text without the marks, for easy reading. Your file keeps them. Word and Inline modes always show the marks, because there you edit them.
-- **From Word List** (Ctrl+Alt+Shift+W): adds aarab to the words of the selection, or of the whole document, that the installed Urdu, Arabic or Punjabi language pack knows with exactly one reading. A word with several readings, such as علم (عِلْم knowledge, عَلَم flag), stays as you typed it: add its marks with the buttons. Choosing between readings comes in a later version.
+- **From Word List** (Ctrl+Alt+Shift+W): adds aarab to the words of the selection, or of the whole document, that the installed Urdu, Arabic or Punjabi language pack knows with exactly one reading. For words with several readings, such as علم (عِلْم knowledge, عَلَم flag), a window lists each word with its readings, their Roman spelling and how often the word appears: pick a reading, or leave the word as typed. Your choice is used wherever that word appears.
+  - **Suggested from the words around it:** the window already picks the reading the sentence points to, and says which words did it: "علم حاصل کیا" picks عِلْم (knowledge), "علم لہرایا" picks عَلَم (flag). It knows common words such as علم، ملک، قسم، شکر، عالم، عمر and سحر, and it learns: when you pick a reading, the words next to it are remembered, so the next document gets the same suggestion. When a document uses a word in both senses, nothing is picked and a note asks you to check each place.
+- **Find ignores aarab**: when you search for Urdu, Arabic, Persian or Punjabi text, **Ignore aarab** is on, so کتاب finds کِتاب and کتاب. Turn it off in the Find box to match the marks exactly.
 
 With the keyboard, press **Alt**, **H**, then **D** and the letter shown on a button (KeyTips). The marks are also on the Shift layer of the Urdu Phonetic keyboard: **Shift+Y** zabar, **Shift+I** zer, **Shift+P** pesh, **Shift+W** shadd, **Shift+Q** jazm, **Shift+E** khari zabar. **File → Options → Language → Aarab** decides when the Aarab group shows (Automatic, Always or Never).
 

@@ -66,3 +66,10 @@ Simulink's Python's Excel's Jupyter's
 cumec/s cusec/s megawatt/s gigawatt/s terawatt/s kilowatt/s megawatt-hour/s kilopascal/s megapascal/s gigapascal/s
 pascal/s hectopascal/s millibar/s hectare/s tonne/s kilonewton/s meganewton/s newton/s joule/s kilojoule/s megajoule/s
 mm cm km kg mg ml rpm psi cfs cms mph kph kmph kwh mwh gwh mgd lpcd
+
+# ---- added in 1.3: confluences, eco-hydraulics, hydrology and civil practice
+degradational isohyet/s confluence/s postconfluence preconfluence megaripple/s antidune/s flowmeter/s hydrograph/s backwater/s
+quasi-steady nonuniform nonuniformly baseflow/s streamflow/s rainfall-runoff hydroperiod/s hyporheic fishway/s fishpass/es
+macroinvertebrate/s periphyton ecohydraulic ecohydraulics ecohydrological morphometric morphometrics geomorphic
+paleoflood/s mudflow/s lahar/s debris-flow/s sedigraph/s armouring armoring unarmored hydroinformatics
+oedometer/s triaxial piezocone/s shotcrete prestressed post-tensioned serviceability formwork/s
