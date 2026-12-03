@@ -353,7 +353,6 @@
   "Copy some text first, then paste it as plain text. The clipboard has no text right now.": "Copiez d’abord du texte, puis collez-le en texte brut. Le Presse-papiers ne contient pas de texte pour le moment.",
   "Copy something first, or press Ctrl+V to paste. The clipboard looks empty.": "Copiez d’abord quelque chose, ou appuyez sur Ctrl+V pour coller. Le Presse-papiers semble vide.",
   "Copy the command": "Copier la commande",
-  "Copy the formatting of the selection, then select text to apply it. Esc cancels.": "Copier la mise en forme de la sélection, puis sélectionner du texte pour l’appliquer. Esc annule.",
   "Created": "Date de création",
   "Cross-references": "Renvois",
   "Ctrl+Enter to apply": "Ctrl+Enter pour appliquer",

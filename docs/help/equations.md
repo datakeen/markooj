@@ -107,6 +107,10 @@ Right-click an equation → **Graph this equation…**:
 - **Several values of** a variable draws one curve for each value, for example Manning's $n$ = 0.013, 0.025, 0.035.
 - **Show the points of the table** puts measured values from a table in the document (column headers are the variable names) next to the curve.
 
+- **Look** (open it under the other settings): change the axis titles (units go in brackets at the end, such as `(m^3/s)`; `_` and `^` make subscripts and superscripts), use a log scale on either axis, set the step between the numbers on each axis, choose how the numbers are written (automatic, a fixed number of decimals, or scientific such as 1×10³), hide the numbers or the grid, and pick the text size.
+
+The titles and the legend are set like the equation: italic letters, real subscripts, and the equation’s own left side when it is not one variable (∂A/∂t + ∂Q/∂x).
+
 **Insert as figure** puts the graph under the equation as a numbered figure with a caption ("Q against h, from Eq. (3)"). Right-click it to save it as a picture (SVG, PNG, PDF…).
 
 ### Check units

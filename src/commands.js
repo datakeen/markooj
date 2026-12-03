@@ -238,10 +238,23 @@
     e.insert(text);
   }
   reg('edit.pastePlain', { label: app.tm('Paste as plain text'), icon: 'doc', shortcut: 'Ctrl+Shift+V', run: run(async e => { const c = await readClipboard(); if (c.text) insertPlain(e, c.text); else app.ui.toast(app.t('Copy some text first, then paste it as plain text. The clipboard has no text right now.'), { kind: 'info' }); }) });
+  let lastPaintClick = 0;
   reg('format.painter', {
-    label: app.tm('Format painter'), icon: 'brush', description: app.tm('Copy the formatting of the selection, then select text to apply it. Esc cancels.'),
-    run: run(e => { if (e.startPainter) e.startPainter(); else app.ui.toast(app.t('Switch to Word mode (Ctrl+1) to use Format Painter. In Simple mode, copy the ** or * marks.'), { kind: 'info' }); }),
+    label: app.tm('Format painter'), icon: 'brush', description: app.tm('Copy the formatting of the selection, then select text to apply it. Double-click to paint several places; Esc stops.'),
+    isActive: () => !!app.editors?.active?.()?.painterOn?.(),
+    run: run(e => {
+      if (!e.startPainter) { app.ui.toast(app.t('Switch to Word mode (Ctrl+1) to use Format Painter. In Simple mode, copy the ** or * marks.'), { kind: 'info' }); return; }
+      const now = Date.now(), second = now - lastPaintClick < 450; lastPaintClick = now;
+      if (second) return e.startPainter({ sticky: true }); // the second click of a double-click: keep painting until Esc
+      if (e.painterOn?.()) return e.stopPainter?.();     // a click while painting stops it, as in Word
+      return e.startPainter({});
+    }),
   });
+  // the pointer is a brush over the page while Format Painter is on (the page's own text pointer would hide it)
+  { const st = document.createElement('style');
+    const brush = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><path d="M5 3v14" stroke="#000" stroke-width="3"/><path d="M5 3v14" stroke="#fff" stroke-width="1.4"/><path d="M3 3h4M3 17h4" stroke="#000" stroke-width="2.2"/><path d="M3 3h4M3 17h4" stroke="#fff" stroke-width=".9"/><g transform="translate(12 5) rotate(35)"><rect x="0" y="0" width="6" height="9" rx="1.5" fill="#0a66ff" stroke="#fff" stroke-width="1"/><rect x="1" y="9" width="4" height="3" fill="#888" stroke="#fff" stroke-width=".6"/><path d="M1.2 12h3.6l-.6 6c-.2 1.4-2.2 1.4-2.4 0z" fill="#e0a030" stroke="#fff" stroke-width=".6"/></g></svg>');
+    st.textContent = 'body.mk-painting #editorHost, body.mk-painting #editorHost *{cursor:url("' + brush + '") 5 10, copy !important}';
+    document.head.append(st); }
   if (!app.commands.get('edit.undo')) reg('edit.undo', { label: app.tm('Undo'), icon: 'undo', hint: 'Ctrl+Z', run: run(e => e.undo?.()) });
   if (!app.commands.get('edit.redo')) reg('edit.redo', { label: app.tm('Redo'), icon: 'redo', hint: 'Ctrl+Y', run: run(e => e.redo?.()) });
 
@@ -256,9 +269,25 @@
   reg('format.clear', { label: app.tm('Clear formatting'), icon: 'mk-clear', shortcut: 'Ctrl+Space', run: fmt('clear') });
   const HL = [[app.tm('Yellow'), '#ffd60a'], [app.tm('Green'), '#a8e6a3'], [app.tm('Blue'), '#a9d1ff'], [app.tm('Pink'), '#ffb3c7'], [app.tm('Orange'), '#ffc982'], [app.tm('Purple'), '#d6c2ff']];
   const TC = [[app.tm('Red'), '#e5383b'], [app.tm('Orange'), '#e07a00'], [app.tm('Green'), '#1f8a3b'], [app.tm('Blue'), '#0a66ff'], [app.tm('Purple'), '#7a4fe0'], [app.tm('Gray'), '#6e6e73']];
+  // is the selection inside a code block? (Word and Inline pages: a <pre>; Simple mode and Inline's block box: an odd
+  // number of fences before the cursor)
+  function inCodeBlock() {
+    const ae = document.activeElement, host = document.getElementById('editorHost');
+    if (ae && ae.tagName === 'TEXTAREA' && host && host.contains(ae)) {
+      const before = ae.value.slice(0, ae.selectionStart);
+      return (before.match(/^[ \t]*(```|~~~)/gm) || []).length % 2 === 1;
+    }
+    const s = getSelection(); const n = s && s.anchorNode; const el = n && (n.nodeType === 1 ? n : n.parentElement);
+    return !!(el && host && host.contains(el) && el.closest('pre') && !el.closest('pre.mermaid'));
+  }
+  const codeBlockNote = () => app.ui.toast?.(app.t('Select text outside the code block to format it: Markdown keeps code exactly as typed, so text in a code block can’t be highlighted or colored.'), { kind: 'info', timeout: 5000 });
   reg('format.highlight', {
     label: app.tm('Highlight'), icon: 'hl', shortcut: 'Ctrl+Shift+H', isActive: active('highlight'),
     run: run(async (e, a) => {
+      if (a.value !== 'none' && inCodeBlock()) { codeBlockNote(); return; }
+      if (a.value === 'none') { if (app.settings.get('highlightNone', false) !== true) app.settings.set('highlightNone', true); }
+      else if (a.value) { if (app.settings.get('highlightNone', false)) app.settings.set('highlightNone', false); }
+      else if (app.settings.get('highlightNone', false) === true) a = { ...a, value: 'none' }; // the button after "No highlight": removes, as in Word
       if (a.value === 'none') return isWord() ? e.highlightColor?.(null) : e.unhighlight ? e.unhighlight() : e.format('highlight');
       let c = a.value || app.settings.get('highlightColor', '#ffd60a');
       if (!/^#[0-9a-f]{3,8}$/i.test(String(c))) c = '#ffd60a'; // an old "none" saved by 1.2.0
@@ -274,6 +303,7 @@
   reg('format.color', {
     label: app.tm('Text color'), icon: 'tc',
     run: run((e, a) => {
+      if (a.value !== 'none' && a.value !== null && inCodeBlock()) { codeBlockNote(); return; }
       const c = a.value || app.settings.get('textColor', '#e5383b');
       if (a.value && a.value !== 'auto') app.settings.set('textColor', a.value);
       if (isWord() && e.color) return e.color(c === 'auto' ? null : c);
@@ -629,8 +659,9 @@
   function splitSwatch(cmd, ic, colors, settingKey, def, extra) {
     const wrap = document.createElement('span'); wrap.className = 'split';
     const main = ibtn(cmd, icon(ic), undefined, 'swatch');
-    const setC = () => main.style.setProperty('--c', app.settings.get(settingKey, def));
-    setC(); app.events.on('settings:changed', ({ key }) => { if (key === settingKey) setC(); });
+    const noneKey = extra && extra.noneKey;
+    const setC = () => { main.style.setProperty('--c', app.settings.get(settingKey, def)); main.classList.toggle('none', !!noneKey && app.settings.get(noneKey, false) === true); };
+    setC(); app.events.on('settings:changed', ({ key }) => { if (key === settingKey || key === noneKey) setC(); });
     const dd = document.createElement('button'); dd.type = 'button'; dd.className = 'dd'; dd.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
     const ddLabel = app.t('{name} colors', { name: app.t(app.commands.get(cmd)?.label || cmd) });
     dd.dataset.tip = ddLabel; dd.dataset.tipD = app.t('Pick a color'); dd.setAttribute('aria-label', ddLabel); dd.setAttribute('aria-haspopup', 'menu');
@@ -650,7 +681,7 @@
         ibtn('format.bold', '<b>B</b>'), ibtn('format.italic', '<i>I</i>'), ibtn('format.underline', '<u>U</u>'), ibtn('format.strike', '<s>S</s>'),
         Object.assign(document.createElement('span'), { className: 'sep' }),
         ibtn('format.sub', '<span style="font:600 12px var(--serif)">x<sub>2</sub></span>'), ibtn('format.sup', '<span style="font:600 12px var(--serif)">x<sup>2</sup></span>'),
-        splitSwatch('format.highlight', 'hl', HL, 'highlightColor', '#ffd60a', { label: app.tm('No highlight'), run: () => app.commands.run('format.highlight', { value: 'none' }) }),
+        splitSwatch('format.highlight', 'hl', HL, 'highlightColor', '#ffd60a', { label: app.tm('No highlight'), noneKey: 'highlightNone', run: () => app.commands.run('format.highlight', { value: 'none' }) }),
         splitSwatch('format.color', 'tc', TC, 'textColor', '#e5383b', { label: app.tm('Automatic'), run: () => app.commands.run('format.color', { value: 'auto' }) }),
         ibtn('format.clear', icon('mk-clear')),
       );

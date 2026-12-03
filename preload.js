@@ -434,13 +434,21 @@ function citePlugin(md) {
   };
 }
 
+// the languages a block without a name may be colored as (detection is limited to these, so it stays fast and sure)
+// The first line of code made by Math → Make Python function ("# markooj: eq=… tex=…") links it to its equation. It is
+// wrapped in <span class="mk-eqlink">, which Read mode, the preview, print and exports hide; Word mode shows it faintly.
+const eqLinkLine = html => String(html).replace(/^(<span class="hljs-comment">#\s*markooj:\s*eq=[^<]*<\/span>\n?)/, '<span class="mk-eqlink">$1</span>');
+const AUTO_LANGS = ['python', 'javascript', 'r', 'matlab', 'bash', 'json', 'sql', 'cpp', 'java', 'latex', 'yaml', 'xml', 'fortran'];
 function makeMd() {
   const md = new MarkdownIt({
     html: true, linkify: true, typographer: false, breaks: false, // typographer off: Word-mode edits must not turn straight quotes curly in the source
     highlight(code, lang) {
       if (lang === 'mermaid') return `<pre class="mermaid" contenteditable="false" data-src="${md.utils.escapeHtml(code)}">${md.utils.escapeHtml(code)}</pre>`;
       const l = (lang || '').replace(/^\{|\}$/g, '').split(/[\s,]/)[0];
-      try { if (l && hljs.getLanguage(l)) return `<pre class="hljs" data-lang="${l}"><code>${hljs.highlight(code, { language: l, ignoreIllegals: true }).value}</code></pre>`; } catch {}
+      try { if (l && hljs.getLanguage(l)) return `<pre class="hljs" data-lang="${l}"><code>${eqLinkLine(hljs.highlight(code, { language: l, ignoreIllegals: true }).value)}</code></pre>`; } catch {}
+      if (!l && code.trim()) {
+        try { const r = hljs.highlightAuto(code, AUTO_LANGS); if (r.language && r.relevance >= 3) return `<pre class="hljs" data-auto="${r.language}"><code>${r.value}</code></pre>`; } catch {}
+      }
       return `<pre class="hljs"${l ? ` data-lang="${md.utils.escapeHtml(l)}"` : ''}><code>${md.utils.escapeHtml(code)}</code></pre>`;
     },
   });
@@ -1126,6 +1134,10 @@ function errorInfo(e) {
 
 contextBridge.exposeInMainWorld('mk', {
   render, detectFlavor, toMarkdown, parseBib, sanitize,
+  /** {html, language} for code: the named language, or the one detected among the usual ones */
+  highlightCode(code, lang) {
+    try { if (lang && hljs.getLanguage(lang)) return { html: eqLinkLine(hljs.highlight(String(code), { language: lang, ignoreIllegals: true }).value), language: lang }; const r = hljs.highlightAuto(String(code), AUTO_LANGS); return { html: r.relevance >= 3 ? r.value : null, language: r.relevance >= 3 ? r.language : null }; } catch { return { html: null, language: null }; }
+  },
   frontMatter: { parse: frontMatterParse, write: frontMatterWrite },
   parseMacros: normMacros,
   // labels and cross-references (used by src/xref.js)

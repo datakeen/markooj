@@ -234,7 +234,6 @@
   "Copy some text first, then paste it as plain text. The clipboard has no text right now.": "先复制一些文本，然后再粘贴为纯文本。剪贴板中目前没有文本。",
   "Copy something first, or press Ctrl+V to paste. The clipboard looks empty.": "先复制内容，或按 Ctrl+V 粘贴。剪贴板似乎是空的。",
   "Copy the command": "复制命令",
-  "Copy the formatting of the selection, then select text to apply it. Esc cancels.": "复制所选内容的格式，然后选择文本以应用该格式。按 Esc 取消。",
   "Created": "创建时间",
   "Cross-references": "交叉引用",
   "Ctrl+Enter to apply": "按 Ctrl+Enter 应用",

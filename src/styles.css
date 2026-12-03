@@ -151,6 +151,12 @@ kbd{font:11px var(--font);color:var(--text-3);border:.5px solid var(--line-2);bo
 .select svg.i{width:12px;height:12px;color:var(--text-3)}
 .swatch{position:relative}
 .swatch::after{content:"";position:absolute;left:7px;right:7px;bottom:4px;height:3px;border-radius:2px;background:var(--c)}
+/* "No highlight" chosen: an empty outline instead of a color bar, as in Word */
+/* the link line of equation code ("# markooj: eq=…"): hidden when reading and printing, faint while editing */
+.mk-read-page .mk-eqlink,.mk-preview-page .mk-eqlink,.mk-pv-page .mk-eqlink{display:none}
+.mk-page .mk-eqlink{opacity:.45;font-size:.82em}
+@media print{.mk-eqlink{display:none!important}}
+.swatch.none::after{background:transparent;box-shadow:inset 0 0 0 1px var(--text-2,#666);height:4px;bottom:3px}
 
 /* groups that do not fit: edge chevrons with a fade (the wheel scrolls sideways too) */
 .rchev{position:absolute;bottom:0;height:96px;width:32px;display:none;align-items:center;justify-content:center;z-index:3;color:var(--text-2);opacity:0;animation:fadeIn .2s var(--ease) forwards;transition:color .15s}

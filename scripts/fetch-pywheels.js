@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Markooj — download the Python packages of the math engine (SymPy) and of the playground (numpy, matplotlib), with
+// Markooj — download the Python packages of the math engine (SymPy) and of code blocks and the playground (numpy, scipy,
+// pandas, matplotlib), with
 // everything they need, for the optional Python feature.
 //
 //   node scripts/fetch-pywheels.js            → vendor/pywheels/*.whl (checked against pyodide-lock.json's sha256)
@@ -11,7 +12,7 @@
 const fs = require('fs'), path = require('path'), https = require('https'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'vendor', 'pywheels');
-const WANT = ['sympy', 'numpy', 'matplotlib'];
+const WANT = ['sympy', 'numpy', 'matplotlib', 'scipy', 'pandas'];
 
 const lock = JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules', 'pyodide', 'pyodide-lock.json'), 'utf8'));
 const version = require(path.join(ROOT, 'node_modules', 'pyodide', 'package.json')).version;

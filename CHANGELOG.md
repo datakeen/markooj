@@ -5,6 +5,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-04
+
+Code blocks that complete, color and let you out, SciPy and pandas, Format Painter like Word, and highlights that come off.
+
+### Added
+
+- **Completion in code blocks** of your documents (Word, Inline and Simple mode): Python's keywords, your own names and the libraries in the Python feature, through your imports, so `np.`, `df.` and `ax.` list NumPy, a pandas DataFrame and a Matplotlib plot. **Learn a library** reads any library the Python feature can import and adds its names.
+- **SciPy and pandas** come with the optional Python feature, so code blocks and the playground can use them.
+- **Colors in every code block**, also without a language name (Markooj recognizes the language), and again as you type in Word mode. Simple mode colors the code in the Markdown too.
+- **The link line of equation code** (`# markooj: eq=…`) is hidden in Read mode, the preview, print and exports, and shown faintly in Word mode; it stays in the file.
+- **Leave a code block** with Esc, with ↓ on its last line, or with Enter on an empty last line.
+- **Format painter** shows a brush pointer while it is on, and a double-click keeps it on for several places until Esc, as in Word.
+- **Select in the preview (Simple mode):** words you select in the preview are selected in the Markdown, so the ribbon acts on them.
+
+### Fixed
+
+- **No highlight** takes off every highlight in the selection, also pasted ones (`<span style="background:…">`) and in Word mode across several highlights; a text color on the same words stays. The Highlight button then shows an empty outline, as in Word.
+- **No highlight on part of a highlight** takes it off the selected letters only; the letters before and after keep their own color, as in Word. A new color on part of a highlight colors that part only.
+- **The floating format bar** shows the highlight button’s real color (or the empty outline after No highlight) and has an arrow with the colors and No highlight.
+- **Graph this equation** writes the figure caption with math ($M_r$ against $Q_1$, or the equation’s own left side such as ∂A/∂t + ∂Q/∂x, which no longer shows a KaTeX error). The graph sets its titles and legend as math, with larger text, and a new **Look** section changes the axis titles and units, log scales, the step between numbers, the number format, the grid and the text size.
+- **Highlight or color inside a code block** says that Markdown can't format code, instead of formatting the text above the block.
+- **Empty lines inside a code block** no longer collapse in Simple mode's colored Markdown, which drew every following line (and its line number) one line too high.
+- **Startup:** the window appears when its ribbon, document and fonts are drawn, instead of showing each step.
+- **The Python feature offers its update** when its packages change: its version now names them, so a copy installed with Markooj 1.2 (before SymPy, NumPy and Matplotlib) is offered the new one.
+
 ## [2.0.0] - 2026-12-03
 
 Markooj 2.0: math with your equations (calculus, units, graphs and Python code), code blocks that run in the document, a templates gallery, Roman Urdu as you type, script-aware selection and grammar for mixed Urdu and English, and a journal check before you submit.
@@ -260,7 +285,8 @@ The first public release.
 - Works offline. The internet is used only to download language packs, for web pictures when you allow them, and for links you click.
 - Free and open source under the GNU Affero General Public License, version 3 or later.
 
-[Unreleased]: https://github.com/datakeen/markooj/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/datakeen/markooj/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/datakeen/markooj/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/datakeen/markooj/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/datakeen/markooj/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/datakeen/markooj/compare/v1.1.0...v1.1.1

@@ -53,6 +53,11 @@
       { icon: 'table', title: app.tm('Tables with Word and Excel'), text: app.tm('Paste tables from Word, Excel and Google Sheets as real tables, and copy them back with Ctrl+C.') },
       { icon: 'spell', title: app.tm('Smarter typing and spelling'), text: app.tm('Better spelling suggestions, technical terms and place names, brackets and quotes that close themselves, and a Date & time dialog.') },
     ],
+    '2.1.0': [
+      { icon: 'sparkle', title: app.tm('Python completion in code blocks'), text: app.tm('Type np. or df. in a code block: Markooj lists NumPy, pandas, SciPy and Matplotlib names, and learns any other library.') },
+      { icon: 'check', title: app.tm('Code blocks you can leave'), text: app.tm('Code is colored in every mode, and Esc takes you out of a code block.') },
+      { icon: 'export', title: app.tm('Format Painter like Word'), text: app.tm('Double-click it to paint several places, and No highlight now takes every highlight off.') },
+    ],
     '2.0.0': [
       { icon: 'sigma', title: app.tm('Math with your equations'), text: app.tm('Right-click an equation to simplify, solve, differentiate, integrate or graph it, check its units, or turn it into Python code.') },
       { icon: 'doc', title: app.tm('Start from a template'), text: app.tm('File → New: research papers, blog and LinkedIn posts, letters and reports with sample text, and your own templates.') },

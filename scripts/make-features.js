@@ -117,7 +117,10 @@ function collect(id, vendor) {
     const whl = fs.existsSync(wheels) ? fs.readdirSync(wheels).filter(f => f.endsWith('.whl')).sort() : [];
     if (!whl.length && process.env.CI) throw new Error('vendor/pywheels is empty: run node scripts/fetch-pywheels.js first.');
     for (const f of whl) files.push({ zipName: `pyodide/${f}`, file: path.join(wheels, f), mode: 0o644 });
-    sources = ['https://github.com/pyodide/pyodide', 'https://www.python.org/downloads/source/', 'https://github.com/sympy/sympy', 'https://github.com/mpmath/mpmath'];
+    // the packages inside are part of the version (Pyodide's own number does not change when SciPy or pandas is added),
+    // so a copy with fewer packages is offered the update, and the shared tools release keeps every zip under its own name
+    if (whl.length) version = `${pj.version}-pkg.${require('crypto').createHash('sha256').update(whl.join('\n')).digest('hex').slice(0, 6)}`;
+    sources = ['https://github.com/pyodide/pyodide', 'https://www.python.org/downloads/source/', 'https://github.com/sympy/sympy', 'https://github.com/mpmath/mpmath', 'https://github.com/numpy/numpy', 'https://github.com/scipy/scipy', 'https://github.com/pandas-dev/pandas', 'https://github.com/matplotlib/matplotlib'];
   }
   return { files, version: safeVersion(version), sources, executables, extra };
 }

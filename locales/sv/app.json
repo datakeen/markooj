@@ -346,7 +346,6 @@
   "Copy some text first, then paste it as plain text. The clipboard has no text right now.": "Kopiera först lite text och klistra sedan in den som oformaterad text. Urklipp innehåller ingen text just nu.",
   "Copy something first, or press Ctrl+V to paste. The clipboard looks empty.": "Kopiera något först, eller tryck på Ctrl+V för att klistra in. Urklipp verkar vara tomt.",
   "Copy the command": "Kopiera kommandot",
-  "Copy the formatting of the selection, then select text to apply it. Esc cancels.": "Kopiera formateringen i markeringen och markera sedan den text du vill använda den på. Tryck på Esc för att avbryta.",
   "Created": "Skapad",
   "Cross-references": "Korsreferenser",
   "Ctrl+Enter to apply": "Ctrl+Enter för att använda",

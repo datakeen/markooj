@@ -130,6 +130,8 @@ Each `python` or `js` code block on the page has a **Run** button (or press **Sh
 - Python blocks of one document share their variables, like the cells of a notebook: define `h = 2.5` in one block and use it in the next.
 - **NumPy** and **Matplotlib** come with the Python feature. A plot made with `matplotlib.pyplot` shows under the block.
 - **Insert output** adds the printed result as a `text` block and the plot as a picture, so they travel with the document.
+- **Completion in code blocks:** as you type in a Python or JavaScript block (in every mode), a list shows the names you can use. It knows Python's keywords and built-ins, your own names, and the libraries that come with the Python feature (NumPy, SciPy, pandas, Matplotlib, SymPy) through your imports: after `import numpy as np`, typing `np.` lists NumPy; after `df = pd.read_csv(…)`, `df.` lists a DataFrame's methods; after `fig, ax = plt.subplots()`, `ax.` lists the plot's. Ctrl+Space opens the list; Enter or Tab inserts.
+- **Learn a library:** for a library the list doesn't know yet, choose **Learn the names of …** at the top of the list, or **Developer → Code blocks → Learn a library**. Markooj imports it with the Python feature and remembers its names (in your Markooj folder, `py-vocab`).
 - **Developer → Code blocks → Run all** runs every block from the top; **Restart** starts Python fresh for the document.
 
 As with Ctrl+Alt+Enter, Markooj asks once whether you trust code that came with a document.

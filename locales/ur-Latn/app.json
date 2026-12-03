@@ -419,7 +419,6 @@
   "Copy some text first, then paste it as plain text. The clipboard has no text right now.": "Pehle kuch text copy karein, phir usay saade text ke taur par paste karein. Is waqt clipboard mein koi text nahin.",
   "Copy something first, or press Ctrl+V to paste. The clipboard looks empty.": "Pehle kuch copy karein, ya paste karne ke liye Ctrl+V dabayein. Clipboard khaali lagta hai.",
   "Copy the command": "Command copy karein",
-  "Copy the formatting of the selection, then select text to apply it. Esc cancels.": "Chune hue hisse ki formatting copy karein, phir usay laagu karne ke liye text chunein. Esc se mansookh hota hai.",
   "Created": "Banaya gaya",
   "Cross-references": "Cross-references",
   "Ctrl+Enter to apply": "Ctrl+Enter se laagu karein",

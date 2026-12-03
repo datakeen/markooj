@@ -508,7 +508,6 @@
   "Copy some text first, then paste it as plain text. The clipboard has no text right now.": "Copy some text first, then paste it as plain text. The clipboard has no text right now.",
   "Copy something first, or press Ctrl+V to paste. The clipboard looks empty.": "Copy something first, or press Ctrl+V to paste. The clipboard looks empty.",
   "Copy the command": "Copy the command",
-  "Copy the formatting of the selection, then select text to apply it. Esc cancels.": "Copy the formatting of the selection, then select text to apply it. Esc cancels.",
   "Created": "Created",
   "Cross-references": "Cross-references",
   "Ctrl+Enter to apply": "Ctrl+Enter to apply",

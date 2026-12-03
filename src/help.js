@@ -765,6 +765,8 @@
     { name: 'SymPy', what: app.tm('Math with equations: solve, differentiate, integrate, units'), license: 'BSD-3-Clause', url: 'https://www.sympy.org', file: 'sympy-LICENSE.txt', ver: /\*\*SymPy\*\* ([\w.]+)/ },
     { name: 'mpmath', what: app.tm('Exact numbers for SymPy'), license: 'BSD-3-Clause', url: 'https://mpmath.org', file: 'mpmath-LICENSE.txt', ver: /\*\*mpmath\*\* ([\w.]+)/ },
     { name: 'NumPy', what: app.tm('Numbers in code blocks and the playground'), license: 'BSD-3-Clause', url: 'https://numpy.org', file: 'numpy-LICENSE.txt', ver: /\*\*NumPy\*\* ([\w.]+)/ },
+    { name: 'SciPy', what: app.tm('Numbers in code blocks and the playground'), license: 'BSD-3-Clause', url: 'https://scipy.org', file: 'scipy-LICENSE.txt', ver: /\*\*SciPy\*\* ([\w.]+)/ },
+    { name: 'pandas', what: app.tm('Numbers in code blocks and the playground'), license: 'BSD-3-Clause', url: 'https://pandas.pydata.org', file: 'pandas-LICENSE.txt', ver: /\*\*pandas\*\* ([\w.]+)/ },
     { name: 'Matplotlib', what: app.tm('Plots in code blocks and the playground'), license: 'Matplotlib License (PSF-based)', url: 'https://matplotlib.org', file: 'matplotlib-LICENSE.txt', ver: /\*\*Matplotlib\*\* ([\w.]+)/ },
     { name: 'contourpy', what: app.tm('Used by Matplotlib'), license: 'BSD-3-Clause', url: 'https://github.com/contourpy/contourpy', file: 'contourpy-LICENSE.txt', ver: /\*\*contourpy\*\* ([\w.]+)/ },
     { name: 'cycler', what: app.tm('Used by Matplotlib'), license: 'BSD-3-Clause', url: 'https://github.com/matplotlib/cycler', file: 'cycler-LICENSE.txt', ver: /\*\*cycler\*\* ([\w.]+)/ },

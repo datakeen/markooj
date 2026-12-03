@@ -318,7 +318,7 @@
 .mk-src-ta{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;padding:28px 28px 40vh 64px;margin:0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:transparent;caret-color:var(--accent);white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;tab-size:4;font:inherit;line-height:inherit;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .mk-src-ta::selection{background:var(--accent-ring);color:transparent}
 .mk-src-mirror .t-h{color:var(--accent);font-weight:700}.mk-src-mirror .t-mk{color:var(--text-3)}.mk-src-mirror .t-b{font-weight:700}.mk-src-mirror .t-em{font-style:italic}
-.mk-src-mirror .t-math{color:var(--purple,#8e5cf7)}.mk-src-mirror .t-link{color:#0a8f6a}.mk-src-mirror .t-code{color:#c2410c}.mk-src-mirror .t-meta{color:var(--text-2)}
+.mk-src-mirror .t-math{color:var(--purple,#8e5cf7)}.mk-src-mirror .t-link{color:#0a8f6a}.mk-src-mirror .t-code{color:#c2410c}.mk-src-mirror .t-code .t-ck{color:#8e3ad6;font-weight:600}.mk-src-mirror .t-code .t-cs{color:#0a7d3c}.mk-src-mirror .t-code .t-cc{color:#6e7781;font-style:italic}.mk-src-mirror .t-code .t-cn{color:#0a5fd6}.mk-src-mirror .t-code .t-cf{color:#b35900}:root[data-theme="dark"] .mk-src-mirror .t-code .t-ck{color:#c792ea}:root[data-theme="dark"] .mk-src-mirror .t-code .t-cs{color:#8bd49c}:root[data-theme="dark"] .mk-src-mirror .t-code .t-cn{color:#7fb6ff}:root[data-theme="dark"] .mk-src-mirror .t-code .t-cf{color:#ffb86c}.mk-src-mirror .t-meta{color:var(--text-2)}
 .mk-src-mirror .t-del{text-decoration:line-through;color:var(--text-2)}.mk-src-mirror .t-mark{background:rgba(255,214,10,.35);border-radius:2px}
 .mk-src-mirror .t-quote{color:var(--text-2)}
 .mk-src-mirror .t-note{background:rgba(142,92,247,.10);color:var(--text-2);border-radius:2px}
@@ -354,16 +354,43 @@
     }
     return out + esc(s.slice(last));
   }
+  // ---- code inside a fence: a light, line-by-line tokenizer (the preview uses highlight.js)
+  const CODE_KW = {
+    python: 'and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield match case self print len range',
+    js: 'async await break case catch class const continue debugger default delete do else export extends false finally for function if import in instanceof let new null return super switch this throw true try typeof undefined var void while with yield of console',
+    r: 'if else repeat while function for in next break TRUE FALSE NULL Inf NaN NA library return',
+    matlab: 'break case catch classdef continue else elseif end for function global if otherwise parfor persistent return spmd switch try while disp plot zeros ones',
+  };
+  const KW_SETS = Object.fromEntries(Object.entries(CODE_KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+  const LANG_OF = { py: 'python', python: 'python', python3: 'python', js: 'js', javascript: 'js', ts: 'js', typescript: 'js', node: 'js', json: 'js', r: 'r', matlab: 'matlab', m: 'matlab', octave: 'matlab' };
+  function hlCode(line, lang) {
+    const kw = KW_SETS[LANG_OF[lang] || 'python'];
+    const cmt = (LANG_OF[lang] === 'js') ? /^\/\/.*/ : LANG_OF[lang] === 'matlab' ? /^%.*/ : /^#.*/;
+    let out = '', i = 0;
+    while (i < line.length) {
+      const rest = line.slice(i); let m;
+      if ((m = cmt.exec(rest)) || (!lang && (m = /^\/\/.*/.exec(rest)))) { out += '<span class="t-cc">' + esc(m[0]) + '</span>'; break; }
+      if ((m = /^("""|'''|"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?|`(?:[^`\\]|\\.)*`?)/.exec(rest))) { out += '<span class="t-cs">' + esc(m[0]) + '</span>'; i += m[0].length; continue; }
+      if ((m = /^\b\d[\d_]*(\.\d+)?([eE][+-]?\d+)?\b/.exec(rest))) { out += '<span class="t-cn">' + esc(m[0]) + '</span>'; i += m[0].length; continue; }
+      if ((m = /^[A-Za-z_][\w]*/.exec(rest))) {
+        const w = m[0]; const call = /^\s*\(/.test(line.slice(i + w.length));
+        out += kw.has(w) ? '<span class="t-ck">' + w + '</span>' : call ? '<span class="t-cf">' + w + '</span>' : esc(w);
+        i += w.length; continue;
+      }
+      out += esc(line[i]); i++;
+    }
+    return '<span class="t-code">' + out + '</span>';
+  }
   // Returns [html, nextState]. States: 'n' normal, 'fm' front matter, 'f:```' fence, 'm:$$' math block, 'c' html comment.
   function hlLine(line, st, idx) {
     const raw = line.replace(/\r$/, '');
     if (st === 'fm') return [`<span class="t-meta">${esc(line)}</span>`, /^(---|\.\.\.)\s*$/.test(raw) ? 'n' : 'fm'];
-    if (st.startsWith('f:')) { const mark = st.slice(2); const close = new RegExp('^\\s*' + mark[0].replace(/[`~]/, c => c) + '{' + mark.length + ',}\\s*$'); return [`<span class="t-code">${esc(line)}</span>`, close.test(raw) ? 'n' : st]; }
+    if (st.startsWith('f:')) { const [mark0, lang] = st.slice(2).split('|'); const mark = mark0; const close = new RegExp('^\\s*' + mark[0].replace(/[`~]/, c => c) + '{' + mark.length + ',}\\s*$'); const shut = close.test(raw); return [shut ? `<span class="t-code">${esc(line)}</span>` : hlCode(line, lang), shut ? 'n' : st]; }
     if (st.startsWith('m:')) { const close = st.slice(2); return [`<span class="t-math">${esc(line)}</span>`, (close === '}' ? /\\end\{/.test(raw) : raw.trimEnd().replace(/\s*\{[^}]*\}$/, '').endsWith(close)) ? 'n' : st]; }
     if (st === 'c') return [`<span class="t-meta">${esc(line)}</span>`, raw.includes('-->') ? 'n' : 'c'];
     if (idx === 0 && /^---\s*$/.test(raw)) return [`<span class="t-meta">${esc(line)}</span>`, 'fm'];
     let m;
-    if ((m = /^(\s*)(`{3,}|~{3,})(.*)$/.exec(raw))) return [`<span class="t-code">${esc(line)}</span>`, 'f:' + m[2]];
+    if ((m = /^(\s*)(`{3,}|~{3,})(.*)$/.exec(raw))) return [`<span class="t-code">${esc(line)}</span>`, 'f:' + m[2] + '|' + (m[3].trim().replace(/^\{|\}$/g, '').split(/[\s,]/)[0] || '').toLowerCase()];
     if ((m = /^\s*(\$\$|\\\[)(.*)$/.exec(raw))) {
       const close = m[1] === '$$' ? '$$' : '\\]';
       const rest = m[2].trimEnd().replace(/\s*\{[^}]*\}$/, '');
@@ -438,7 +465,29 @@
       pvPane.addEventListener('scroll', () => { if (driver === 'pv') syncTo('src'); }, { passive: true });
       for (const [el, name] of [[srcPane, 'src'], [pvPane, 'pv']]) for (const ev of ['wheel', 'pointerdown', 'keydown', 'touchstart']) el.addEventListener(ev, () => { driver = name; }, { passive: true });
       ta.addEventListener('input', () => { driver = 'src'; });
+      // selecting in the preview selects the same words in the Markdown, so the ribbon acts on them
+      let pvMapped = 0;
+      const mapPreviewSelection = () => {
+        const sel = getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return false;
+        const r = sel.getRangeAt(0); if (!pvPage.contains(r.commonAncestorContainer)) return false;
+        const el = n => (n.nodeType === 1 ? n : n.parentElement);
+        const b0 = el(r.startContainer)?.closest('[data-line]'), b1 = el(r.endContainer)?.closest('[data-line]');
+        if (!b0) return false;
+        const want = sel.toString().replace(/\s+/g, ' ').trim(); if (!want) return false;
+        const lines = ta.value.split('\n');
+        const l0 = +b0.getAttribute('data-line') + fmLines, l1 = b1 ? Math.max(l0, +b1.getAttribute('data-line') + fmLines) : l0;
+        let start = 0; for (let i = 0; i < l0 && i < lines.length; i++) start += lines[i].length + 1;
+        let end = start; for (let i = l0; i < lines.length && (i <= l1 + 6); i++) end += lines[i].length + 1;
+        const r2 = E.visibleRange?.(ta.value.slice(start, end), want, (() => { const pre = document.createRange(); pre.selectNodeContents(b0); pre.setEnd(r.startContainer, r.startOffset); return pre.toString().replace(/\s+/g, ' ').length; })());
+        if (!r2) return false;
+        ta.setSelectionRange(start + r2[0], start + r2[1]); pvMapped = Date.now();
+        try { onSel(); } catch {}
+        return true;
+      };
+      pvPane.addEventListener('mouseup', () => setTimeout(mapPreviewSelection, 0));
+      pvPane.addEventListener('keyup', e => { if (e.shiftKey) mapPreviewSelection(); });
       pvPane.addEventListener('dblclick', e => {
+        if (Date.now() - pvMapped < 400) return; // a word was selected: keep it
         const b = e.target.closest('[data-line]'); if (!b) return;
         adapter.scrollToLine(+b.getAttribute('data-line') + fmLines, { caret: true });
       });
@@ -487,7 +536,10 @@
     }
 
     // ---------- highlighting (incremental by line) ----------
-    function lineEl(html) { const d = document.createElement('div'); d.className = 'ln'; d.innerHTML = html || '<br>'; return d; }
+    // an empty line keeps its height (an empty <span> inside a code block or math block would collapse it, and every
+    // line below would be drawn one line too high)
+    const fillLine = (d, html) => { d.innerHTML = html || '<br>'; if (!d.textContent) d.innerHTML = (html || '') + '<br>'; return d; };
+    function lineEl(html) { const d = document.createElement('div'); d.className = 'ln'; return fillLine(d, html); }
     function rehighlightAll(text) {
       lines = text.split('\n'); states = []; els = []; mirror.textContent = '';
       let st = 'n'; const frag = document.createDocumentFragment();
@@ -513,7 +565,7 @@
         const i = newEnd + j;
         const force = j === 0 && (newEnd === 0 || oldEnd === 0); // line 0 rules (front matter) depend on position
         if (st === suffixStates[j] && !force) break;
-        suffixStates[j] = st; const [h, n] = hlLine(nl[i], st, i); st = n; suffixEls[j].innerHTML = h || '<br>';
+        suffixStates[j] = st; const [h, n] = hlLine(nl[i], st, i); st = n; fillLine(suffixEls[j], h);
       }
       lines = nl; els = els.slice(0, a).concat(newEls, suffixEls); states = states.slice(0, a).concat(newStates, suffixStates);
       if (curLine >= a) curLine = -1;
@@ -569,6 +621,28 @@
     const lineStartOf = (v, i) => v.lastIndexOf('\n', i - 1) + 1;
     const lineEndOf = (v, i) => { const n = v.indexOf('\n', i); return n < 0 ? v.length : n; };
 
+    /** Leaving a ``` code block: Esc goes to the line after its closing fence; Enter on an empty line just above the
+     *  closing fence removes that line and goes there too. Returns true when it moved the cursor. */
+    function leaveFence(k) {
+      if (k === 'Escape' && document.querySelector('.mk-cc:not([hidden]), .mk-ru-box:not([hidden])')) return false; // Esc closes the list first
+      const v = ta.value, s = ta.selectionStart;
+      if (s !== ta.selectionEnd || (v.slice(0, s).match(/^[ \t]*(```|~~~)/gm) || []).length % 2 !== 1) return false;
+      const ls = v.lastIndexOf('\n', s - 1) + 1, le = v.indexOf('\n', s) < 0 ? v.length : v.indexOf('\n', s);
+      const rest = v.slice(le + 1), m = /^[ \t]*(```|~~~)[ \t]*$/m.exec(rest);
+      const fenceStart = m ? le + 1 + m.index : -1, fenceEnd = m ? fenceStart + m[0].length : -1;
+      if (k === 'Enter') {
+        if (v.slice(ls, le).trim() || fenceStart !== le + 1) return false; // only an empty line right above the fence
+        ta.setSelectionRange(ls, le + 1); document.execCommand('delete');
+        const fe = fenceEnd - (le + 1 - ls);
+        const v2 = ta.value;
+        if (v2[fe] === '\n') ta.setSelectionRange(fe + 1, fe + 1); else { ta.setSelectionRange(fe, fe); document.execCommand('insertText', false, '\n'); }
+        return true;
+      }
+      if (!m) { ta.setSelectionRange(v.length, v.length); document.execCommand('insertText', false, (v.endsWith('\n') ? '' : '\n') + '```\n'); return true; }
+      if (v[fenceEnd] === '\n') ta.setSelectionRange(fenceEnd + 1, fenceEnd + 1);
+      else { ta.setSelectionRange(fenceEnd, fenceEnd); document.execCommand('insertText', false, '\n'); }
+      return true;
+    }
     function onKey(e) {
       if (e.isComposing || e.keyCode === 229) return;
       // typing hooks first (autocomplete ghost text takes Tab / → when it shows)
@@ -581,6 +655,7 @@
       if (e.altKey && !mod && !e.shiftKey && (k === 'ArrowUp' || k === 'ArrowDown')) { e.preventDefault(); e.stopPropagation(); return moveLines(k === 'ArrowUp' ? -1 : 1); }
       if (E.dispatchShortcut(e)) return;
       if (mod && !e.altKey && (e.code === 'KeyZ' || e.code === 'KeyY')) { /* native undo */ return; }
+      if ((k === 'Escape' || k === 'Enter') && !mod && !e.altKey && !e.shiftKey && leaveFence(k)) { e.preventDefault(); return; }
       if (k === 'Enter' && !mod && !e.altKey && !e.shiftKey) { if (smartEnter()) e.preventDefault(); return; }
       if (k === 'Tab' && !mod && !e.altKey) {
         e.preventDefault();
@@ -1050,6 +1125,37 @@
     try { return new RegExp(src, 'g' + (opts.caseSensitive ? '' : 'i') + 'u'); } catch { return new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); }
   };
 
+  /** Where words seen in the preview are in the Markdown: [start, end) in src for the visible text want (spaces
+   *  collapsed), the match nearest the visible offset hint. Tags and inline marks (** __ == ~~ \` * _, heading,
+   *  list and quote markers, link brackets and their targets) are skipped; they never count as letters. */
+  E.visibleRange = function visibleRange(src, want, hint = 0) {
+    const vis = [], at = [];
+    let i = 0, lineStart = true;
+    const push = (ch, k) => { if (/\s/.test(ch)) { if (vis.length && vis[vis.length - 1] !== ' ') { vis.push(' '); at.push(k); } } else { vis.push(ch); at.push(k); } };
+    while (i < src.length) {
+      const c = src[i];
+      if (lineStart) { const m = /^([ \t]*(#{1,6}[ \t]+|>[ \t]?|[-*+][ \t]+(\[[ xX]\][ \t]+)?|\d+[.)][ \t]+)*)/.exec(src.slice(i)); if (m && m[0]) { i += m[0].length; } lineStart = false; continue; }
+      if (c === '\n') { push(' ', i); i++; lineStart = true; continue; }
+      if (c === '<') { const m = /^<\/?[A-Za-z][^>\n]*>/.exec(src.slice(i, i + 400)); if (m) { i += m[0].length; continue; } }
+      if (c === ']' && src[i + 1] === '(') { const j = src.indexOf(')', i); if (j > 0) { i = j + 1; continue; } }
+      if (c === '[' || c === '\`') { i++; continue; }
+      if ((c === '*' || c === '_' || c === '=' || c === '~') ) {
+        const run = /^(\*+|_+|=+|~+)/.exec(src.slice(i))[0];
+        // a marker sits next to a word edge; an underscore inside a word (snake_case) is a letter
+        const prev = src[i - 1] || ' ', next = src[i + run.length] || ' ';
+        const inWord = /\w/.test(prev) && /\w/.test(next);
+        if (!(c === '_' && inWord) && !(c === '=' && run.length === 1)) { i += run.length; continue; }
+      }
+      push(c, i); i++;
+    }
+    const text = vis.join('');
+    const goal = String(want).replace(/\s+/g, ' ').trim();
+    if (!goal) return null;
+    let best = -1;
+    for (let k = text.indexOf(goal); k >= 0; k = text.indexOf(goal, k + 1)) if (best < 0 || Math.abs(k - hint) < Math.abs(best - hint)) best = k;
+    if (best < 0) return null;
+    return [at[best], at[best + goal.length - 1] + 1];
+  };
   E.createSimple = createSimpleEditor;
   const simple = createSimpleEditor();
   app.editors.register('simple', simple);
@@ -1098,6 +1204,76 @@
       const html = host.querySelector('.mk-src-mirror').innerHTML;
       app.assert(/t-math/.test(html), 'math highlighted purple');
     } finally { ed.unmount(); host.remove(); }
+  });
+  app.tests.register('code blocks: Esc, Down on the last line or Enter on an empty line leave the block; highlight inside says why', async () => {
+    const A = app.assert, sleep = ms => new Promise(r => setTimeout(r, ms));
+    const m0 = app.mode, prev = app.docs.active();
+    const text = '## What is this\n\n```\n# This is a code\nimport numpy\n```\n';
+    const d = app.docs.create({ text, title: 'Code block exit test' });
+    const key = (t, k, o = {}) => { const ev = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }); t.dispatchEvent(ev); return ev; };
+    try {
+      // Simple mode: Esc jumps past the closing fence; Enter on an empty last line does too
+      app.setMode('simple'); await sleep(700);
+      const ta = document.querySelector('.mk-src-ta'); ta.focus();
+      const at = ta.value.indexOf('numpy') + 2; ta.setSelectionRange(at, at);
+      A(key(ta, 'Escape').defaultPrevented, 'Esc is taken inside the block');
+      const fenceEnd = ta.value.lastIndexOf('```') + 3;
+      A(ta.selectionStart === fenceEnd + 1, 'Esc: the cursor is on the line after the fence: ' + ta.selectionStart + ' vs ' + (fenceEnd + 1));
+      app.keyboards.insertText('z', ta);
+      A(/```\nz\n?$/.test(ta.value), 'typed text lands after the block: ' + JSON.stringify(ta.value));
+      // highlight inside the block: a note, no change
+      const before = ta.value; const i = ta.value.indexOf('import numpy'); ta.setSelectionRange(i, i + 12);
+      let note = ''; const t0 = app.ui.toast; app.ui.toast = (m, o) => { note = String(m); return t0?.(m, o); };
+      try { await app.commands.run('format.highlight'); } finally { app.ui.toast = t0; }
+      A(ta.value === before && /code block/i.test(note), 'highlight in a code block explains itself: ' + note);
+      // Word mode
+      d.setText(text, 'test'); app.setMode('word'); await sleep(900);
+      const page = document.querySelector('#editorHost .mk-page[contenteditable="true"]'); const pre = page.querySelector('pre'); A(pre, 'code block on the page');
+      const code = pre.querySelector('code') || pre; const tw0 = document.createTreeWalker(code, NodeFilter.SHOW_TEXT); let tn = null, t0n; while ((t0n = tw0.nextNode())) if (t0n.data.length >= 4) { tn = t0n; break; }
+      page.focus(); const r = document.createRange(); r.setStart(tn, 3); r.collapse(true); getSelection().removeAllRanges(); getSelection().addRange(r);
+      A(key(page, 'Escape').defaultPrevented, 'Word: Esc is taken in the block');
+      const sel = getSelection(); const where = (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+      A(!where.closest('pre') && where.closest('p'), 'Word: Esc puts the cursor in a paragraph after the block: ' + where.outerHTML.slice(0, 80));
+      await sleep(500);
+      A(/```\n\n?\S?/.test(d.text) && !/numpy\n[^`]/.test(d.text.replace(/numpy\n```/, '')), 'the code block is unchanged: ' + JSON.stringify(d.text));
+    } finally { await app.docs.close(d.id, { force: true }); if (prev && app.docs.get(prev.id)) app.docs.activate(prev.id); app.setMode(m0); await sleep(150); }
+  });
+  app.tests.register('highlight: No highlight takes off span backgrounds, and a selection in the preview selects the Markdown (Simple mode)', async () => {
+    const A = app.assert, sleep = ms => new Promise(r => setTimeout(r, ms));
+    // the user's own text from the report
+    const src = 'What a<span style="color:rgb(31, 138, 59)"><mark style="background:rgb(168, 230, 163)">hithis</mark></span><span style="background:rgba(255, 214, 10, 0.45)">highlited?</span>ghlight? Is\n';
+    const r = E.visibleRange(src, 'hithishighlited?', 6);
+    A(r && src.slice(r[0], r[1]).startsWith('hithis') && src.slice(r[0], r[1]).endsWith('highlited?'), 'preview words found in the Markdown: ' + JSON.stringify(r && src.slice(r[0], r[1])));
+    const m0 = app.mode, prev = app.docs.active();
+    const d = app.docs.create({ text: src, title: 'Highlight span test' });
+    try {
+      app.setMode('simple'); await sleep(700);
+      const ta = document.querySelector('.mk-src-ta'); A(ta, 'text box');
+      // select "hithishighlited?" in the preview, as a reader would
+      const page = document.querySelector('#editorHost .mk-preview-page') || document.querySelector('#editorHost [data-line]')?.closest('div');
+      const p = document.querySelector('#editorHost [data-line]'); A(p, 'preview paragraph');
+      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); const nodes = []; let n; while ((n = walker.nextNode())) nodes.push(n);
+      const a = nodes.find(x => x.data.includes('hithis')), b = nodes.find(x => x.data.includes('highlited?'));
+      const rg = document.createRange(); rg.setStart(a, a.data.indexOf('hithis')); rg.setEnd(b, b.data.indexOf('highlited?') + 10);
+      getSelection().removeAllRanges(); getSelection().addRange(rg);
+      p.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); await sleep(60);
+      const picked = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+      A(picked.includes('hithis') && picked.includes('highlited?'), 'the Markdown selection follows the preview: ' + JSON.stringify(picked));
+      await app.commands.run('format.highlight', { value: 'none' }); await sleep(60);
+      A(!/<mark|background/.test(ta.value), 'both highlights are gone: ' + JSON.stringify(ta.value));
+      const sw = document.querySelector('[data-cmd="format.highlight"].swatch, .swatch[data-command="format.highlight"]') || [...document.querySelectorAll('.swatch')].find(b => /highlight/i.test(b.dataset.tip || b.getAttribute('aria-label') || ''));
+      A(app.settings.get('highlightNone') === true && (!sw || sw.classList.contains('none')), 'the Highlight button shows an empty outline after No highlight');
+      A(ta.value.includes('<span style="color:rgb(31, 138, 59)">hithis</span>'), 'the text color stays: ' + JSON.stringify(ta.value));
+      A(ta.value.includes('highlited?ghlight? Is'), 'the plain span is unwrapped: ' + JSON.stringify(ta.value));
+      // Word mode: a selection over both highlights takes both off
+      d.setText(src, 'test'); app.setMode('word'); await sleep(800);
+      const pg = document.querySelector('#editorHost .mk-page[contenteditable="true"]'); A(pg, 'Word page');
+      const tw = document.createTreeWalker(pg, NodeFilter.SHOW_TEXT); const ns = []; let x; while ((x = tw.nextNode())) ns.push(x);
+      const n1 = ns.find(t => t.data.includes('hithis')), n2 = ns.find(t => t.data.includes('highlited?'));
+      pg.focus(); const r3 = document.createRange(); r3.setStart(n1, 0); r3.setEnd(n2, n2.data.length); getSelection().removeAllRanges(); getSelection().addRange(r3);
+      await app.commands.run('format.highlight', { value: 'none' }); await sleep(400);
+      A(!pg.querySelector('mark') && ![...pg.querySelectorAll('span[style]')].some(e => /background/.test(e.getAttribute('style'))), 'Word mode: both highlights gone: ' + pg.innerHTML.slice(0, 300));
+    } finally { await app.docs.close(d.id, { force: true }); if (prev && app.docs.get(prev.id)) app.docs.activate(prev.id); app.setMode(m0); await sleep(150); }
   });
   app.tests.register('highlight: No highlight and the Highlight button take colored and nested highlights off (Simple mode)', async () => {
     const A = app.assert, sleep = ms => new Promise(r => setTimeout(r, ms));

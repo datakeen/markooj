@@ -124,6 +124,94 @@ _mk_complete
     return { from: m[2].length, items: filterSort(items, m[2]) };
   }
 
+  // ---------- Python without running Python: the names of common libraries (data/py-vocab.json, made by
+  // scripts/make-py-vocab.js) and the ones you learned (Learn a Python library), with the imports of the code:
+  // "import numpy as np" makes np. list NumPy's names, "x = np.linspace(…)" makes x. list an array's methods.
+  let vocab = null, vocabP = null;
+  function loadVocab(force) {
+    if (vocab && !force) return Promise.resolve(vocab);
+    if (vocabP && !force) return vocabP;
+    vocabP = (async () => {
+      let mods = {};
+      try { const j = await fetch(new URL('../data/py-vocab.json', location.href)).then(r => (r.ok ? r.json() : null)); if (j && j.modules) mods = { ...j.modules }; } catch {}
+      try { const mine = await mk.invoke('py-vocab-list'); for (const [m, rows] of Object.entries(mine || {})) mods[m] = rows; } catch {}
+      vocab = mods; vocabP = null;
+      return vocab;
+    })();
+    return vocabP;
+  }
+  // what a call returns, for "x = np.linspace(…)"
+  const RETURNS = [
+    [/^numpy\.(array|asarray|zeros|ones|empty|full|eye|identity|linspace|logspace|arange|loadtxt|genfromtxt|zeros_like|ones_like|concatenate|stack|vstack|hstack|sqrt|exp|log|sin|cos|abs|diff|cumsum|where|polyfit|polyval|interp|gradient|trapezoid)$/, 'numpy.ndarray'],
+    [/^numpy\.random\.\w+$/, 'numpy.ndarray'],
+    [/^pandas\.(DataFrame|read_csv|read_excel|read_table|read_json|read_parquet|concat|merge|pivot_table)$/, 'pandas.DataFrame'],
+    [/^pandas\.(Series|to_datetime|to_numeric)$/, 'pandas.Series'],
+    [/^matplotlib\.pyplot\.figure$/, 'matplotlib.figure.Figure'],
+    [/^matplotlib\.pyplot\.(gca|axes|subplot)$/, 'matplotlib.axes.Axes'],
+  ];
+  function pyScope(all) {
+    const alias = new Map(), names = new Map(), types = new Map();
+    for (const m of all.matchAll(/^[ \t]*import[ \t]+([^\n#]+)/gm)) for (const part of m[1].split(',')) {
+      const x = /^\s*([\w.]+)(?:\s+as\s+(\w+))?\s*$/.exec(part); if (!x) continue;
+      if (x[2]) alias.set(x[2], x[1]); else alias.set(x[1].split('.')[0], x[1].split('.')[0]);
+    }
+    for (const m of all.matchAll(/^[ \t]*from[ \t]+([\w.]+)[ \t]+import[ \t]+\(?([^\n#)]+)/gm)) for (const part of m[2].split(',')) {
+      const x = /^\s*(\w+)(?:\s+as\s+(\w+))?\s*$/.exec(part); if (!x) continue;
+      names.set(x[2] || x[1], m[1] + '.' + x[1]);
+    }
+    const full = p => { const [h, ...t] = p.split('.'); const head = alias.get(h) || names.get(h); return head ? [head, ...t].join('.') : null; };
+    for (const m of all.matchAll(/^[ \t]*(\w+)[ \t]*=[ \t]*([\w.]+)[ \t]*\(/gm)) { const f = full(m[2]); const t = f && RETURNS.find(([re]) => re.test(f)); if (t) types.set(m[1], t[1]); }
+    for (const m of all.matchAll(/^[ \t]*(\w+)[ \t]*,[ \t]*(\w+)[ \t]*=[ \t]*([\w.]+)\.subplots[ \t]*\(/gm)) { if ((full(m[3]) || '') === 'matplotlib.pyplot') { types.set(m[1], 'matplotlib.figure.Figure'); types.set(m[2], 'matplotlib.axes.Axes'); } }
+    return { alias, names, types, full };
+  }
+  const ROW = ([name, kind, sig, doc]) => ({ name, kind: kind === 'value' ? 'name' : kind, sig: (sig || '').replace(/^\(self,?\s*/, '('), doc: doc || '' });
+  /** {from, items} for Python from the vocabulary, or null when it has nothing to add */
+  function pyVocab(before, all) {
+    if (!vocab) { loadVocab(); return null; }
+    const line = before.slice(before.lastIndexOf('\n') + 1);
+    if (/#/.test(line.replace(/("[^"\n]*"|'[^'\n]*')/g, '""'))) return { from: 0, items: [] };
+    const m = /((?:[A-Za-z_]\w*\.)*)([A-Za-z_]\w*|)$/.exec(line);
+    const sc = pyScope(all);
+    // "import sci…" and "from scipy import opt…": module names
+    const imp = /^\s*(?:import|from)\s+([\w.]*)$/.exec(line);
+    if (imp) {
+      const typed = imp[1], dot = typed.lastIndexOf('.'), head = typed.slice(0, dot + 1), pre = typed.slice(dot + 1);
+      const mods = [...new Set(Object.keys(vocab).filter(k => k.startsWith(head) && !/\.[A-Z]/.test(k)).map(k => k.slice(head.length).split('.')[0]))];
+      return { from: pre.length, items: filterSort(mods.map(n => ({ name: n, kind: 'module' })), pre) };
+    }
+    const fromImp = /^\s*from\s+([\w.]+)\s+import\s+(?:[\w\s,]*,\s*)?(\w*)$/.exec(line);
+    if (fromImp && vocab[fromImp[1]]) return { from: fromImp[2].length, items: filterSort(vocab[fromImp[1]].map(ROW), fromImp[2]) };
+    if (m[1]) {
+      const base = m[1].slice(0, -1), segs = base.split('.');
+      let p = sc.types.get(segs[0]) || sc.full(segs[0]);
+      if (!p) return { from: m[2].length, items: [] };
+      for (const s of segs.slice(1)) p = p + '.' + s;
+      // a name from a module that is a class with its own list (pandas.DataFrame) or a submodule
+      if (vocab[p]) return { from: m[2].length, items: filterSort(vocab[p].map(ROW), m[2]) };
+      const top = p.split('.')[0];
+      if (sc.alias.has(segs[0]) || sc.names.has(segs[0]) || vocab[top]) {
+        return { from: m[2].length, items: [{ name: app.t('Learn the names of {module}…', { module: p }), kind: 'learn', module: p, sig: '', doc: app.t('Markooj reads the library with the Python feature and remembers its names for completion.') }] };
+      }
+      return { from: m[2].length, items: [] };
+    }
+    const own = pyStatic(before, all).items;
+    const extra = [...sc.alias.keys()].map(n => ({ name: n, kind: 'module', doc: sc.alias.get(n) }))
+      .concat([...sc.names.entries()].map(([n, f]) => { const mod = f.slice(0, f.lastIndexOf('.')), row = (vocab[mod] || []).find(r => r[0] === f.slice(f.lastIndexOf('.') + 1)); return row ? { ...ROW(row), name: n } : { name: n, kind: 'name' }; }));
+    return { from: m[2].length, items: filterSort(own.concat(extra), m[2]) };
+  }
+  /** the code block around the cursor in Markdown: {lang, before, all} (lang '' for a block without a name) or null */
+  function fenceAt(text, pos) {
+    const before = text.slice(0, pos);
+    const fences = [...before.matchAll(/^[ \t]*(```|~~~)[ \t]*([\w+-]*)[^\n]*$/gm)];
+    if (fences.length % 2 === 0) return null;
+    const open = fences[fences.length - 1];
+    const start = open.index + open[0].length + 1;
+    const rest = text.slice(start); const close = /^[ \t]*(```|~~~)[ \t]*$/m.exec(rest);
+    return { lang: (open[2] || '').toLowerCase(), before: text.slice(start, pos), all: close ? rest.slice(0, close.index) : rest };
+  }
+  const PY_FENCE = new Set(['', 'python', 'py', 'python3', 'ipython']);
+  const JS_FENCE = new Set(['js', 'javascript', 'node', 'mjs']);
+
   // ---------- JavaScript ----------
   function jsParams(fn) {
     try {
@@ -271,7 +359,8 @@ _mk_complete
     let open = false, items = [], idx = 0, from = 0, timer = 0, seq = 0;
     const lang = () => { const l = opts.lang ? opts.lang() : 'python'; return l === 'js' ? 'javascript' : l; };
     // python and javascript: the whole box is code. latex: the whole box is LaTeX. markdown: LaTeX only inside math.
-    const active = () => ['python', 'javascript', 'latex'].includes(lang()) || (lang() === 'markdown' && inMath(ta.value.slice(0, ta.selectionStart)));
+    const fence = () => { const f = lang() === 'markdown' ? fenceAt(ta.value, ta.selectionStart) : null; return f && (PY_FENCE.has(f.lang) || JS_FENCE.has(f.lang)) ? f : null; };
+    const active = () => ['python', 'javascript', 'latex'].includes(lang()) || (lang() === 'markdown' && (inMath(ta.value.slice(0, ta.selectionStart)) || !!fence()));
     let template = null; // after a LaTeX template: {line} where Tab jumps to the next empty {}
     function close() { open = false; items = []; if (pop) pop.hidden = true; }
     function render() {
@@ -296,11 +385,14 @@ _mk_complete
       const my = ++seq;
       const before = ta.value.slice(0, ta.selectionStart), all = ta.value;
       let r = null;
-      if (lang() === 'latex' || lang() === 'markdown') r = texComplete(before);
+      const fc = lang() === 'markdown' ? fence() : null;
+      if (fc && JS_FENCE.has(fc.lang)) r = jsComplete(fc.before, fc.all, {}, {});
+      else if (fc) { if (!vocab) await loadVocab(); r = pyVocab(fc.before, fc.all) || pyStatic(fc.before, fc.all); }
+      else if (lang() === 'latex' || lang() === 'markdown') r = texComplete(before);
       else if (lang() === 'python') {
         const py = opts.python ? opts.python() : null;
         r = py ? pyComplete(py, before, opts.namespace ? opts.namespace() : null) : null;
-        if (!r) r = pyStatic(before, all);
+        if (!r) { if (!vocab) await loadVocab(); r = pyVocab(before, all) || pyStatic(before, all); }
       } else r = jsComplete(before, all, (opts.roots && opts.roots()) || {}, opts.docs || {});
       if (my !== seq) return;
       const line = before.slice(before.lastIndexOf('\n') + 1);
@@ -312,6 +404,7 @@ _mk_complete
     }
     function accept() {
       const x = items[idx]; if (!x) return close();
+      if (x.kind === 'learn') { close(); app.commands.run('python.learnLibrary', { module: x.module }); return; }
       const s = ta.selectionStart - from;
       if (x.insert != null) { // a LaTeX command or template: the cursor goes into its first {} (Tab moves to the next)
         ta.setSelectionRange(s, ta.selectionStart);
@@ -380,7 +473,82 @@ _mk_complete
     return { close, update, get open() { return open; } };
   }
 
-  app.codeComplete = { attach, inMath, caretXY, _texComplete: texComplete, _pyComplete: pyComplete, _pyStatic: pyStatic, _jsComplete: jsComplete };
+  // ---------- code blocks on the Word and Inline pages (contenteditable <pre>): the same list, under the cursor ----------
+  const pageCC = { open: false, items: [], idx: 0, from: 0, pre: null, timer: 0 };
+  function pageClose() { pageCC.open = false; pageCC.items = []; if (pop && popOwner === 'page') pop.hidden = true; }
+  function preOf(node) {
+    const el = node && (node.nodeType === 1 ? node : node.parentElement); const host = document.getElementById('editorHost');
+    const pre = el && el.closest('pre'); if (!pre || !host || !host.contains(pre) || pre.classList.contains('mermaid') || !pre.isContentEditable) return null;
+    const lang = (pre.getAttribute('data-lang') || pre.getAttribute('data-auto') || '').toLowerCase();
+    return PY_FENCE.has(lang) || JS_FENCE.has(lang) ? { pre, lang } : null;
+  }
+  function pageText(pre) {
+    const s = getSelection(); if (!s.rangeCount || !s.isCollapsed) return null;
+    const code = pre.querySelector('code') || pre; if (!code.contains(s.anchorNode)) return null;
+    const r = document.createRange(); r.selectNodeContents(code); r.setEnd(s.anchorNode, s.anchorOffset);
+    return { before: r.toString(), all: code.textContent };
+  }
+  function pageRender() {
+    const p = popupEl(), list = p.firstChild, docEl = p.lastChild;
+    list.innerHTML = pageCC.items.map((x, i) => '<div class="mk-cc-i' + (i === pageCC.idx ? ' on' : '') + '" role="option" data-i="' + i + '"><span class="mk-cc-k k-' + esc(x.kind || 'name') + '">' + esc(KIND_MARK[x.kind] || (x.kind || 'n')[0]) + '</span><b>' + esc(x.name) + '</b><small>' + esc(x.sig || '') + '</small></div>').join('');
+    const cur = pageCC.items[pageCC.idx];
+    docEl.textContent = cur ? [cur.sig ? cur.name + cur.sig : '', cur.doc || ''].filter(Boolean).join(' — ') : ''; docEl.hidden = !docEl.textContent;
+    list.children[pageCC.idx]?.scrollIntoView({ block: 'nearest' });
+    const s = getSelection(); let rect = null; try { rect = s.getRangeAt(0).getBoundingClientRect(); } catch {}
+    if (!rect || (!rect.width && !rect.height && !rect.left)) {
+      // a collapsed cursor often has no box: measure the character just before it (or after it) instead
+      try {
+        const r0 = s.getRangeAt(0), n = r0.startContainer, o = r0.startOffset;
+        if (n.nodeType === 3 && o > 0 && n.data[o - 1] !== '\n') { const c = document.createRange(); c.setStart(n, o - 1); c.setEnd(n, o); const b = c.getBoundingClientRect(); rect = { left: b.right, top: b.top, bottom: b.bottom }; }
+        else if (n.nodeType === 3 && o < n.data.length && n.data[o] !== '\n') { const c = document.createRange(); c.setStart(n, o); c.setEnd(n, o + 1); const b = c.getBoundingClientRect(); rect = { left: b.left, top: b.top, bottom: b.bottom }; }
+      } catch {}
+      if (!rect || (!rect.height && !rect.left)) { const pr = pageCC.pre.getBoundingClientRect(); rect = { left: pr.left + 12, bottom: pr.bottom, top: pr.top }; }
+    }
+    p.hidden = false; popOwner = 'page';
+    const w = p.offsetWidth, h = p.offsetHeight;
+    let y = rect.bottom + 4; if (y + h > innerHeight - 8) y = Math.max(8, rect.top - h - 4);
+    p.style.left = Math.max(8, Math.min(rect.left, innerWidth - w - 8)) + 'px'; p.style.top = y + 'px';
+    if (!p.__pageClick) { p.__pageClick = true; p.addEventListener('mousedown', e => { if (popOwner !== 'page') return; e.preventDefault(); const it = e.target.closest('[data-i]'); if (it) { pageCC.idx = +it.dataset.i; pageAccept(); } }); }
+  }
+  async function pageUpdate(manual) {
+    const at = preOf(getSelection().anchorNode); if (!at) return pageClose();
+    const t = pageText(at.pre); if (!t) return pageClose();
+    let r;
+    if (JS_FENCE.has(at.lang)) r = jsComplete(t.before, t.all, {}, {});
+    else { if (!vocab) await loadVocab(); r = pyVocab(t.before, t.all) || pyStatic(t.before, t.all); }
+    const line = t.before.slice(t.before.lastIndexOf('\n') + 1);
+    if (!r || !r.items.length || (!manual && !/[\w)\]]\.\w*$/.test(line) && r.from < 2)) return pageClose();
+    Object.assign(pageCC, { open: true, items: r.items, idx: 0, from: r.from, pre: at.pre });
+    pageRender();
+  }
+  function pageAccept() {
+    const x = pageCC.items[pageCC.idx]; if (!x) return pageClose();
+    pageClose();
+    if (x.kind === 'learn') { app.commands.run('python.learnLibrary', { module: x.module }); return; }
+    const s = getSelection(); const r = s.getRangeAt(0);
+    const node = r.startContainer, off = r.startOffset;
+    if (node.nodeType === 3 && off >= pageCC.from) { const rr = document.createRange(); rr.setStart(node, off - pageCC.from); rr.setEnd(node, off); s.removeAllRanges(); s.addRange(rr); }
+    const callable = x.kind === 'function' || x.kind === 'class';
+    document.execCommand('insertText', false, x.name + (callable ? '()' : ''));
+    if (callable && !/^\(\s*\)$/.test(x.sig || '')) s.modify?.('move', 'backward', 'character');
+  }
+  document.addEventListener('input', e => {
+    if (!e.target.isContentEditable || !preOf(getSelection().anchorNode)) { if (pageCC.open) pageClose(); return; }
+    clearTimeout(pageCC.timer); pageCC.timer = setTimeout(() => pageUpdate(false), 60);
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (!preOf(getSelection().anchorNode)) return;
+    if (e.ctrlKey && e.code === 'Space' && !e.shiftKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); pageUpdate(true); return; }
+    if (!pageCC.open) return;
+    const n = pageCC.items.length;
+    if (e.key === 'ArrowDown') { e.preventDefault(); e.stopImmediatePropagation(); pageCC.idx = (pageCC.idx + 1) % n; pageRender(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); pageCC.idx = (pageCC.idx - 1 + n) % n; pageRender(); }
+    else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); pageAccept(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); pageClose(); }
+  }, true);
+  document.addEventListener('focusout', () => setTimeout(() => { if (pageCC.open && !preOf(getSelection().anchorNode)) pageClose(); }, 120), true);
+
+  app.codeComplete = { loadVocab, _pyVocab: (b, a) => pyVocab(b, a), _fenceAt: fenceAt, attach, inMath, caretXY, _texComplete: texComplete, _pyComplete: pyComplete, _pyStatic: pyStatic, _jsComplete: jsComplete };
 
   // ---------- tests ----------
   const A = app.assert || ((c, m) => { if (!c) throw new Error(m); });
@@ -421,5 +589,52 @@ _mk_complete
     A(r.items.some(x => x.name === 'mean' && /\(/.test(x.sig) && x.doc), 'signature and doc: ' + JSON.stringify(r.items.find(x => x.name === 'mean')));
     r = pyComplete(py, 'prin', null); A(r.items[0] && r.items[0].name === 'print', 'print first');
     r = pyComplete(py, 'x = 1  # math.', null); A(!r.items.length, 'nothing in a comment');
+  });
+  app.tests.register('complete: Python in code blocks knows NumPy, SciPy, pandas and Matplotlib, and learns a new library', async () => {
+    const A = app.assert, sleep = ms => new Promise(r => setTimeout(r, ms));
+    await loadVocab(true);
+    const names = (code) => (pyVocab(code, code) || { items: [] }).items.map(x => x.name);
+    A(names('import numpy as np\nnp.lin').includes('linspace'), 'np. lists NumPy: ' + names('import numpy as np\nnp.lin').slice(0, 5));
+    A(names('import numpy as np\nx = np.linspace(0, 1)\nx.me').includes('mean'), 'an array lists its methods');
+    A(names('import pandas as pd\ndf = pd.read_csv("a.csv")\ndf.group').includes('groupby'), 'a DataFrame lists its methods');
+    A(names('import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.set_x').includes('set_xlabel'), 'Axes from plt.subplots()');
+    A(names('from scipy import optimize\noptimize.fs').includes('fsolve'), 'from scipy import optimize');
+    A(names('from scipy.integrate import qu').includes('quad'), 'from … import completes names');
+    A(names('import sci').includes('scipy'), 'import completes module names');
+    const unknown = pyVocab('import string\nstring.', 'import string\nstring.');
+    A(unknown.items.length === 1 && unknown.items[0].kind === 'learn', 'an unknown library offers to learn it');
+    // Simple mode: the list opens in a code block of the document
+    const m0 = app.mode, prev = app.docs.active();
+    const F = '```';
+    const d = app.docs.create({ text: '# Code\n\n' + F + 'python\nimport numpy as np\n\n' + F + '\n', title: 'Completion test' });
+    try {
+      app.setMode('simple'); await sleep(700);
+      const ta = document.querySelector('.mk-src-ta'); ta.focus();
+      const at = ta.value.indexOf('np\n\n') + 3; ta.setSelectionRange(at, at);
+      document.execCommand('insertText', false, 'np.lins');
+      let pop = null; for (let k = 0; k < 30 && !(pop && !pop.hidden); k++) { await sleep(50); pop = document.querySelector('.mk-cc'); }
+      A(pop && !pop.hidden && /linspace/.test(pop.textContent), 'the list opens in the code block: ' + (pop && pop.textContent.slice(0, 80)));
+      try { await app.mk.invoke('smoke-shot', 'complete-codeblock'); } catch {}
+      ta.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await sleep(50);
+      A(/np\.linspace\(/.test(ta.value), 'Enter inserts it: ' + JSON.stringify(ta.value.slice(0, 80)));
+      // Word mode: the same list in the code block on the page
+      d.setText('# Code\n\n' + F + 'python\nimport numpy as np\nx = 1\n' + F + '\n', 'test'); app.setMode('word'); await sleep(900);
+      const pre = document.querySelector('#editorHost .mk-page pre'); const code = pre.querySelector('code') || pre;
+      const tw = document.createTreeWalker(code, NodeFilter.SHOW_TEXT); let lastN = null, nn; while ((nn = tw.nextNode())) lastN = nn;
+      document.querySelector('#editorHost .mk-page[contenteditable="true"]').focus();
+      const rr = document.createRange(); rr.setStart(lastN, lastN.data.length); rr.collapse(true); getSelection().removeAllRanges(); getSelection().addRange(rr);
+      document.execCommand('insertText', false, '\ny = np.lins');
+      let wp = null; for (let k = 0; k < 30 && !(wp && !wp.hidden && /linspace/.test(wp.textContent)); k++) { await sleep(50); wp = document.querySelector('.mk-cc'); }
+      A(wp && !wp.hidden && /linspace/.test(wp.textContent), 'Word: the list opens in the code block');
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await sleep(80);
+      A(/y = np\.linspace\(\)?/.test(code.textContent), 'Word: Enter inserts it: ' + JSON.stringify(code.textContent));
+    } finally { await app.docs.close(d.id, { force: true }); if (prev && app.docs.get(prev.id)) app.docs.activate(prev.id); app.setMode(m0); await sleep(150); }
+    // learn a library with the Python feature (when it is installed)
+    let py = null; try { py = await app.developer?.loadPython?.(); } catch {}
+    if (py) {
+      const n = await app.commands.run('python.learnLibrary', { module: 'string' });
+      A(n > 5, 'learned names: ' + n);
+      A(names('import string\nstring.ascii_l').includes('ascii_letters'), 'the learned library completes');
+    }
   });
 })();

@@ -637,6 +637,15 @@ function setAppMenu() {
 }
 I18N.onChange(() => { try { setAppMenu(); } catch (e) { console.warn('[i18n] menu', e.message); } });
 
+// Startup without flicker: the page says when its ribbon, document and fonts are drawn (window-ready, sent by
+// src/app.js after boot); the window is shown then. If the page never says so, it is shown 4 s after ready-to-show.
+const shownWindows = new WeakSet();
+function showWhenDrawn(w, show) {
+  const go = () => { if (w.isDestroyed() || shownWindows.has(w)) return; shownWindows.add(w); show(); };
+  w.__mkShow = go;
+  w.once('ready-to-show', () => setTimeout(go, 4000));
+}
+ipcMain.handle('window-ready', e => { const w = BrowserWindow.fromWebContents(e.sender); if (w && w.__mkShow) w.__mkShow(); return true; });
 function createWindow() {
   const b = windowBounds();
   win = new BrowserWindow({
@@ -657,7 +666,7 @@ function createWindow() {
     // painted but invisible, so capturePage works
     win.setOpacity(0); win.showInactive();
   } else {
-    win.once('ready-to-show', () => { if (b.maximized) win.maximize(); win.show(); });
+    showWhenDrawn(win, () => { if (b.maximized) win.maximize(); win.show(); });
   }
   win.loadURL(START_URL);
 
@@ -860,7 +869,7 @@ try {
 // round 5: New Window, Arrange All, Switch Windows and the live link between windows (win-* IPC, windows role)
 var mkWindows = null;
 try {
-  mkWindows = require('./main-windows')({ START_URL, APP_ROOT, SMOKE: !!SMOKE, getMain: () => win, setMain: w => { win = w; }, bgColor, showContextMenu,
+  mkWindows = require('./main-windows')({ START_URL, APP_ROOT, SMOKE: !!SMOKE, showWhenDrawn, getMain: () => win, setMain: w => { win = w; }, bgColor, showContextMenu,
     saveRecovery: ({ docId, path: p, title, text }) => writeAtomic(recFile(docId), JSON.stringify({ docId: String(docId), path: p || null, title: title || 'Untitled', text: String(text ?? ''), createdAt: Date.now(), savedAt: Date.now(), closedAt: Date.now(), crashed: false, session: SESSION })) });
 } catch (e) { console.warn('windows', e.message); }
 const dlgWin = e => (e && e.sender && BrowserWindow.fromWebContents(e.sender)) || win; // dialogs open over the window that asked
@@ -975,6 +984,7 @@ ipcMain.handle('app-folders', () => {
     { id: 'features', group: 'user', path: feat },
     { id: 'samples', group: 'user', path: userData('samples') },
     { id: 'templates', group: 'user', path: userData('templates') },
+    { id: 'pyvocab', group: 'user', path: userData('py-vocab') },
   ];
   for (const r of rows) { try { r.exists = fs.existsSync(r.path); } catch { r.exists = false; } }
   return rows;
@@ -1073,6 +1083,20 @@ ipcMain.handle('dialog-places', () => {
 ipcMain.handle('read-text', (_e, p) => { try { return readText(p); } catch (e) { throw friendlyError(e, 'open the file'); } });
 // Templates gallery (PLAN-v6 item 90): <appRoot>/templates/<group>/<id>.md (+ <id>.bib), shipped with Markooj, and the
 // user's own in <userData>/templates/<id>.md (+ <id>.bib), made with File → Save as template….
+// Python names learned with "Learn a Python library" (code completion): <userData>/py-vocab/<module>.json
+ipcMain.handle('py-vocab-list', () => {
+  const dir = userData('py-vocab'), out = {};
+  let files = []; try { files = fs.readdirSync(dir).filter(f => /\.json$/i.test(f)); } catch { return out; }
+  for (const f of files) { try { const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); if (j && j.module && Array.isArray(j.rows)) out[j.module] = j.rows; } catch {} }
+  return out;
+});
+ipcMain.handle('py-vocab-save', (_e, { module, rows } = {}) => {
+  const name = String(module || '').trim();
+  if (!/^[A-Za-z_][\w.]*$/.test(name) || !Array.isArray(rows)) throw userError(I18N.t('Type a Python module name, such as scipy.optimize, then try again.'));
+  const dir = userData('py-vocab'); fs.mkdirSync(dir, { recursive: true });
+  writeAtomic(path.join(dir, name + '.json'), JSON.stringify({ module: name, rows: rows.slice(0, 5000), at: new Date().toISOString() }));
+  return true;
+});
 ipcMain.handle('templates-list', () => {
   const out = [];
   const read = (dir, user) => {

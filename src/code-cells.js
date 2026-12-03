@@ -54,6 +54,31 @@ def _mk_figures():
 
   // ---------- the page ----------
   function langOf(pre) { return LANG[String(pre.getAttribute('data-lang') || '').toLowerCase()] || null; }
+  // ---- colors while you type (Word and Inline pages): a code block is colored again when you pause, and the
+  // cursor stays where it was (its offset in the code's text)
+  const recolorLater = new WeakMap();
+  function recolor(pre) {
+    const code = pre.querySelector('code') || pre;
+    const text = code.textContent; if (!text.trim() || !mk.highlightCode) return;
+    const lang = pre.getAttribute('data-lang') || '';
+    const r = mk.highlightCode(text, lang); if (!r.html) return;
+    const sel = getSelection(); let off = -1;
+    if (sel.rangeCount && code.contains(sel.anchorNode)) { const pr = document.createRange(); pr.selectNodeContents(code); pr.setEnd(sel.anchorNode, sel.anchorOffset); off = pr.toString().length; }
+    if (code.innerHTML === r.html) return;
+    code.innerHTML = r.html;
+    if (!lang && r.language) pre.setAttribute('data-auto', r.language);
+    if (off >= 0) {
+      const tw = document.createTreeWalker(code, NodeFilter.SHOW_TEXT); let n, left = off;
+      while ((n = tw.nextNode())) { if (left <= n.data.length) { const rr = document.createRange(); rr.setStart(n, left); rr.collapse(true); sel.removeAllRanges(); sel.addRange(rr); break; } left -= n.data.length; }
+    }
+  }
+  document.addEventListener('input', e => {
+    const host = document.getElementById('editorHost'); const t = e.target;
+    if (!host || !host.contains(t) || !t.isContentEditable) return;
+    const s = getSelection(); const n = s && s.anchorNode; const el = n && (n.nodeType === 1 ? n : n.parentElement);
+    const pre = el && el.closest('pre'); if (!pre || pre.classList.contains('mermaid')) return;
+    clearTimeout(recolorLater.get(pre)); recolorLater.set(pre, setTimeout(() => { if (pre.isConnected) recolor(pre); }, 450));
+  }, true);
   function decorate(page, doc) {
     if (!page || !doc || doc.kind !== 'markdown' || app.settings.get('codeCells', true) === false) return;
     for (const pre of page.querySelectorAll('pre.hljs[data-lang]')) {
@@ -128,11 +153,67 @@ def _mk_figures():
   const C = (id, def) => app.commands.register(id, { category: app.tm('Developer'), ...def });
   C('code.runAll', { label: app.tm('Run all code blocks'), icon: 'dev-run', description: app.tm('Run every Python and JavaScript code block of the document from the top; Python blocks share their variables.'), run: () => runAll() });
   C('code.restart', { label: app.tm('Restart Python for this document'), icon: 'dev-stop', description: app.tm('Forget the variables of this document’s code blocks and their outputs.'), run: () => restart() });
-  try { app.ribbon.addGroup('developer', { id: 'dev-cells', label: app.tm('Code blocks'), order: 22, items: [{ type: 'big', command: 'code.runAll', label: app.tm('Run all'), icon: 'dev-run' }, { type: 'small', command: 'code.restart', label: app.tm('Restart'), icon: 'dev-stop', showLabel: true }] }); } catch {}
+  try { app.ribbon.addGroup('developer', { id: 'dev-cells', label: app.tm('Code blocks'), order: 22, items: [{ type: 'big', command: 'code.runAll', label: app.tm('Run all'), icon: 'dev-run' }, { type: 'col', items: [{ type: 'small', command: 'code.restart', label: app.tm('Restart'), icon: 'dev-stop', showLabel: true }, { type: 'small', command: 'python.learnLibrary', label: app.tm('Learn a library'), icon: 'dev-learn', showLabel: true }] }] }); } catch {}
   /** for the playground: packages from the code's imports, matplotlib without windows, and the plots after a run */
   async function prepare(p, ns, code) { p.runPython(PY_HELP, { globals: ns }); try { await p.loadPackagesFromImports(code, { messageCallback: () => {}, errorCallback: m => console.warn('packages:', m) }); } catch (e) { console.warn(e); } }
   function figures(ns) { try { const f = ns.get('_mk_figures'); const res = f(); const out = [...(res.toJs ? res.toJs() : res)]; res.destroy?.(); f.destroy?.(); return out; } catch { return []; } }
-  app.codeCells = { runCode, runBlock, runAll, restart, decorate, insertOutput, prepare, figures };
+  // ---- Learn a Python library (code completion): the Python feature imports it and Markooj keeps its names
+  const PY_LEARN = String.raw`
+def _mk_learn(name):
+    import importlib, inspect, json, warnings
+    warnings.filterwarnings('ignore')
+    try:
+        obj = importlib.import_module(name)
+    except Exception:
+        mod, _, attr = name.rpartition('.')
+        obj = getattr(importlib.import_module(mod), attr)
+    def kind(o):
+        if inspect.ismodule(o): return 'module'
+        if inspect.isclass(o): return 'class'
+        return 'function' if callable(o) else 'value'
+    def sig(o):
+        try:
+            t = str(inspect.signature(o)); return t if len(t) <= 90 else t[:87] + '...)'
+        except Exception: return '()' if callable(o) and not inspect.isclass(o) else ''
+    def doc(o):
+        d = (inspect.getdoc(o) or '').strip().split('\n')[0]
+        return d[:110]
+    names = getattr(obj, '__all__', None) if inspect.ismodule(obj) else None
+    if not names: names = [n for n in dir(obj) if not n.startswith('_')]
+    rows = []
+    for n in sorted(set(names)):
+        if n.startswith('_'): continue
+        try: o = getattr(obj, n)
+        except Exception: continue
+        k = kind(o)
+        rows.append([n, k, sig(o) if k in ('function', 'class') else '', doc(o) if k != 'value' else ''])
+    return json.dumps(rows)
+_mk_learn
+`;
+  async function learnLibrary(a = {}) {
+    let name = a.module || a.value;
+    if (!name) name = await app.ui.prompt(app.t('Learn a Python library'), app.t('Module name, such as scipy.optimize or pandas.DataFrame'), '');
+    name = String(name || '').trim();
+    if (!name) return null;
+    if (!/^[A-Za-z_][\w.]*$/.test(name)) { app.ui.toast(app.t('Type a Python module name, such as scipy.optimize, then try again.'), { kind: 'warn' }); return null; }
+    let p;
+    try { p = await D().loadPython(); }
+    catch (e) { app.ui.toast(app.t('Install Python from File → Options → Features, then learn the library again.'), { kind: 'warn', actions: [{ label: app.t('Install Python'), run: () => app.commands.run('features.installPython') }] }); return null; }
+    try { await p.loadPackagesFromImports('import ' + name.split('.')[0], { messageCallback: () => {}, errorCallback: () => {} }); } catch {}
+    let rows;
+    try { const fn = p.runPython(PY_LEARN); rows = JSON.parse(String(fn(name))); fn.destroy?.(); }
+    catch (e) {
+      app.ui.toast(app.t('Check the spelling of “{module}”: Python could not import it. Libraries that come with the Python feature (NumPy, SciPy, pandas, Matplotlib, SymPy) and the standard library can be learned.', { module: name }), { kind: 'warn', timeout: 8000 });
+      return null;
+    }
+    try { await mk.invoke('py-vocab-save', { module: name, rows }); } catch (e) { app.ui.fail?.(e, { lead: app.t('Check that your Markooj folder can be written to, then try again.') }); return null; }
+    await app.codeComplete?.loadVocab?.(true);
+    app.ui.toast(app.tn('Code completion now knows {count} names of {module}.', rows.length, { module: name }), { kind: 'ok' });
+    return rows.length;
+  }
+  app.commands.register('python.learnLibrary', { label: app.tm('Learn a Python library…'), icon: 'dev-learn', category: 'Developer',
+    description: app.tm('Read the names of a Python library with the Python feature, so code completion knows them in code blocks, macros and the playground.'), run: a => learnLibrary(a || {}) });
+  app.codeCells = { learnLibrary, recolor, runCode, runBlock, runAll, restart, decorate, insertOutput, prepare, figures };
 
   // ---------- tests ----------
   const A = app.assert || ((c, m) => { if (!c) throw new Error(m); });
@@ -156,5 +237,52 @@ def _mk_figures():
       outs[1].querySelector('[data-a="insert"]').click(); await sleep(400);
       A(/```text\n3\n```/.test(d.text) && /!\[Plot from the code above\]\(data:image\/png;base64,/.test(d.text), 'output written under the block: ' + JSON.stringify(d.text.slice(-200)));
     } finally { D().trustDocument = t0; restart(d); await app.docs.close(d.id, { force: true }); if (prev && app.docs.get(prev.id)) app.docs.activate(prev.id); app.setMode(m0); await sleep(150); }
+  });
+  app.tests?.register?.('code blocks: colors in Simple mode, in the preview of a block without a language, and again after typing in Word mode', async () => {
+    const A = app.assert, sleep = ms => new Promise(r => setTimeout(r, ms));
+    const F = '```';
+    const text = '# Code\n\n' + F + '\n# a comment\nimport numpy as np\n\n\nx = np.sqrt(2.5)\nprint("done")\n' + F + '\nafter\n';
+    const m0 = app.mode, prev = app.docs.active();
+    const d = app.docs.create({ text, title: 'Code colors test' });
+    try {
+      app.setMode('simple'); await sleep(800);
+      const mirror = document.querySelector('#editorHost .mk-src-mirror');
+      A(mirror && mirror.querySelector('.t-ck') && mirror.querySelector('.t-cs') && mirror.querySelector('.t-cc') && mirror.querySelector('.t-cn') && mirror.querySelector('.t-cf'), 'Simple: keywords, strings, comments, numbers and calls are colored');
+      const lns = [...mirror.querySelectorAll('.ln')];
+      A(lns.length && lns.every(l => l.offsetHeight > 4), 'every line keeps its height, also empty lines in the code block: ' + lns.map(l => l.offsetHeight).join(','));
+      const pv = document.querySelector('#editorHost pre.hljs');
+      A(pv && pv.getAttribute('data-auto') === 'python' && pv.querySelector('[class^="hljs-"]'), 'preview: a block without a language is colored as Python: ' + (pv && pv.outerHTML.slice(0, 120)));
+      A(!/```python/.test(d.text), 'the detected language is not written into the file');
+      app.setMode('word'); await sleep(900);
+      const pre = document.querySelector('#editorHost .mk-page pre'); const code = pre.querySelector('code') || pre;
+      const tw = document.createTreeWalker(code, NodeFilter.SHOW_TEXT); let last = null, n; while ((n = tw.nextNode())) last = n;
+      const page = document.querySelector('#editorHost .mk-page[contenteditable="true"]'); page.focus();
+      const r = document.createRange(); r.setStart(last, last.data.length); r.collapse(true); getSelection().removeAllRanges(); getSelection().addRange(r);
+      document.execCommand('insertText', false, '\nfor i in range(3):');
+      await sleep(800);
+      const kws = [...code.querySelectorAll('.hljs-keyword')].map(x => x.textContent);
+      A(kws.includes('for') && kws.includes('in'), 'Word: new code is colored after a pause: ' + kws.join(','));
+      const s2 = getSelection(); const pr = document.createRange(); pr.selectNodeContents(code); pr.setEnd(s2.anchorNode, s2.anchorOffset);
+      A(pr.toString().endsWith('range(3):'), 'the cursor stays at the end of what was typed');
+    } finally { await app.docs.close(d.id, { force: true }); if (prev && app.docs.get(prev.id)) app.docs.activate(prev.id); app.setMode(m0); await sleep(150); }
+  });
+  app.tests?.register?.('code blocks: the equation link line is hidden when reading, faint in Word mode, and kept in the file', async () => {
+    const A = app.assert, sleep = ms => new Promise(r => setTimeout(r, ms));
+    const F = '```';
+    const text = '# Link\n\n' + F + 'python\n# markooj: eq=shields tex=083381b8f8  (Markooj keeps this function and the equation in step)\nimport math\n\ndef shields(tau_b):\n    return tau_b\n' + F + '\n';
+    const m0 = app.mode, prev = app.docs.active();
+    const d = app.docs.create({ text, title: 'Equation link test' });
+    try {
+      app.setMode('simple'); await sleep(800);
+      const pv = document.querySelector('#editorHost .mk-preview-page .mk-eqlink');
+      A(pv && pv.offsetHeight === 0 && /markooj: eq=shields/.test(pv.textContent), 'preview: the link line is hidden');
+      app.setMode('read'); await sleep(700);
+      const rd = document.querySelector('#editorHost .mk-eqlink');
+      A(rd && rd.offsetHeight === 0, 'Read mode: hidden');
+      app.setMode('word'); await sleep(800);
+      const wd = document.querySelector('#editorHost .mk-page .mk-eqlink');
+      A(wd && wd.offsetHeight > 0 && +getComputedStyle(wd).opacity < 1, 'Word mode: shown faintly');
+      A(d.text === text, 'the file keeps the line');
+    } finally { await app.docs.close(d.id, { force: true }); if (prev && app.docs.get(prev.id)) app.docs.activate(prev.id); app.setMode(m0); await sleep(150); }
   });
 })();

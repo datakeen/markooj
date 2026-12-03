@@ -36,6 +36,13 @@
     wireDrops();
     app.events.emit('ready');
     resolveBoot();
+    signalDrawn();
+  }
+  /** tells the main process that the window can appear: the ribbon, the document and the fonts are drawn */
+  async function signalDrawn() {
+    try { await Promise.race([document.fonts?.ready, sleep(900)]); } catch {}
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    try { await mk.invoke('window-ready'); } catch {}
   }
 
   // ---------- drag and drop files onto the window ----------
@@ -417,6 +424,6 @@ print("hello")
     console.error('boot failed', e);
     booted = true;
     if (!app.docs.list().length) try { app.docs.create({ title: app.t('Untitled') }); } catch {}
-    app.events.emit('ready'); resolveBoot();
+    app.events.emit('ready'); resolveBoot(); signalDrawn();
   });
 })();

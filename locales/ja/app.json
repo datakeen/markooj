@@ -293,7 +293,6 @@
   "Copy some text first, then paste it as plain text. The clipboard has no text right now.": "先に文字列をコピーしてから、テキストのみ貼り付けてください。現在、クリップボードにテキストがありません。",
   "Copy something first, or press Ctrl+V to paste. The clipboard looks empty.": "先に何かをコピーするか、Ctrl+V キーを押して貼り付けてください。クリップボードが空のようです。",
   "Copy the command": "コマンドをコピー",
-  "Copy the formatting of the selection, then select text to apply it. Esc cancels.": "選択範囲の書式をコピーしてから、適用したい文字列を選択します。Esc キーでキャンセルします。",
   "Created": "作成日時",
   "Cross-references": "相互参照",
   "Ctrl+Enter to apply": "Ctrl+Enter で適用",

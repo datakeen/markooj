@@ -348,7 +348,6 @@
   "Copy some text first, then paste it as plain text. The clipboard has no text right now.": "Copie algum texto primeiro e depois cole-o sem formatação. A área de transferência não tem texto no momento.",
   "Copy something first, or press Ctrl+V to paste. The clipboard looks empty.": "Copie algo primeiro ou pressione Ctrl+V para colar. A área de transferência parece vazia.",
   "Copy the command": "Copiar o comando",
-  "Copy the formatting of the selection, then select text to apply it. Esc cancels.": "Copie a formatação da seleção e depois selecione o texto ao qual aplicá-la. Esc cancela.",
   "Created": "Criado",
   "Cross-references": "Referências cruzadas",
   "Ctrl+Enter to apply": "Ctrl+Enter para aplicar",

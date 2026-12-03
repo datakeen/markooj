@@ -63,7 +63,7 @@ jobs:
       - name: Fetch Pandoc, pdf2djvu and DjVuLibre (with their GPL sources)
         run: node scripts/fetch-tools.js --platform=win32 --with-source
 
-      - name: Fetch the Python packages for the Python feature (SymPy, NumPy, Matplotlib)
+      - name: Fetch the Python packages for the Python feature (SymPy, NumPy, SciPy, pandas, Matplotlib)
         run: node scripts/fetch-pywheels.js
 
       - name: Make the thesaurus data if it is missing

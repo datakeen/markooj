@@ -16,6 +16,7 @@
 
   // Print-friendly, light-only page styles for exported documents (no app tokens, no contenteditable).
   const EXPORT_CSS = `
+.mk-eqlink{display:none!important}
 *{box-sizing:border-box}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{margin:0;background:#fff;color:#1d1d1f;font:16px/1.62 Charter,"Iowan Old Style",Cambria,Georgia,serif;-webkit-font-smoothing:antialiased}

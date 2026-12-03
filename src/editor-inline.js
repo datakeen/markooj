@@ -373,16 +373,60 @@
         if (m[0][1] !== '/') stack.push([m.index, m.index + m[0].length]);
         else if (stack.length) { const o = stack.pop(); pairs.push([o[0], o[1], m.index, m.index + m[0].length]); }
       }
+      // <span style="background:…"> (pasted, or a layered highlight): its background goes; other styles stay
+      const spans = [], sstack = [];
+      for (const m of masked.matchAll(/<span\b[^>]*>|<\/span>/gi)) {
+        if (m[0][1] !== '/') sstack.push([m.index, m.index + m[0].length, m[0]]);
+        else if (sstack.length) { const o = sstack.pop(); if (/style\s*=\s*"[^"]*\bbackground(-color)?\s*:/i.test(o[2])) spans.push([o[0], o[1], m.index, m.index + m[0].length, o[2]]); }
+      }
       let openEq = -1;
       for (const m of masked.matchAll(/==/g)) {
         if (openEq >= 0 && !masked.slice(openEq, m.index).includes('\n')) { pairs.push([openEq, openEq + 2, m.index, m.index + 2]); openEq = -1; } else openEq = m.index;
       }
-      const hit = pairs.filter(([o0, , , c1]) => (S === X ? S > o0 && S < c1 : S < c1 && X > o0));
-      if (!hit.length) return null;
-      const cuts = hit.flatMap(([o0, o1, c0, c1]) => [[o0, o1], [c0, c1]]).sort((p, q) => q[0] - p[0]);
+      const touches = ([o0, , , c1]) => (S === X ? S > o0 && S < c1 : S < c1 && X > o0);
+      const hit = pairs.filter(touches), hitSpans = spans.filter(touches);
+      if (!hit.length && !hitSpans.length) return null;
+      // A selection over part of a highlight takes the highlight off that part only, as in Word: the letters before and
+      // after it stay highlighted in their own color (==sentence== with "ten" selected → ==sen==ten==ce==).
+      const all = hit.map(h => ({ o0: h[0], o1: h[1], c0: h[2], c1: h[3], kind: 'pair' })).concat(hitSpans.map(h => ({ o0: h[0], o1: h[1], c0: h[2], c1: h[3], kind: 'span', tag: h[4] }))).sort((p, q) => p.o0 - q.o0);
+      const nested = all.some((h, i) => i && h.o0 < all[i - 1].c1);
+      if (S < X && !nested) {
+        let out = '', last = 0, ns = null, ne = null;
+        for (const h of all) {
+          if (ns === null && S <= h.o0) ns = out.length + (S - last);
+          if (ne === null && X <= h.o0) ne = out.length + (X - last);
+          out += seg.slice(last, h.o0);
+          const open = seg.slice(h.o0, h.o1), close = seg.slice(h.c0, h.c1);
+          const p = Math.max(S, h.o1), q = Math.min(X, h.c0);
+          const A = seg.slice(h.o1, p), B = seg.slice(p, q), C = seg.slice(q, h.c0);
+          let bOpen = '', bClose = '';
+          if (h.kind === 'span') {
+            const rest = (/style\s*=\s*"([^"]*)"/i.exec(h.tag) || [, ''])[1].split(';').map(x => x.trim()).filter(x => x && !/^background(-color)?\s*:/i.test(x)).join(';');
+            if (rest) { bOpen = h.tag.replace(/style\s*=\s*"[^"]*"/i, 'style="' + rest + '"'); bClose = close; }
+          }
+          if (A) out += open + A + close;
+          if (ns === null && S < h.c1) ns = out.length + bOpen.length;
+          out += bOpen + B + bClose;
+          if (ne === null && X <= h.c1) ne = out.length - bClose.length;
+          if (C) out += open + C + close;
+          last = h.c1;
+        }
+        const tailStart = out.length; out += seg.slice(last);
+        if (ns === null) ns = S;
+        if (ne === null) ne = tailStart + (X - last);
+        return Ops.R(v, a, b, out, a + ns, a + ne);
+      }
+      // a span keeps its other styles: only its opening tag is rewritten (cut and re-inserted below)
+      const edits = [];
+      for (const [o0, o1, c0, c1, tag] of hitSpans) {
+        const style = (/style\s*=\s*"([^"]*)"/i.exec(tag) || [, ''])[1].split(';').map(x => x.trim()).filter(x => x && !/^background(-color)?\s*:/i.test(x)).join(';');
+        if (style) edits.push([o0, o1, tag.replace(/style\s*=\s*"[^"]*"/i, 'style="' + style + '"')]);
+        else { edits.push([o0, o1, '']); edits.push([c0, c1, '']); }
+      }
+      const cuts = hit.flatMap(([o0, o1, c0, c1]) => [[o0, o1, ''], [c0, c1, '']]).concat(edits).sort((p, q) => q[0] - p[0]);
       let out = seg, ns = S, ne = X;
       const map = (p, x, y) => (p <= x ? p : p >= y ? p - (y - x) : x);
-      for (const [x, y] of cuts) { out = out.slice(0, x) + out.slice(y); ns = map(ns, x, y); ne = map(ne, x, y); }
+      for (const [x, y, ins] of cuts) { out = out.slice(0, x) + ins + out.slice(y); ns = map(ns, x, y) + (ns >= y ? ins.length : 0); ne = map(ne, x, y) + (ne >= y ? ins.length : 0); }
       return Ops.R(v, a, b, out, a + ns, a + ne);
     },
     states(v, s, e) {
@@ -1465,9 +1509,17 @@
     function applyPainter() {
       if (!painter || !open) return;
       const { s, e } = getEdSel(); if (s === e) return;
-      const f = painter; painter = null; root.style.cursor = '';
+      const f = painter;
+      if (!painterSticky) stopPainter(false);
       for (const k of ['bold', 'italic', 'underline', 'strike', 'highlight', 'code']) if (f[k] && !Ops.states(open.text, getEdSel().s, getEdSel().e)[k]) adapter.format(k);
     }
+    let painterSticky = false;
+    function stopPainter(say) {
+      painter = null; painterSticky = false; if (root) root.style.cursor = ''; document.body.classList.remove('mk-painting');
+      if (say) app.ui.toast?.(app.t('Format painter off'));
+      try { app.shell?.refreshRibbon?.(); } catch {}
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && painter && mounted) { e.preventDefault(); stopPainter(true); } }, true);
 
     // ---------- operations used by the adapter ----------
     async function ensureOpen() {
@@ -1598,7 +1650,15 @@
       async color(c) { if (!c) return op(Ops.clear); await op((v, s, e) => { if (s === e) return null; const t = `<span style="color:${c}">${v.slice(s, e)}</span>`; return Ops.R(v, s, e, t, s, s + t.length); }); },
       unhighlight() { return op(Ops.unhighlight); },
       async highlightColor(c) { if (!c) return op(Ops.unhighlight); if (/ffd60a|yellow/i.test(c)) return adapter.format('highlight'); await op((v, s, e) => (s === e ? null : Ops.R(v, s, e, `<mark style="background:${c}">${v.slice(s, e)}</mark>`))); },
-      startPainter() { if (!open) { app.ui.toast?.(app.t('Click into the text you want to copy the look from first.')); return; } const { s, e } = getEdSel(); painter = Ops.states(open.text, s, e); root.style.cursor = 'copy'; app.ui.toast?.(app.t('Select the text to paint. Press Esc to cancel.')); },
+      startPainter(o = {}) {
+        if (!(o.sticky && painter)) { if (!open) { app.ui.toast?.(app.t('Click into the text you want to copy the look from first.')); return; } const { s, e } = getEdSel(); painter = Ops.states(open.text, s, e); }
+        painterSticky = !!o.sticky; document.body.classList.add('mk-painting');
+        app.ui.toast?.(painterSticky ? app.t('Format painter stays on: select text to paint it, as often as you like. Press Esc to stop.') : app.t('Select the text to paint. Press Esc to cancel.'));
+        try { app.shell?.refreshRibbon?.(); } catch {}
+      },
+      stopPainter() { if (painter) stopPainter(true); },
+      painterOn() { return !!painter; },
+      painterSticky() { return !!painter && painterSticky; },
       insertTable(rows, cols) {
         const head = '| ' + Array.from({ length: cols }, (_, i) => 'Column ' + (i + 1)).join(' | ') + ' |';
         const sep = '| ' + Array.from({ length: cols }, () => '---').join(' | ') + ' |';

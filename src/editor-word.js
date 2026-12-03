@@ -28,7 +28,8 @@
 .mk-float.show{opacity:1;transform:none;pointer-events:auto}
 .mk-float .ib{width:28px;height:27px;border-radius:6px;display:grid;place-items:center;color:var(--text);border:0;background:none;font:inherit;transition:background .15s,color .15s,transform .1s var(--ease)}
 .mk-float .ib:hover{background:var(--hover)}.mk-float .ib:active{background:var(--press);transform:scale(.92)}
-.mk-float .ib.on{background:var(--accent-soft);color:var(--accent)}
+.mk-float .ib.on{background:var(--accent-soft);color:var(--accent)}\n.mk-float .swatch.none::after{background:transparent;box-shadow:inset 0 0 0 1px var(--text-2);height:4px;bottom:3px}
+.mk-float .ib.mk-float-dd{width:14px;margin-left:-3px}\n.mk-float-hl{position:absolute;top:calc(100% + 4px);display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:10px;background:var(--chrome-solid);box-shadow:var(--pop-shadow);white-space:nowrap}\n.mk-float-sw{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.15);cursor:pointer;padding:0}\n.mk-float-sw:hover{transform:scale(1.15)}\n.mk-float-none{margin-left:4px;border:0;background:none;color:var(--text);font:12px var(--font);cursor:pointer;padding:3px 6px;border-radius:6px}\n.mk-float-none:hover{background:var(--hover)}
 .mk-float .ib b,.mk-float .ib i,.mk-float .ib u{font:600 14px var(--serif)}
 .mk-float .sep{width:.5px;height:18px;background:var(--line-2);margin:4px 3px}
 .mk-float svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -526,6 +527,47 @@
       scheduleCommit();
       try { app.typing?.runInput?.({ mode: 'word', adapter, element: page, inputType: e.inputType, data: e.data }); } catch (err) { console.warn(err); }
     }
+    /** "No highlight" over a selection: the highlight comes off the selected letters only; the letters before and
+     *  after keep their own highlight (the <mark> or background span is split there, as Word does). */
+    function unhighlightPart(r) {
+      const m0 = document.createElement('span'), m1 = document.createElement('span');
+      const end = r.cloneRange(); end.collapse(false); end.insertNode(m1);
+      const start = r.cloneRange(); start.collapse(true); start.insertNode(m0);
+      const between = () => { const x = document.createRange(); x.setStartAfter(m0); x.setEndBefore(m1); return x; };
+      const hits = [...page.querySelectorAll('mark, span[style*="background"]')].filter(el => { try { return between().intersectsNode(el); } catch { return false; } });
+      for (const el of hits) {
+        if (!el.isConnected) continue;
+        const isMark = el.tagName === 'MARK';
+        let after = null;
+        if (el.contains(m1)) { const ar = document.createRange(); ar.setStartAfter(m1); ar.setEnd(el, el.childNodes.length); const fr = ar.extractContents(); if (fr.textContent) { after = el.cloneNode(false); after.append(fr); } }
+        const mr = document.createRange(); if (el.contains(m0)) mr.setStartBefore(m0); else mr.setStart(el, 0); mr.setEnd(el, el.childNodes.length);
+        let mid = mr.extractContents();
+        if (!isMark) { const keep = el.cloneNode(false); keep.style.removeProperty('background'); keep.style.removeProperty('background-color'); if ((keep.getAttribute('style') || '').trim()) { keep.append(mid); mid = keep; } }
+        const parent = el.parentNode;
+        el.after(...[mid, after].filter(Boolean));
+        if (!el.textContent) el.remove();
+        markDirty(parent);
+      }
+      const sel = getSelection(), nr = document.createRange(); nr.setStartAfter(m0); nr.setEndBefore(m1);
+      sel.removeAllRanges(); sel.addRange(nr);
+      const p0 = m0.parentNode, p1 = m1.parentNode; m0.remove(); m1.remove();
+      if (p0) markDirty(p0); if (p1 && p1 !== p0) markDirty(p1);
+      scheduleCommit();
+    }
+    /** the cursor goes to the paragraph after a code block (made when there is none) */
+    function exitCodeBlock(pre) {
+      let top = pre; while (top.parentElement && top.parentElement !== page) top = top.parentElement;
+      let next = top.nextElementSibling;
+      while (next && (next.hasAttribute('data-mk-ui') || /mk-cell/.test(next.className || ''))) next = next.nextElementSibling;
+      if (!next || !/^(P|H[1-6]|UL|OL|BLOCKQUOTE)$/.test(next.tagName)) {
+        const p = document.createElement('p'); p.innerHTML = '<br>';
+        let anchor = top; while (anchor.nextElementSibling && (anchor.nextElementSibling.hasAttribute('data-mk-ui') || /mk-cell/.test(anchor.nextElementSibling.className || ''))) anchor = anchor.nextElementSibling;
+        anchor.after(p); next = p; markDirty(p);
+      }
+      const target = next.tagName === 'UL' || next.tagName === 'OL' ? next.querySelector('li') || next : next;
+      const r = document.createRange(); r.setStart(target, 0); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      scheduleCommit();
+    }
     function onKeyDown(e) {
       if (e.isComposing || e.keyCode === 229) return;
       // typing hooks first (autocomplete ghost text takes Tab / \u2192 when it shows)
@@ -549,7 +591,22 @@
       if (sel && e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); openAtom(sel); return; }
       if (sel && (e.key === 'ArrowRight' || e.key === 'ArrowDown')) { e.preventDefault(); clearAtomSel(); caretAfter(sel); return; }
       if (sel && (e.key === 'ArrowLeft' || e.key === 'ArrowUp')) { e.preventDefault(); clearAtomSel(); const r = document.createRange(); r.setStartBefore(sel); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; }
-      if (e.key === 'Escape') { hideFloat(); if (painter) { painter = null; root.style.cursor = ''; app.ui.toast?.(app.t('Format painter off')); } return; }
+      // leaving a code block: Esc, ↓ on its last line, or Enter on an empty last line twice
+      { const r0 = range(); const el0 = r0 && (r0.startContainer.nodeType === 1 ? r0.startContainer : r0.startContainer.parentElement);
+        const pre = el0 && el0.closest('pre'); const plain = !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey;
+        if (pre && page.contains(pre) && !pre.classList.contains('mermaid') && plain && !painter) {
+          const pr = document.createRange(); pr.selectNodeContents(pre); pr.setStart(r0.endContainer, r0.endOffset);
+          const after = pr.toString();
+          if (e.key === 'Escape' || (e.key === 'ArrowDown' && !after.replace(/\n$/, '').includes('\n'))) { e.preventDefault(); exitCodeBlock(pre); return; }
+          if (e.key === 'Enter' && r0.collapsed && !after.replace(/\n$/, '')) {
+            const br = document.createRange(); br.selectNodeContents(pre); br.setEnd(r0.startContainer, r0.startOffset);
+            const before = br.toString();
+            // the cursor is on an empty last line (Enter was pressed at the end once already): leave the block
+            if (/\n$/.test(before) && before.trim()) { e.preventDefault(); const code = pre.querySelector('code') || pre; code.textContent = before.replace(/\n+$/, ''); markDirty(pre); exitCodeBlock(pre); return; }
+          }
+        }
+      }
+      if (e.key === 'Escape') { hideFloat(); if (painter) stopPainter(true); return; }
       const r = range(); if (!r) return;
       const el = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement;
       // ---- tables: the caret stays in its cell; Enter (and Shift+Enter) start a new line in the cell, like Word;
@@ -915,7 +972,10 @@
         if (it === 'sep') { const s = document.createElement('span'); s.className = 'sep'; floatBar.appendChild(s); continue; }
         const [cmd, html, title, state, cls] = it;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'ib' + (cls ? ' ' + cls : ''); b.innerHTML = html; b.dataset.tkey = title; b.title = app.t(title); b.setAttribute('aria-label', app.t(title));
-        if (cls === 'swatch') b.style.setProperty('--c', '#ffd60a');
+        if (cls === 'swatch') {
+          const paint = () => { b.style.setProperty('--c', app.settings.get('highlightColor', '#ffd60a')); b.classList.toggle('none', app.settings.get('highlightNone', false) === true); };
+          paint(); app.events.on('settings:changed', ({ key } = {}) => { if (key === 'highlightColor' || key === 'highlightNone') paint(); });
+        }
         if (state) b.dataset.state = state;
         b.addEventListener('mousedown', e => e.preventDefault());
         b.addEventListener('click', () => {
@@ -925,6 +985,14 @@
           setTimeout(updateFloatStates, 0);
         });
         floatBar.appendChild(b);
+        if (cls === 'swatch') {
+          const dd = document.createElement('button'); dd.type = 'button'; dd.className = 'ib mk-float-dd';
+          dd.innerHTML = '<svg viewBox="0 0 24 24" width="10" height="10"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+          dd.title = app.t('Highlight colors'); dd.setAttribute('aria-label', app.t('Highlight colors')); dd.setAttribute('aria-haspopup', 'true');
+          dd.addEventListener('mousedown', e => e.preventDefault());
+          dd.addEventListener('click', e => { e.stopPropagation(); toggleHlColors(dd); });
+          floatBar.appendChild(dd);
+        }
       }
       document.body.appendChild(floatBar);
     }
@@ -937,7 +1005,25 @@
       x = Math.max(8, Math.min(innerWidth - w - 8, x));
       floatBar.style.left = x + 'px'; floatBar.style.top = y + 'px';
     }
-    function hideFloat() { floatBar?.classList.remove('show'); }
+    function hideFloat() { floatBar?.classList.remove('show'); floatBar?.querySelector('.mk-float-hl')?.remove(); }
+    // the highlight colors under the floating bar (the same ones as the ribbon's Highlight drop-down)
+    const HL_COLORS = [['Yellow', '#ffd60a'], ['Green', '#a8e6a3'], ['Blue', '#a9d1ff'], ['Pink', '#ffb3c7'], ['Orange', '#ffc982'], ['Purple', '#d6c2ff']];
+    function toggleHlColors(anchor) {
+      const old = floatBar.querySelector('.mk-float-hl'); if (old) { old.remove(); return; }
+      const box = document.createElement('div'); box.className = 'mk-float-hl'; box.setAttribute('role', 'menu');
+      for (const [name, c] of HL_COLORS) {
+        const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'mk-float-sw'; sw.style.background = c; sw.title = app.t(name); sw.setAttribute('aria-label', app.t(name));
+        sw.addEventListener('mousedown', e => e.preventDefault());
+        sw.addEventListener('click', () => { box.remove(); app.commands.run('format.highlight', { value: c }); setTimeout(updateFloatStates, 0); });
+        box.appendChild(sw);
+      }
+      const none = document.createElement('button'); none.type = 'button'; none.className = 'mk-float-none'; none.textContent = app.t('No highlight');
+      none.addEventListener('mousedown', e => e.preventDefault());
+      none.addEventListener('click', () => { box.remove(); app.commands.run('format.highlight', { value: 'none' }); setTimeout(updateFloatStates, 0); });
+      box.appendChild(none);
+      floatBar.appendChild(box);
+      box.style.left = Math.max(0, anchor.offsetLeft - 60) + 'px';
+    }
     function updateFloatStates() {
       if (!floatBar) return; const st = adapter.activeStates();
       floatBar.querySelectorAll('[data-state]').forEach(b => b.classList.toggle('on', !!st[b.dataset.state]));
@@ -1164,8 +1250,15 @@
     }
     function applyPainter() {
       const s = getSelection(); if (!s.rangeCount || s.isCollapsed || !page.contains(s.anchorNode)) return;
-      const f = painter; painter = null; root.style.cursor = '';
+      const f = painter;
+      if (!painterSticky) stopPainter(false);
       for (const [k, on] of Object.entries(f)) if (on && !adapter.activeStates()[k]) adapter.format(k);
+    }
+    let painterSticky = false;
+    function stopPainter(say) {
+      painter = null; painterSticky = false; if (root) root.style.cursor = ''; document.body.classList.remove('mk-painting');
+      if (say) app.ui.toast?.(app.t('Format painter off'));
+      try { app.shell?.refreshRibbon?.(); } catch {}
     }
 
     // ---------- page layout ----------
@@ -1354,11 +1447,40 @@
       },
       highlightColor(c) {
         const ex = closestIn('mark');
-        if (!c) { if (ex) unwrap(ex); scheduleCommit(); return; }
+        if (!c) {
+          // every highlight the selection touches: <mark> and spans with a background (pasted or layered); a span's
+          // other styles, such as a text color, stay
+          const r = range();
+          if (r && !r.collapsed) { unhighlightPart(r); return; } // only the selected letters, as in Word
+          const found = new Set(ex ? [ex] : []);
+          let sp = closestIn('span[style]'); while (sp) { if (/background/i.test(sp.getAttribute('style') || '')) found.add(sp); sp = sp.parentElement?.closest?.('span[style]'); if (sp && !page.contains(sp)) sp = null; }
+          if (r && !r.collapsed) for (const el of page.querySelectorAll('mark, span[style*="background"]')) { try { if (r.intersectsNode(el)) found.add(el); } catch {} }
+          for (const el of found) {
+            if (el.tagName === 'MARK') { unwrap(el); continue; }
+            el.style.removeProperty('background'); el.style.removeProperty('background-color');
+            if (!(el.getAttribute('style') || '').trim()) unwrap(el); else markDirty(el);
+          }
+          scheduleCommit(); return;
+        }
+        // a new color over part of a highlight: that part only gets the new color
+        const rr = range();
+        if (ex && rr && !rr.collapsed && rr.toString() !== ex.textContent) {
+          unhighlightPart(rr);
+          const el2 = wrapSelection('mark'); if (el2 && !/ffd60a|yellow/i.test(c)) el2.style.background = c;
+          scheduleCommit(); return;
+        }
         if (ex) { if (/ffd60a|yellow/i.test(c)) ex.removeAttribute('style'); else ex.style.background = c; markDirty(ex); scheduleCommit(); return; }
         const el = wrapSelection('mark'); if (el && !/ffd60a|yellow/i.test(c)) el.style.background = c;
       },
-      startPainter() { painter = adapter.activeStates(); ['heading', 'list', 'align', 'quote'].forEach(k => delete painter[k]); if (root) root.style.cursor = 'copy'; app.ui.toast?.(app.t('Select the text to paint. Press Esc to cancel.')); },
+      startPainter(o = {}) {
+        if (!(o.sticky && painter)) { painter = adapter.activeStates(); ['heading', 'list', 'align', 'quote'].forEach(k => delete painter[k]); }
+        painterSticky = !!o.sticky; document.body.classList.add('mk-painting');
+        app.ui.toast?.(painterSticky ? app.t('Format painter stays on: select text to paint it, as often as you like. Press Esc to stop.') : app.t('Select the text to paint. Press Esc to cancel.'));
+        try { app.shell?.refreshRibbon?.(); } catch {}
+      },
+      stopPainter() { if (painter) stopPainter(true); },
+      painterOn() { return !!painter; },
+      painterSticky() { return !!painter && painterSticky; },
       activeStates() {
         const r = range(); if (!r) return {};
         const el = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement;
@@ -1552,5 +1674,68 @@
     app.assert(/<strong>Bold<\/strong>/.test(out) && !/Calibri|MsoNormal/.test(out) && /<thead><tr><th>A<\/th>/.test(out), out);
     const md = toMd(out);
     app.assert(/\*\*Bold\*\* and \*it\*/.test(md) && /\| A \| B \|/.test(md), md);
+  });
+  app.tests.register('editor: Format Painter shows a brush; a double-click keeps it on until Esc', async () => {
+    const A = app.assert, sleep = ms => new Promise(r => setTimeout(r, ms));
+    const m0 = app.mode, prev = app.docs.active();
+    const d = app.docs.create({ text: 'One **bold** two three four\n', title: 'Painter test' });
+    const pick = (page, word) => { const tw = document.createTreeWalker(page, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { const k = n.data.indexOf(word); if (k >= 0) { const r = document.createRange(); r.setStart(n, k); r.setEnd(n, k + word.length); getSelection().removeAllRanges(); getSelection().addRange(r); return; } } };
+    try {
+      app.setMode('word'); await sleep(800);
+      const page = document.querySelector('#editorHost .mk-page[contenteditable="true"]'); page.focus();
+      // one click: paints once
+      pick(page, 'bold'); await app.commands.run('format.painter'); await sleep(500);
+      A(document.body.classList.contains('mk-painting'), 'the brush pointer is on');
+      A(app.commands.get('format.painter').isActive(), 'the button shows it is on');
+      pick(page, 'two'); page.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); await sleep(300);
+      A(!document.body.classList.contains('mk-painting'), 'one click: off after painting once');
+      // double-click: stays on
+      pick(page, 'bold'); app.commands.run('format.painter'); await sleep(80); await app.commands.run('format.painter'); await sleep(100);
+      A(app.editors.active().painterSticky(), 'a double-click keeps it on');
+      pick(page, 'three'); page.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); await sleep(200);
+      pick(page, 'four'); page.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); await sleep(200);
+      A(document.body.classList.contains('mk-painting'), 'still on after painting twice');
+      page.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await sleep(100);
+      A(!document.body.classList.contains('mk-painting') && !app.editors.active().painterOn(), 'Esc stops it');
+      await sleep(700);
+      A(/\*\*two\*\*/.test(d.text) && /\*\*three\*\*/.test(d.text) && /\*\*four\*\*/.test(d.text), 'the three words are bold: ' + JSON.stringify(d.text));
+    } finally { document.body.classList.remove('mk-painting'); await app.docs.close(d.id, { force: true }); if (prev && app.docs.get(prev.id)) app.docs.activate(prev.id); app.setMode(m0); await sleep(150); }
+  });
+  app.tests.register('editor: No highlight on part of two highlights keeps the rest; the floating bar has the colors', async () => {
+    const A = app.assert, sleep = ms => new Promise(r => setTimeout(r, ms));
+    // Simple mode's rule: the user's example ("senten" blue, "ce, for e" yellow, "ence" selected)
+    const src = 'in one<mark style="background:#a9d1ff">senten</mark><mark style="background:#ffd60a">ce, for e</mark>xample\n';
+    const at = src.indexOf('ten') + 1;
+    const r = E.inlineOps.unhighlight(src, at, src.indexOf('ce, for e') + 2);
+    A(r && r.v === 'in one<mark style="background:#a9d1ff">sent</mark>ence<mark style="background:#ffd60a">, for e</mark>xample\n', 'Simple: only "ence" loses its highlight: ' + JSON.stringify(r && r.v));
+    A(r.v.slice(r.s, r.e) === "ence", "Simple: the selection stays on ence: " + JSON.stringify(r.v.slice(r.s, r.e)));
+    const r2 = E.inlineOps.unhighlight('a ==sentence== b\n', 7, 10);
+    A(r2 && r2.v === 'a ==sen==ten==ce== b\n', 'Simple: == split too: ' + JSON.stringify(r2 && r2.v));
+    // Word mode
+    const m0 = app.mode, prev = app.docs.active();
+    const d = app.docs.create({ text: src, title: 'Partial highlight test' });
+    try {
+      app.setMode('word'); await sleep(800);
+      const page = document.querySelector('#editorHost .mk-page[contenteditable="true"]'); page.focus();
+      const marks = page.querySelectorAll('mark'); A(marks.length === 2, 'two highlights on the page');
+      const rg = document.createRange(); rg.setStart(marks[0].firstChild, 4); rg.setEnd(marks[1].firstChild, 2); getSelection().removeAllRanges(); getSelection().addRange(rg);
+      A(getSelection().toString() === 'ence', 'selected: ' + getSelection().toString());
+      await app.commands.run('format.highlight', { value: 'none' }); await sleep(600);
+      const ms = [...page.querySelectorAll('mark')].map(m => m.textContent + '|' + (m.getAttribute('style') || ''));
+      A(ms.length === 2 && ms[0].startsWith('sent|') && /a9d1ff/.test(ms[0]) && ms[1].startsWith(', for e|') && /ffd60a/.test(ms[1]), 'Word: "sent" stays blue and ", for e" yellow: ' + JSON.stringify(ms));
+      A(getSelection().toString() === 'ence', 'Word: the selection stays on "ence": ' + getSelection().toString());
+      A(/<mark style="background:#a9d1ff">sent<\/mark>ence/.test(d.text) || /==sent==ence|sent<\/mark>ence/.test(d.text), 'saved Markdown: ' + JSON.stringify(d.text));
+      // a new color on part of a highlight colors that part only
+      const m1 = page.querySelector('mark'); const rg2 = document.createRange(); rg2.setStart(m1.firstChild, 1); rg2.setEnd(m1.firstChild, 3); getSelection().removeAllRanges(); getSelection().addRange(rg2);
+      await app.commands.run('format.highlight', { value: '#a8e6a3' }); await sleep(400);
+      const ms2 = [...page.querySelectorAll('mark')].map(m => m.textContent);
+      A(ms2.join('/') === 's/en/t/, for e', 'Word: a new color on "en" only: ' + JSON.stringify(ms2));
+      // the floating bar: an arrow with the colors and No highlight
+      const bar = document.querySelector('.mk-float'); const dd = bar && bar.querySelector('.mk-float-dd');
+      A(dd, 'the floating bar has a color arrow');
+      dd.click(); await sleep(50);
+      A(bar.querySelectorAll('.mk-float-sw').length === 6 && bar.querySelector('.mk-float-none'), 'six colors and No highlight');
+      bar.querySelector('.mk-float-hl')?.remove();
+    } finally { await app.docs.close(d.id, { force: true }); if (prev && app.docs.get(prev.id)) app.docs.activate(prev.id); app.setMode(m0); await sleep(150); }
   });
 })();

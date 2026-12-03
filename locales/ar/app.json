@@ -452,7 +452,6 @@
   "Copy some text first, then paste it as plain text. The clipboard has no text right now.": "انسخ بعض النص أولًا، ثم الصقه كنص عادي. لا تحتوي الحافظة على نص حاليًا.",
   "Copy something first, or press Ctrl+V to paste. The clipboard looks empty.": "انسخ شيئًا أولًا، أو اضغط Ctrl+V للصق. تبدو الحافظة فارغة.",
   "Copy the command": "نسخ الأمر",
-  "Copy the formatting of the selection, then select text to apply it. Esc cancels.": "انسخ تنسيق التحديد، ثم حدد نصًا لتطبيقه عليه. اضغط Esc للإلغاء.",
   "Created": "تاريخ الإنشاء",
   "Cross-references": "الإسنادات الترافقية",
   "Ctrl+Enter to apply": "اضغط Ctrl+Enter للتطبيق",

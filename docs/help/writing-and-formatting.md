@@ -69,13 +69,13 @@ Word and Inline mode edit a finished-looking page with one cursor. There, these 
 
 - **Paste** keeps the formatting from Word and web pages: headings, bold, lists, links and tables arrive as Markdown.
 - **Paste as plain text** (Ctrl+Shift+V or Ctrl+Alt+V, or Home → Paste as plain text) leaves the formatting behind: no fonts, colors, links or tables, just the words. It works in every editing mode.
-- **Format painter** (Home tab, in Word mode): select formatted text, click Format painter, then select the text that should look the same. Esc cancels.
+- **Format painter** (Home tab, in Word and Inline mode): select formatted text, click Format painter, then select the text that should look the same. The pointer turns into a brush while it is on. **Double-click** Format painter to paint several places one after another; it stays on until you press **Esc** or click the button again.
 
 ## Font
 
 - **Bold** Ctrl+B, **italic** Ctrl+I, **underline** Ctrl+U, **strikethrough** Ctrl+Shift+X.
 - **Subscript** Ctrl+= (H₂O) and **superscript** Ctrl+. (x²).
-- **Highlight** Ctrl+Shift+H, **text color**, and **inline code** Ctrl+` for a fixed-width code font.
+- **Highlight** Ctrl+Shift+H, **text color**, and **inline code** Ctrl+` for a fixed-width code font. **No highlight** (in the Highlight drop-down) takes every highlight off the selection, also pasted ones; the button then shows an empty outline, and clicking it removes highlights until you pick a color again. In Simple mode you can select the words in the preview on the right: the same words are selected in the Markdown. Text inside a code block can't be highlighted or colored: Markooj says so instead of changing it.
 - **Clear formatting** (Ctrl+Space) removes bold, italic, colors and the rest from the selection.
 - **Change Case** (the Aa button, or Shift+F3 to cycle): Sentence case, lowercase, UPPERCASE, Capitalize Each Word, tOGGLE cASE and **Title Case**, which keeps short words such as *a*, *and*, *of* and *in* small, as APA and Chicago ask. With nothing selected, it changes the word at the cursor.
 
@@ -91,7 +91,7 @@ A Markdown file keeps the words and their structure, not a font and size for eac
 
 - **Bullets** (Ctrl+Shift+L), **Numbering** (Ctrl+Shift+7) and **Checklist** (Ctrl+Shift+9). In a list, Tab moves an item in and Shift+Tab moves it out. **Increase indent** is Ctrl+M.
 - **Align left** Ctrl+L, **Center** Ctrl+E, **Align right** Ctrl+R, **Justify** Ctrl+J. **Clear paragraph formatting** (Ctrl+Q) puts the paragraph back to the left.
-- **Quote** (Ctrl+Alt+Q) sets a paragraph apart as a quotation. **Code block** (Ctrl+Alt+C) is for program code.
+- **Quote** (Ctrl+Alt+Q) sets a paragraph apart as a quotation. **Code block** (Ctrl+Alt+C) is for program code. Its colors follow the language (also when you name none: Markooj recognizes Python, JavaScript, R, MATLAB and more). To leave a code block, press **Esc**, press **↓** on its last line, or press **Enter** on an empty last line.
 - **Promote** and **Demote** (Alt+Shift+Left and Right) make a heading one level bigger or smaller, or move a list item out or in.
 - **Move paragraph up** and **down** (Alt+Shift+Up and Down) move the paragraph or list item with the cursor.
 - **Left-to-right** and **Right-to-left** set the direction of one paragraph. See [Languages and right-to-left text](languages-and-rtl.md).

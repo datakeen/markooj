@@ -152,7 +152,7 @@ module.exports = function init(ctx) {
     extras.add(w);
     const wc = w.webContents;
     if (ctx.SMOKE) { w.setOpacity(0); w.showInactive(); } // test windows never appear on the screen
-    else w.once('ready-to-show', () => w.show());
+    else if (ctx.showWhenDrawn) ctx.showWhenDrawn(w, () => w.show()); else w.once('ready-to-show', () => w.show());
     w.loadURL(url);
     wc.on('did-finish-load', () => { if (o.path) wc.send('open-path', String(o.path)); });
     wc.setWindowOpenHandler(({ url: u }) => { if (/^(https?|mailto):/i.test(u)) shell.openExternal(u); return { action: 'deny' }; });
