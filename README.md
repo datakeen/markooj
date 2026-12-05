@@ -8,6 +8,8 @@ Markooj is free and open-source software for Windows, macOS and Linux. You click
 
 **[Download the latest version](https://github.com/datakeen/markooj/releases/latest)** · **[Website](https://datakeen.github.io/markooj/)** · [Help and tutorials](docs/help/index.md) · [What's new](CHANGELOG.md)
 
+<a href="https://www.producthunt.com/products/markooj?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-markooj" target="_blank" rel="noopener noreferrer"><img alt="Markooj - A free Markdown editor that works like Word, for research | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1345358&amp;theme=dark&amp;t=1796511344167"></a>
+
 ![Markooj with a research paper open in Word mode](docs/images/hero.png)
 
 ## What it is, and who it is for

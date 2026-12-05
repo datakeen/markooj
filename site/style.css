@@ -704,3 +704,7 @@ h3 { font-size: 20px; line-height: 1.25; letter-spacing: -.012em; font-weight: 6
   .feat:hover .feat-ic, .step:hover .feat-ic, .pillars li:hover .ic, #hero-download:hover .ic { transform: none; }
   .tc-caret { animation: none; }
 }
+
+/* Product Hunt badge under the hero buttons */
+.ph-badge { margin: 18px 0 0; text-align: center; }
+.ph-badge img { display: inline-block; max-width: 100%; height: auto; }
