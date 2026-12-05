@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Markooj: Markdown that feels like Word</title>
-<meta name="description" content="Markooj is a free, calm Markdown editor that works like Microsoft Word, made with researchers in mind. Equations, citations, cross-references, a Writing Assistant that explains itself, right-to-left Urdu, Arabic, Persian and Punjabi, and an add-in store. Works offline on Windows, macOS and Linux.">
+<title>Markooj: a free Markdown editor that works like Word, for research writing</title>
+<meta name="description" content="Markooj is a free, open-source Markdown editor that works like Microsoft Word, made for research writing: grammar checking built in, equations that calculate and plot, citations and cross-references, and Python in your documents. Works offline on Windows, macOS and Linux.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0c10" media="(prefers-color-scheme: dark)">
@@ -15,18 +15,52 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Markooj">
-<meta property="og:title" content="Markooj: Markdown that feels like Word">
-<meta property="og:description" content="A free, calm Markdown editor for researchers. Word's ribbon and shortcuts, equations, citations and a Writing Assistant that explains itself. Works offline.">
+<meta property="og:title" content="Markooj: a free Markdown editor that works like Word, for research writing">
+<meta property="og:description" content="A free, open-source Markdown editor that works like Word, made for research writing: grammar checking built in, equations that calculate and plot, citations, and Python in your documents. Works offline.">
 <meta property="og:url" content="https://datakeen.github.io/markooj/">
 <meta property="og:image" content="https://datakeen.github.io/markooj/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="Markooj, a Markdown editor with a ribbon like Word's, showing a research paper with equations">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Markooj: Markdown that feels like Word">
-<meta name="twitter:description" content="A free, calm Markdown editor for researchers. Works offline on Windows, macOS and Linux.">
+<meta name="twitter:title" content="Markooj: a free Markdown editor that works like Word, for research writing">
+<meta name="twitter:description" content="A free, open-source Markdown editor that works like Word, made for research writing: grammar checking built in, equations that calculate and plot, citations, and Python in your documents. Works offline.">
 <meta name="twitter:image" content="https://datakeen.github.io/markooj/social-preview.png">
 <meta name="twitter:image:alt" content="Markooj, a Markdown editor with a ribbon like Word's, showing a research paper with equations">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Markooj",
+  "alternateName": "Markooj Markdown editor",
+  "description": "Markooj is a free, open-source Markdown editor that works like Microsoft Word, made for research writing: grammar checking built in, equations that calculate and plot, citations and cross-references, and Python in your documents. Works offline on Windows, macOS and Linux.",
+  "applicationCategory": "BusinessApplication",
+  "applicationSubCategory": "Markdown editor, word processor, research writing",
+  "operatingSystem": "Windows, macOS, Linux",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+  "url": "https://datakeen.github.io/markooj/",
+  "downloadUrl": "https://github.com/datakeen/markooj/releases/latest",
+  "softwareHelp": "https://github.com/datakeen/markooj/blob/main/docs/help/index.md",
+  "releaseNotes": "https://github.com/datakeen/markooj/blob/main/CHANGELOG.md",
+  "image": "https://datakeen.github.io/markooj/social-preview.png",
+  "screenshot": "https://datakeen.github.io/markooj/img/hero-2400.webp",
+  "sameAs": ["https://github.com/datakeen/markooj", "https://sourceforge.net/projects/markooj/"],
+  "featureList": [
+    "Works like Microsoft Word: ribbon, KeyTips and Word's keyboard shortcuts, saving plain Markdown",
+    "Grammar, spelling and clarity checking built in, offline, with explanations and Accept, Dismiss and Undo",
+    "Math with your equations: simplify, solve, differentiate and integrate, check units",
+    "Graph an equation and insert the graph as a numbered figure",
+    "Visual equation editor with LaTeX, numbered equations, figures and tables, cross-references",
+    "Citations from Zotero, Mendeley or any BibTeX library in APA, Chicago or IEEE",
+    "Python and JavaScript code blocks that run in the document, with NumPy, pandas and Matplotlib completion",
+    "Python and JavaScript macros, like VBA in Word, and an add-in store",
+    "Export to Word (DOCX), PDF, HTML, LaTeX, ODT and EPUB",
+    "Right-to-left Urdu, Arabic, Persian and Punjabi next to English"
+  ]
+}
+</script>
 
 <link rel="preload" href="img/hero-1200.webp" as="image" type="image/webp" imagesrcset="img/hero-1200.webp 1200w, img/hero-2400.webp 2400w" imagesizes="(min-width: 1200px) 1120px, 94vw" media="(prefers-color-scheme: light)">
 <link rel="stylesheet" href="style.css">
@@ -65,7 +99,7 @@
 <!-- ============ Hero ============ -->
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero-text">
-    <p class="eyebrow">Free and open source · Works offline</p>
+    <p class="eyebrow">Free and open source · Made for research writing · Works offline</p>
     <div class="lens-host">
       <h1 id="hero-title">Markdown that<br class="br-wide"> feels like <span class="hw">Word</span>.</h1>
     </div>
@@ -102,10 +136,10 @@
 <!-- ============ Points ============ -->
 <section class="points wrap" aria-label="In short">
   <ul class="point-list">
-    <li><strong>Word's ribbon and shortcuts</strong><span>Ctrl+B, F7, F12 and Shift+F3 do what you expect. Press Alt for KeyTips.</span></li>
-    <li><strong>Built for research</strong><span>Equations, numbered figures and tables, cross-references and citations from Zotero.</span></li>
-    <li><strong>Plain files that last</strong><span>Everything is saved as Markdown, ready for Pandoc, Quarto, Git and journals.</span></li>
-    <li><strong>Yours, on your computer</strong><span>No account, no cloud, no tracking. It works without an internet connection.</span></li>
+    <li><strong>Works like Word</strong><span>The ribbon and shortcuts you know: Ctrl+B, F7, F12 and Shift+F3 do what you expect. Markooj saves plain Markdown.</span></li>
+    <li><strong>Grammar checking built in</strong><span>Spelling, grammar and clarity suggestions that explain themselves, on your own computer. No account, no upload.</span></li>
+    <li><strong>Math that calculates</strong><span>Simplify, solve, differentiate and integrate an equation, check its units, and graph it, right in your paper.</span></li>
+    <li><strong>Python in your documents</strong><span>Code blocks that run, with NumPy, pandas and Matplotlib completion, and macros like VBA in Word.</span></li>
   </ul>
 </section>
 
@@ -351,6 +385,10 @@
         <div class="feat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><path d="M17 4H7l6 8-6 8h10"/></svg></div>
         <h3>Math</h3>
         <ul>
+          <li><b>Math with your equations:</b> right-click an equation to simplify, expand, factor, solve for a variable, differentiate, integrate (also between limits) or put in values. It understands derivatives, integrals, sums and limits inside equations, and works offline.</li>
+          <li><b>Graph this equation:</b> choose the axis and its range, move sliders for the other variables, draw several curves, show the points of a table, and insert the graph as a numbered figure.</li>
+          <li><b>Check units:</b> Markooj reads the units from the "where" text after an equation and explains any mismatch in plain words.</li>
+          <li><b>Equation to Python and back:</b> make a Python function from a numbered equation, and test the equation against a table.</li>
           <li>A <b>visual equation editor</b> with a LaTeX box kept in step.</li>
           <li>Palettes for fractions, roots, big operators, brackets, matrices with a size picker, accents, Greek, symbols, arrows and units.</li>
           <li>Typing shortcuts such as <code>/</code> for a fraction and <code>alpha</code> for α, an on-screen math keyboard, and recent and favorite equations.</li>
@@ -404,6 +442,8 @@
         <ul>
           <li><b>Macros in Python and JavaScript</b>, like VBA in Word. Python (Pyodide) runs inside Markooj, offline, with its standard library.</li>
           <li>A macro recorder, a macro editor with an API reference and examples, and a Python console.</li>
+          <li><b>Code blocks that run</b> in your documents: Python and JavaScript blocks get a Run button, share their variables, and show Matplotlib plots under the block. <b>Insert output</b> adds the result to the document.</li>
+          <li><b>Completion in code blocks:</b> Python keywords, your own names and the libraries you import, so <code>np.</code>, <code>df.</code> and <code>ax.</code> list NumPy, pandas and Matplotlib.</li>
           <li>Run Python code from a document, and give macros shortcuts and ribbon buttons.</li>
           <li><b>An add-in store</b> inside Markooj: browse, install, update and remove add-ins with one click.</li>
           <li><b>Write your own add-ins</b> in JavaScript: commands, ribbon buttons, Markdown features, status bar items, settings or an export format.</li>

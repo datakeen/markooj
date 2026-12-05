@@ -2,7 +2,7 @@
 
 <img src="build/icon.svg" alt="Markooj icon: a white M on a blue rounded square" width="96" align="right">
 
-A calm Markdown editor that works like Microsoft Word, made with researchers in mind.
+A free, open-source Markdown editor that works like Microsoft Word, made for research writing: grammar checking built in, equations that calculate and plot, citations and cross-references, and Python in your documents.
 
 Markooj is free and open-source software for Windows, macOS and Linux. You click and type on a page, with the ribbon and the keyboard shortcuts you already know, and Markooj writes plain Markdown for you. Everything happens on your own computer, and it works without an internet connection.
 

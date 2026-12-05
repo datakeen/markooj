@@ -1,0 +1,24 @@
+# Markooj
+
+> Markooj is a free, open-source Markdown editor that works like Microsoft Word, made for research writing: grammar checking built in, equations that calculate and plot, citations and cross-references, and Python in your documents. It works offline on Windows, macOS and Linux (AGPL-3.0).
+
+Markooj is for people who learned to write in Word and for researchers and students who write papers and theses. You click and type on a page with Word's ribbon and shortcuts, and Markooj saves plain Markdown that works with Pandoc, Quarto, Git and journals.
+
+## What it does
+
+- Works like Word: ribbon, KeyTips and about a hundred of Word's keyboard shortcuts; four modes (Word, Inline, Simple, Read) for one Markdown file.
+- Writing Assistant: spelling (US and UK English), grammar and clarity checks on your own computer, each suggestion with an explanation, Accept, Dismiss and Undo.
+- Math that calculates: simplify, solve, differentiate and integrate an equation, check units, and graph it as a numbered figure; visual equation editor with LaTeX.
+- Research: numbered equations, figures and tables, cross-references, footnotes, citations from Zotero, Mendeley or BibTeX in APA, Chicago or IEEE, and a journal check.
+- Python in documents: code blocks that run (NumPy, pandas, Matplotlib) with completion; Python and JavaScript macros like VBA in Word; an add-in store.
+- Export to Word (DOCX), PDF, HTML, LaTeX, ODT and EPUB.
+- Right-to-left Urdu, Arabic, Persian and Punjabi next to English.
+
+## Links
+
+- [Website](https://datakeen.github.io/markooj/)
+- [Download (GitHub releases)](https://github.com/datakeen/markooj/releases/latest)
+- [Source code](https://github.com/datakeen/markooj)
+- [Help and tutorials](https://github.com/datakeen/markooj/blob/main/docs/help/index.md)
+- [What's new](https://github.com/datakeen/markooj/blob/main/CHANGELOG.md)
+- [SourceForge mirror](https://sourceforge.net/projects/markooj/)
