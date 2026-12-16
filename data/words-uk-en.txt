@@ -1,0 +1,6 @@
+# Markooj — British spellings the English (UK) spelling check accepts beside the UK dictionary.
+# Compiled for Markooj by its authors (AGPL-3.0-or-later). Facts only: no third-party word list was copied.
+# Read only when a document is checked in English (UK); the same words are still marked in English (US).
+# Format as in data/words-academic-en.txt ("/p" plural, "/v" verb forms, "/pv" both).
+generalisability generalisable anonymise anonymises anonymised anonymising anonymisation nominalisation/p nominalise
+nominalises nominalised nominalising focusses focussed focussing benefitted benefitting misspelt advisor/p acknowledgment/p

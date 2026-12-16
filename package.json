@@ -1,8 +1,8 @@
 {
   "name": "markooj",
   "productName": "Markooj",
-  "version": "2.1.0",
-  "description": "A calm, Word-like Markdown editor and viewer for researchers.",
+  "version": "2.2.0",
+  "description": "A free Markdown editor that works like Word, made for research writing: grammar checking, equations that calculate and plot, citations, and Python in your documents.",
   "homepage": "https://datakeen.github.io/markooj/",
   "bugs": {
     "url": "https://github.com/datakeen/markooj/issues"

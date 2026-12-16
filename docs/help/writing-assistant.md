@@ -19,13 +19,21 @@ Each card has:
 
 - **Accept:** use the suggested fix. When there are several, pick one.
 - **Dismiss:** hide this one suggestion.
-- **Ignore rule:** stop showing this kind of suggestion. Turn rules back on in File → Options → Writing.
+- **Ignore rule:** stop showing this kind of suggestion. Turn it back on under **Ignored** at the bottom of the pane, or in File → Options → Writing.
 - **Add to dictionary:** for names and terms that are spelled right.
 - **Why?** opens a short explanation with a wrong and a right example.
 
 **Accept all safe fixes** applies every fix that cannot change your meaning, such as a doubled word or "a hour". One Ctrl+Z takes them all back.
 
+What you accept or dismiss stays in the list for this session, in green or gray, with **Undo**. Undo works on its own card at any time, even after you edited other parts of the document. **Hide them** above the list tucks these cards away. **Ignored**, at the bottom of the list, shows the words you chose **Ignore All** for and the rules you turned off, each with a button to check it again.
+
 When the same kind of mistake appears several times, each card words its message a little differently, so the explanations do not read like a broken record. The meaning, the fix and the **Why?** text stay the same, and checking again never changes a message.
+
+### Fixes that can go two ways
+
+Some mistakes can be fixed in two ways that say different things. Then the card shows both, each with a line on what it means, and marks the one that fits the words around it best as **Most likely**. Pick the one you meant. For example, "(just it is there in Adobe Illustrator)" can become "just as it is" (a comparison: "in the same way as") or "it is just" (meaning "simply"). Enter in the pane accepts the most likely one.
+
+Markooj also reads the words around a suggestion before it shows it: "there in Adobe Illustrator" names a place, so it is not changed to "therein"; "therein" is suggested only in "therein lies …".
 
 ## Going through suggestions one by one
 
@@ -114,6 +122,17 @@ Click **Review → Goals** to tell Markooj about your writing. Goals change whic
 | Too many hedges | This may possibly suggest that the effect might be somewhat larger. | This suggests that the effect may be larger. |
 | Sounds unsure | I think the results show a clear trend. | The results show a clear trend. |
 | Too many exclamation marks | The test passed!!! | The test passed. |
+| Claims more than the evidence (Academic goal) | These results prove that scour obviously depends on the momentum ratio. | These results show that scour depends on the momentum ratio. |
+| Two hedges together | Vegetation may possibly reduce the flow velocity. | Vegetation may reduce the flow velocity. |
+| Casual words in a paper (Academic goal) | We got more data and looked into the trend. | We obtained more data and investigated the trend. |
+| "Although" and "but" together (two ways) | Although the flow was steady, but the bed eroded. | Although the flow was steady, the bed eroded. |
+| "Because" and "so" together (two ways) | Because the gauge failed, so we used the backup. | Because the gauge failed, we used the backup. |
+| "Each" or "every" with a plural (two ways) | Each samples were dried for a day. | All samples were dried for a day. |
+| "Is consist of" (two ways) | The basin is consist of four catchments. | The basin consists of four catchments. |
+| "Can able to" (two ways) | The model can able to predict floods. | The model can predict floods. |
+| "Researches" (two ways) | Previous researches show the same trend. | Previous studies show the same trend. |
+| A missing "as" (two ways) | (just it is there in Adobe Illustrator) | (just as it is in Adobe Illustrator) |
+| "The both" | We compared the both methods. | We compared both methods. |
 
 Choose which categories to show in File → Options → Writing → Show suggestions for.
 
@@ -168,6 +187,34 @@ English (US) and English (UK) are built in. The document's language comes from `
 
 Suggestions are ranked so that the word you most likely meant comes first: "calander" gives **calendar** before colander, "coreection" gives **correction**, and "syncrounus" gives **synchronous**. Markooj weighs the slips people really make (two letters swapped, a double letter missed, one vowel for another, a neighboring key), how the word sounds, and how common each word is. A word with an ending is corrected through its stem, so "monotonusity" offers monotony and monotonousness.
 
+## Wording Well
+
+**Review → Wording Well** opens phrases for every part of a research paper in the Writing Assistant pane. Each phrase is a template: the parts in [brackets] are for your own words, and every phrase has an example from water engineering. The phrases are written for Markooj and free to use in your work.
+
+- **For this spot:** phrases for the part of the paper the cursor is in (Markooj reads the heading above it: Introduction, Methods, Results, Discussion, Conclusions …) and for the words of your current sentence. Move the cursor and the list follows.
+- **Browse:** every part of a paper (abstract, introduction, literature, methods, results, discussion, conclusion, acknowledgments) and every general purpose (being cautious, comparing, explaining causes, giving examples, defining terms, describing trends and quantities, transitions, clarifying a thought, introducing an equation, uncertainty …).
+- **Search:** type a purpose, such as *gap*, *aim*, *limitation*, *increase*, *however* or *future work*.
+- **Insert:** click a phrase (or press Enter on it). It goes where your cursor is, and its first [placeholder] is selected, so you can type over it.
+- **Other ways (Review → Other ways):** other wordings for the sentence the cursor is in, such as "This study aims to" → "The aim of this study is to", and a ladder from strong to cautious for words like *proves → demonstrates → shows → indicates → suggests*, so a claim matches its evidence. Click one to change the sentence.
+- **My phrases:** select a sentence you like in your own writing and choose **Save phrase**. Replace its details with [brackets] to make it a template.
+- **With the Writing Assistant:** "For this spot" and "Other ways" list the Writing Assistant's notes on the sentence the cursor is in, with their fixes, so you can fix and rephrase in one place. A suggestion card about tone or wording (for example "Claims more than the evidence" or a wordy phrase) has an **Other ways** button that opens the phrases on that sentence.
+
+Wording Well is an add-in that comes with Markooj: turn it off in **File → Add-ins** if you do not need it.
+
+## US and UK English
+
+**Review → US ⇄ UK** converts the document, or only the selection, between US and UK English (also: right-click a selection → **Convert the selection to UK English…**, or the commands **Convert to UK English** and **Convert to US English**). The pane lists every word that would change, how often, and why, for example *color → colour* ("UK English keeps the u in -our words") or *sulfur → sulphur* ("UK English traditionally writes ph … chemistry uses sulfur everywhere"). Click **Accept** on a card to change that word everywhere, or **Convert to UK English** (or US) to change every ticked card at once. Changed cards stay in the list, in green, with **Undo**: each one can be undone on its own at any time. The top of the pane stays in place while the list scrolls.
+
+Three tabs sort the cards: **To review**, **Changed** (with **Undo all**, **Copy the list** and **Open the list as a document**) and **Kept** (the words you never want changed and your own rules, each with a button to take it back). Keys: ↑↓ move between cards, Enter accepts (or undoes), Space ticks, Delete keeps the word as it is.
+
+- **How it decides:** spelling rules (-or/-our, -er/-re, -ize/-ise, -yze/-yse, travelled/traveled, fulfil/fulfill, -ogue/-og, -ence/-ense, ae/oe as in anaemia) suggest a spelling, and the target dictionary must know it. A word changes only when the target dictionary does not know it, so words that both varieties share stay: *meter*, *parameter*, *humorous*, *size*. Fixed pairs cover the rest (gray/grey, aluminum/aluminium, judgment/judgement, learnt/learned, whilst/while …).
+- **Careful by default:** names (a capital in mid-sentence, such as *World Health Organization*; capitals in headings and contents lists do not count, and a word the text also uses in lower case is treated as an ordinary word), quotations and the reference list are listed but not ticked. Words whose spelling depends on the meaning (*program/programme*, *license/licence*, *practice/practise*) and everyday words (*apartment → flat*, *elevator → lift*) are offered but not ticked. Code, math, links, citations and front matter are never changed.
+- **-ise or -ize:** UK English usually writes *organise*; Oxford spelling keeps *organize*. Untick **Write -ise** to keep -ize.
+- **It learns:** **Never change** keeps a word as it is; **Edit** lets you write the new word yourself and keeps it as your rule. Both apply next time. The card of a kept word stays, with **Undo**, and the **Kept** tab lists every kept word and rule.
+- After converting, **Check spelling in English (UK) from now on** sets the document's proofing language to match.
+
+US ⇄ UK English is an add-in that comes with Markooj: turn it off in **File → Add-ins** if you do not need it.
+
 ## Technical terms and place names
 
 Spelling accepts several hundred technical words and place names that general dictionaries miss:
@@ -175,6 +222,12 @@ Spelling accepts several hundred technical words and place names that general di
 - **Hydraulics, hydropower, river engineering and fluid mechanics:** penstock, feedwater, tailrace, headrace, spillway, cofferdam, riprap, hydrograph, hyetograph, thermohydraulic, Manning, Reynolds, Froude and many more.
 - **Engineering software and units:** Simulink, Fluent, Abaqus and similar names, and units such as cumec and cusec. All-capital names such as ANSYS, MATLAB, HEC-RAS and QGIS are never marked, and Markooj does not ask you to spell them out.
 - **Places:** US states and well-known US places (San Onofre, for example), the countries and major cities of the world, and the provinces, regions, cities, rivers, dams and barrages of Pakistan (Khyber Pakhtunkhwa, Gilgit-Baltistan, Azad Kashmir, Rawalpindi, Faisalabad, Sukkur, Wah, Taxila, Mangla, Tarbela and more).
+
+- **Academic and research words:** funder, preprint, reproducibility, parameterization, benchmarking, georeferenced, spatiotemporal, upscaling, stakeholder, policymaker and several hundred more, with their plurals and verb forms.
+- **Other real English words** that the main dictionary lacks: about 23,000 words from WordNet, Princeton's English dictionary (no names or abbreviations).
+- **Words of language and research methods:** exemplificatory, phraseological, collocational, multiword, subscale, endnote, intertextuality, Likert, in vitro and more.
+- **Personal names:** about 2,600 given and family names, with the Pakistani, Arab and Iranian names and their usual English spellings side by side (Ahmed and Ahmad; Muhammad, Mohammad and Mohammed; Hussain and Hussein; Hossein), and common South Asian, Turkish, Chinese, Japanese, African and European names. Author names in citations are never marked, even names the list does not have: "Bilal et al.", "Bilal (2021)", "(Bilal, 2021)", "Ahmed and Khan (2020)". The authors in the document's front matter (`author:`) are known words in that document.
+- **Spellings of one variety:** British forms the UK dictionary lacks (generalisability, anonymised, focussed, misspelt …) count as right only when the document is checked in English (UK), and are still marked in English (US).
 
 Names keep their capital letter: "Lahore" is accepted and "lahore" is marked, as in any dictionary. The list is on by default. To check these words like any other, turn off **Accept technical terms and place names** in File → Options → Writing, on Review → Proofing (**Technical terms**), or with the command of the same name (Alt+Q).
 

@@ -53,6 +53,13 @@
       { icon: 'table', title: app.tm('Tables with Word and Excel'), text: app.tm('Paste tables from Word, Excel and Google Sheets as real tables, and copy them back with Ctrl+C.') },
       { icon: 'spell', title: app.tm('Smarter typing and spelling'), text: app.tm('Better spelling suggestions, technical terms and place names, brackets and quotes that close themselves, and a Date & time dialog.') },
     ],
+    '2.2.0': [
+      { icon: 'sparkle', title: app.tm('Wording Well'), text: app.tm('Review → Wording Well: about 500 academic phrases for the part of the paper you are writing, and other ways to say your sentence.') },
+      { icon: 'lang', title: app.tm('US ⇄ UK English in one click'), text: app.tm('Review → US ⇄ UK converts the document or the selection and lists every change, each with Undo.') },
+      { icon: 'search', title: app.tm('Find and Replace like Word'), text: app.tm('Ctrl+H: Find, Replace and Go To, with More >> options, wildcards and the Special menu.') },
+      { icon: 'spell', title: app.tm('A Writing Assistant that knows research'), text: app.tm('Fixes that explain two ways to say it, academic tone checks, 23,000 more words, and names such as Ahmed, Ahmad or Bilal are not mistakes.') },
+      { icon: 'keyboard', title: app.tm('Every menu in your language'), text: app.tm('All eleven interface languages are complete. Drag the side panels to the width you like.') },
+    ],
     '2.1.0': [
       { icon: 'sparkle', title: app.tm('Python completion in code blocks'), text: app.tm('Type np. or df. in a code block: Markooj lists NumPy, pandas, SciPy and Matplotlib names, and learns any other library.') },
       { icon: 'check', title: app.tm('Code blocks you can leave'), text: app.tm('Code is colored in every mode, and Esc takes you out of a code block.') },

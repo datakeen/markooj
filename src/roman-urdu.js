@@ -161,12 +161,37 @@
     const keys = Object.keys(all); if (keys.length > 2000) delete all[keys[0]];
     app.settings.set('romanUrdu.learned', all);
   }
-  /** the choices for a word, best first, with your earlier pick on top; the Latin word itself when you kept it */
+  // ---- Roman typing II (language roadmap Part 6): your own words and phrases, and common phrases
+  // "My Roman Urdu words" (Alt+Q) is a list you write yourself, one entry per line: "kitab = کتاب", or a phrase
+  // "khuda hafiz = خدا حافظ". Your words come before everything else; a phrase replaces its words as the last one ends.
+  const PHRASES0 = { 'insha allah': 'ان شاء اللہ', 'in sha allah': 'ان شاء اللہ', inshallah: 'ان شاء اللہ', 'masha allah': 'ماشاءاللہ', mashallah: 'ماشاءاللہ',
+    'assalam o alaikum': 'السلام علیکم', 'assalamu alaikum': 'السلام علیکم', 'assalam alaikum': 'السلام علیکم', 'asalam o alaikum': 'السلام علیکم', 'salam alaikum': 'السلام علیکم',
+    'walaikum assalam': 'وعلیکم السلام', 'wa alaikum assalam': 'وعلیکم السلام', 'jazak allah': 'جزاک اللہ', jazakallah: 'جزاک اللہ', 'subhan allah': 'سبحان اللہ', subhanallah: 'سبحان اللہ',
+    alhamdulillah: 'الحمدللہ', 'alhamdu lillah': 'الحمدللہ', bismillah: 'بسم اللہ', 'khuda hafiz': 'خدا حافظ', 'allah hafiz': 'اللہ حافظ', 'pakistan zindabad': 'پاکستان زندہ باد',
+    'astaghfirullah': 'استغفراللہ', 'mashallah ji': 'ماشاءاللہ جی' };
+  const mine = () => { const v = app.settings.get('romanUrdu.mine', null); return v && typeof v === 'object' ? v : {}; };
+  const norm = s => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
+  /** an entry for one Roman word or phrase: yours first, then the built-in phrases */
+  const entry = key => mine()[norm(key)] || PHRASES0[norm(key)] || '';
+  /** the choices for a word, best first: your own word, your earlier pick, then the word list (most common first) */
   function ranked(word) {
-    const w = word.toLowerCase(), L = learned()[w];
-    const list = candidates(word);
-    if (!L) return list;
-    return [L, ...list.filter(x => x !== L)];
+    const w = word.toLowerCase(), L = learned()[w], M = entry(w);
+    let list = candidates(word);
+    if (L) list = [L, ...list.filter(x => x !== L)];
+    if (M) list = [M, ...list.filter(x => x !== M)];
+    return list;
+  }
+  // the words changed just before, to find a phrase that ends with the word being finished
+  let hist = []; // [{ roman, urdu, sep }], oldest first
+  function phraseFor(c, word) {
+    for (let k = Math.min(3, hist.length); k >= 1; k--) {
+      const parts = hist.slice(-k);
+      if (parts.some(h => h.sep !== ' ')) continue;
+      const urdu = entry(parts.map(h => h.roman).concat(word).join(' ')); if (!urdu) continue;
+      const tail = parts.map(h => h.urdu + h.sep).join('') + word;
+      if (c.text.endsWith(tail)) return { urdu, len: tail.length };
+    }
+    return null;
   }
   /** keeps the capital at the start of a sentence from stopping the change; capitals inside (iPhone, NASA) do */
   const convertible = w => /^[A-Za-z']+$/.test(w) && !/[A-Z]/.test(w.slice(1)) && w.replace(/'/g, '').length > 0;
@@ -223,7 +248,7 @@
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); keep = box.word.toLowerCase(); hideBox(); return; }
     }
     const trig = e.key === ' ' || e.key === 'Enter' ? (e.key === ' ' ? ' ' : '\n') : (e.key in PUNCT || e.key === '!' || e.key === ':') ? e.key : null;
-    if (!trig) { if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete') last = null; return; }
+    if (!trig) { if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete') last = null; if (e.key.length > 1 && e.key !== 'Shift') hist = []; return; }
     const c = caret(t); if (!c) return;
     if (c.field && t.tagName === 'TEXTAREA' && inMarkupCode(c.text)) return;
     const m = /(^|[^A-Za-z0-9_@/.\\-])([A-Za-z']+)$/.exec(c.text);    const prevUrdu = AR.test(c.text.slice(-1));
@@ -238,12 +263,14 @@
     if (!convertible(word)) return;
     if (!data) { load(); return; } // the first word waits for the list (a moment, once)
     hideBox();
-    const urdu = ranked(word)[0];
+    const ph = phraseFor(c, word);
+    const urdu = ph ? ph.urdu : ranked(word)[0];
     if (!urdu || urdu.toLowerCase() === word.toLowerCase()) return;
-    c.replace(word.length, urdu);
+    c.replace(ph ? ph.len : word.length, urdu);
     let typed = trig === '\n' ? '' : trig;
     if (PUNCT[trig]) { e.preventDefault(); e.stopImmediatePropagation(); app.keyboards.insertText(PUNCT[trig], t); typed = PUNCT[trig]; }
     last = { target: t, urdu, roman: word, trig: typed, alts: ranked(word).slice(1, 6) };
+    hist = ph ? [] : hist.concat({ roman: word.toLowerCase(), urdu, sep: typed }).slice(-3);
     if (!data.pack && !offered) {
       offered = true;
       app.ui.toast?.(app.t('Install the Urdu language pack for better Roman Urdu spelling: it knows which Urdu word you mean.'), {
@@ -297,7 +324,7 @@
   }
   document.addEventListener('input', e => { if (on) { if (!data) load(); else showBox(e.target); } }, true);
   document.addEventListener('focusout', () => setTimeout(() => { if (!box.target || document.activeElement !== box.target) hideBox(); }, 0), true);
-  document.addEventListener('mousedown', e => { if (box.shown && !e.target.closest('.mk-ru-box')) hideBox(); }, true);
+  document.addEventListener('mousedown', e => { hist = []; if (box.shown && !e.target.closest('.mk-ru-box')) hideBox(); }, true);
   const css = document.createElement('style');
   css.textContent = '.mk-ru-box{position:fixed;z-index:10060;display:flex;flex-wrap:wrap;gap:4px;padding:5px;max-width:min(560px,92vw);background:var(--surface,#fff);color:var(--text,#111);border:.5px solid var(--line,#ccc);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14)}.mk-ru-box[hidden]{display:none}.mk-ru-c{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:7px;cursor:pointer}.mk-ru-c:hover{background:var(--hover,#f2f2f2)}.mk-ru-c.first{background:var(--accent-soft,#e8f0ff)}.mk-ru-c kbd{font:600 10px/1 var(--font,system-ui);color:var(--text-3,#888)}.mk-ru-c b{font-weight:500;font-size:15px}.mk-ru-c b[lang=ur]{font-family:"Noto Nastaliq Urdu",serif;font-size:16px;line-height:1.9}';
   document.head.append(css);
@@ -319,6 +346,25 @@
     description: app.tm('Type Urdu in Latin letters (main ghar ja raha hun) and each word becomes Urdu script (میں گھر جا رہا ہوں) when it ends. Backspace right after a word keeps the Latin spelling.'),
     isActive: () => on, run: (a = {}) => set(typeof a.value === 'boolean' ? a.value : !on),
   });
+  async function editMine() {
+    const cur = Object.entries(mine()).map(([r, u]) => r + ' = ' + u).join('\n');
+    const esc = x => String(x).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const body = `<p>${esc(app.t('One word or phrase per line, the Roman spelling first: kitab = کتاب. Your words come before every other choice while you type.'))}</p>` +
+      `<textarea class="mk-ru-mine" rows="10" spellcheck="false" dir="auto" style="width:100%;font:14px/1.6 var(--font)" placeholder="kitab = کتاب&#10;khuda hafiz = خدا حافظ">${esc(cur)}</textarea>`;
+    const text = await app.ui.dialog({ title: app.t('My Roman Urdu words'), body, buttons: [{ label: app.t('Cancel'), value: null }, { label: app.t('Save'), value: el => el.querySelector('.mk-ru-mine')?.value ?? '', primary: true }], cancelValue: null,
+      onOpen: el => { const ta = el.querySelector('.mk-ru-mine'); setTimeout(() => ta && ta.focus(), 30); } });
+    if (text == null) return null;
+    const out = {};
+    for (const line of String(text).split(/\r?\n/)) { const m = /^\s*([A-Za-z' ]+?)\s*[=:→]\s*(\S.*?)\s*$/.exec(line); if (m) out[norm(m[1])] = m[2]; }
+    app.settings.set('romanUrdu.mine', out);
+    app.ui.toast?.(app.tn('{count} Roman Urdu words saved', Object.keys(out).length), { kind: 'info', timeout: 2000 });
+    return out;
+  }
+  app.commands.register('keyboard.romanUrduWords', {
+    category: 'Keyboard', group: 'Keyboard', label: app.tm('My Roman Urdu words…'), icon: 'mk-kbd-roman',
+    description: app.tm('Your own Roman Urdu spellings and phrases, such as kitab = کتاب. They come first while you type.'),
+    run: () => editMine(),
+  });
   app.tooltips?.register?.('keyboard.romanUrdu', { title: app.tm('Roman Urdu'), description: app.tm('Type Urdu in Latin letters; each word becomes Urdu script when it ends.') });
   (function icon() {
     const defs = document.querySelector('svg defs'); if (!defs || document.getElementById('mk-kbd-roman')) return;
@@ -328,7 +374,7 @@
     defs.appendChild(s);
   })();
 
-  app.romanUrdu = { on: () => on, set, load, candidates: w => candidates(w), ranked, learn, box: () => ({ shown: box.shown, items: box.items.slice() }), spell: w => (data ? spell(data, w.toLowerCase()) : ''), last: () => last && { urdu: last.urdu, roman: last.roman, alts: last.alts.slice() } };
+  app.romanUrdu = { on: () => on, set, load, candidates: w => candidates(w), ranked, learn, mine, phrase: entry, box: () => ({ shown: box.shown, items: box.items.slice() }), spell: w => (data ? spell(data, w.toLowerCase()) : ''), last: () => last && { urdu: last.urdu, roman: last.roman, alts: last.alts.slice() } };
 
   // ------------------------------------------------------------------ smoke tests
   app.tests.register('roman urdu: the choice box shows spellings, a number picks one and the pick is learned (roadmap Part 5)', async () => {
@@ -363,6 +409,41 @@
       A(ta.value.endsWith('mulk'), 'and the word stays in Latin letters: ' + JSON.stringify(ta.value));
     } finally {
       hideBox(); on = was; data = data0; app.settings.set('romanUrdu.learned', learned0 || {}); app.keyboards.set(k0, { quiet: true });
+      await app.docs.close(d.id, { force: true }); if (prev && app.docs.get(prev.id)) app.docs.activate(prev.id); app.setMode(m0); await sleep(150);
+    }
+  });
+  app.tests.register('roman urdu: phrases and my own words, in Simple and Word mode (roadmap Part 6)', async () => {
+    const d0 = await load();
+    const m0 = app.mode, prev = app.docs.active(), was = on, k0 = app.keyboards.current(), data0 = data, mine0 = app.settings.get('romanUrdu.mine', null);
+    const words = [['خدا', 'khuda', 900], ['حافظ', 'hafiz', 800], ['کتاب', 'kitab', 900]];
+    data = { ...d0, pack: true, roman: new Map(words.map(([w, r]) => [r, [w]])), count: new Map(words.map(([w, , c]) => [w, c])), sorted: words.map(x => x[0]).sort() };
+    const d = app.docs.create({ text: 'Start\n', title: 'Roman phrases test' });
+    try {
+      app.settings.set('romanUrdu.mine', { kitab: 'کتابچہ', 'meri kitab': 'میری کتاب' });
+      A(ranked('kitab')[0] === 'کتابچہ', 'my own word comes first: ' + ranked('kitab').join(' '));
+      A(entry('Insha  Allah') === 'ان شاء اللہ', 'a built-in phrase');
+      on = true; app.keyboards.set('en', { quiet: true });
+      // Simple mode
+      app.setMode('simple'); await sleep(700);
+      const ta = document.querySelector('.mk-src-ta'); A(ta, 'Simple mode text box');
+      ta.focus(); ta.value = ''; ta.setSelectionRange(0, 0); hist = [];
+      const key = (el, k) => { const ev = new KeyboardEvent('keydown', { key: k, code: k === ' ' ? 'Space' : '', bubbles: true, cancelable: true }); el.dispatchEvent(ev); return ev; };
+      const type = (el, w) => { app.keyboards.insertText(w, el); key(el, ' '); app.keyboards.insertText(' ', el); };
+      type(ta, 'khuda'); A(ta.value === 'خدا ', 'khuda → ' + JSON.stringify(ta.value));
+      type(ta, 'hafiz'); A(ta.value === 'خدا حافظ ', 'a phrase: ' + JSON.stringify(ta.value));
+      type(ta, 'kitab'); A(ta.value.endsWith('کتابچہ '), 'my word: ' + JSON.stringify(ta.value));
+      // Word mode: the same in the page
+      app.setMode('word'); await sleep(900);
+      const ed = document.querySelector('#editorHost [contenteditable="true"]'); A(ed, 'Word mode page');
+      const p = ed.querySelector('p') || ed; ed.focus();
+      const tn = document.createTextNode(' '); p.append(tn);
+      const r = document.createRange(); r.setStart(tn, 1); r.collapse(true); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); hist = [];
+      type(document.activeElement && ed.contains(document.activeElement) ? document.activeElement : ed, 'insha');
+      type(document.activeElement && ed.contains(document.activeElement) ? document.activeElement : ed, 'allah');
+      await sleep(200);
+      A(ed.textContent.includes('ان شاء اللہ'), 'a phrase in Word mode: ' + JSON.stringify(ed.textContent.slice(-40)));
+    } finally {
+      on = was; data = data0; hist = []; app.settings.set('romanUrdu.mine', mine0 || {}); app.keyboards.set(k0, { quiet: true });
       await app.docs.close(d.id, { force: true }); if (prev && app.docs.get(prev.id)) app.docs.activate(prev.id); app.setMode(m0); await sleep(150);
     }
   });

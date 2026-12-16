@@ -137,6 +137,8 @@
   // Latin abbreviations of academic writing, and prefixes that only appear in front of a hyphen (pre-processing, intra-day)
   const LATIN_TOKENS = new Set(['ibid', 'viz', 'cf', 'etc', 'vs', 'loc', 'cit', 'passim', 'sic']);
   const HYPHEN_PREFIX = new Set(['pre', 'post', 'non', 'co', 're', 'multi', 'sub', 'inter', 'intra', 'anti', 'semi', 'mid', 'pseudo', 'quasi', 'meta', 'micro', 'macro', 'nano', 'mono', 'poly', 'bi', 'tri', 'uni', 'ex', 'neo', 'proto', 'trans', 'ultra', 'infra', 'supra', 'extra', 'self']);
+  // what follows an author's name in a citation: "et al.", "(2021)", ", 2021", "'s (2021)", "and Khan (2020)"
+  const CITE_AFTER = /^(?:['’]s)?(?:\s*,?\s*(?:and|&)\s+\p{Lu}[\p{L}\p{M}'’-]*)?(?:\s+et\.?\s*al\b|\s*\(\s*(?:1[5-9]|20)\d\d[a-z]?\b|\s*,\s*(?:1[5-9]|20)\d\d[a-z]?\b)/u;
   R.spellTokens = function spellTokens(text) {
     const out = [];
     for (const t of R.words(text)) {
@@ -149,8 +151,11 @@
         const lw = w.toLowerCase();
         if (LATIN_TOKENS.has(lw) || (pi < parts.length - 1 && HYPHEN_PREFIX.has(lw))) continue;
         // "et al." (also "et al" without the full stop)
-        if (lw === 'et' && /^\s+al\b/.test(text.slice(s + 2, s + 6))) continue;
-        if (lw === 'al' && /\bet\s+$/i.test(text.slice(Math.max(0, s - 4), s))) continue;
+        // and the common slip "et. al", which the etAl rule fixes: no spelling marks on top of that fix
+        if (lw === 'et' && /^\.?\s*al\b/.test(text.slice(s + 2, s + 7))) continue;
+        if (lw === 'al' && /\bet\.?\s*$/i.test(text.slice(Math.max(0, s - 5), s))) continue;
+        // author names in citations are names: "Bilal et al.", "Bilal (2021)", "(Bilal, 2021)", "Ahmed and Khan (2020)"
+        if (/^\p{Lu}\p{Ll}/u.test(w) && CITE_AFTER.test(text.slice(s + w.length, s + w.length + 60))) continue;
         if (w.length < 2 || /\d/.test(w) || /^\p{Lu}+(?:['’]?s)?$/u.test(w) && w.replace(/['’]s$/, '').length >= 2 || /\p{Ll}\p{Lu}/u.test(w) || /^\p{Lu}{2,}\p{Ll}/u.test(w)) continue;
         out.push({ w, start: s, end: s + w.length });
       }
@@ -214,6 +219,8 @@
   rule('contraction', { cat: 'delivery', title: 'Contraction', explain: 'Formal and academic writing spells out contractions. Markooj shows these only when your goals say Formal or Academic.', wrong: 'The model doesn’t converge and it can’t be used.', right: 'The model does not converge and it cannot be used.' });
   rule('informal', { cat: 'delivery', title: 'Informal word', explain: 'This word or phrase sounds casual. In formal, academic or business writing a more precise word fits better.', wrong: 'We got a lot of data and figured out the trend.', right: 'We collected substantial data and determined the trend.' });
   rule('hedging', { cat: 'delivery', title: 'Too many hedges', explain: 'One hedge (may, might, possibly) shows care; several in one sentence make the claim sound unsure. Keep the one that matters.', wrong: 'This may possibly suggest that the effect might be somewhat larger.', right: 'This suggests that the effect may be larger.' });
+  rule('overclaim', { cat: 'delivery', title: 'Claims more than the evidence', explain: 'In research writing, data rarely “prove” anything, and “obviously” or “everyone knows” ask the reader to skip the evidence. Say what the results show, and let the reader judge.', wrong: 'These results prove that the scour depth obviously depends on the momentum ratio.', right: 'These results show that the scour depth depends on the momentum ratio.' });
+  rule('hedgePair', { cat: 'delivery', title: 'Two hedges together', explain: 'One hedge is enough to show care: “may possibly” or “could potentially” say the same thing twice. Keep the first word.', wrong: 'Vegetation may possibly reduce the flow velocity.', right: 'Vegetation may reduce the flow velocity.' });
   rule('opinion', { cat: 'delivery', title: 'Sounds unsure', explain: '“I think” and “I believe” make a claim sound like a personal feeling. In academic and formal writing, state the claim and support it with evidence.', wrong: 'I think the results show a clear trend.', right: 'The results show a clear trend.' });
   rule('exclamation', { cat: 'delivery', title: 'Too many exclamation marks', explain: 'Several exclamation marks in a row sound shouty. One is enough, and formal writing rarely needs any.', wrong: 'The test passed!!!', right: 'The test passed.' });
   rule('harper', { cat: 'correctness', title: 'Grammar', explain: 'Found by the built-in grammar checker (Harper). See the message for what to change.', wrong: 'He go to work every day.', right: 'He goes to work every day.' });
@@ -342,15 +349,50 @@
     ['numberUnit', /\b(\d+(?:\.\d+)?)(mm|cm|km|m|kg|kN|MN|N|kPa|MPa|GPa|Pa|min|hr|mL|ml|L|m2|m3|m²|m³|kW|MW|W|Hz|kHz)(?=[\s.,;:)\]]|$)/g, m => m[1] + ' ' + m[2], 'Put a space between a number and its unit, as SI style asks: “5 m”, “2.5 kN”, “30 min”. (No space before % and °.)', 'The flume is 12m long and carries 30L of water.', 'The flume is 12 m long and carries 30 L of water.'],
     ['etAl', /\b(?:et\.\s*al\.?|et\s+al(?![.\w])|etal\.?)(?=[\s,;:)]|$)/g, () => 'et al.', 'Write “et al.” with a full stop after “al” only: it is short for “et alii”.', 'Shields et. al reported the threshold.', 'Shields et al. reported the threshold.'],
     ['egComma', /\b(e\.g\.|i\.e\.)(?=\s)(?!,)/g, m => m[1] + ',', 'In American English, “e.g.” and “i.e.” take a comma after them: “e.g., a weir”.', 'Use a control structure, e.g. a weir.', 'Use a control structure, e.g., a weir.', { dialect: 'US' }],
-    ['itsOwn', /\b(it['’]s)(?=\s+own\b)/gi, m => R.matchCase(m[1], 'its'), '“It’s” means “it is”. For belonging, write “its”: “its own”.', 'The model has it’s own limits.', 'The model has its own limits.'],
-    ['itsIs', /(?:^|(?<=[.!?]\s+))(Its)(?=\s+(?:a|an|the|not|clear|possible|important|necessary|likely|difficult|easy|known|evident|obvious|worth)\b)/g, () => 'It’s', 'Here the sentence means “it is”, so write “It’s” (or “It is” in formal writing).', 'Its clear that the flow is steady.', 'It’s clear that the flow is steady.'],
-    ['theirIs', /\b(their)(?=\s+(?:is|are|was|were|will\s+be|has\s+been|have\s+been|seems?|appears?)\b)/gi, m => R.matchCase(m[1], 'there'), '“Their” means “belonging to them”. To say something exists, write “there is” or “there are”.', 'Their are three gauges on the river.', 'There are three gauges on the river.'],
+    ['itsOwn', /\b(it['’]s)(?=\s+own\b)/gi, m => R.matchCase(m[1], 'its'), '“It’s” means “it is”. For belonging, write “its”: “its own”.', 'The model has it’s own limits.', 'The model has its own limits.', { rule: 'its' }],
+    ['itsIs', /(?:^|(?<=[.!?]\s+))(Its)(?=\s+(?:a|an|the|not|clear|possible|important|necessary|likely|difficult|easy|known|evident|obvious|worth)\b)/g, () => 'It’s', 'Here the sentence means “it is”, so write “It’s” (or “It is” in formal writing).', 'Its clear that the flow is steady.', 'It’s clear that the flow is steady.', { rule: 'its' }],
+    ['theirIs', /\b(their)(?=\s+(?:is|are|was|were|will\s+be|has\s+been|have\s+been|seems?|appears?)\b)/gi, m => R.matchCase(m[1], 'there'), '“Their” means “belonging to them”. To say something exists, write “there is” or “there are”.', 'Their are three gauges on the river.', 'There are three gauges on the river.', { rule: 'confusable', skip: (t, m) => /\b(?:word|words|term|terms|spelling|form)\s*[“"‘']?\s*$/i.test(t.slice(Math.max(0, m.index - 20), m.index)) || /[“"‘'*_]/.test(t[m.index - 1] || '') }],
     ['comprisedOf', /\b(is|are|was|were|be|been)\s+comprised\s+of\b/gi, m => m[1] + ' composed of', '“Comprise” means “consist of”, so “is comprised of” says “of” twice. Write “is composed of” or “consists of”.', 'The basin is comprised of four catchments.', 'The basin is composed of four catchments.'],
     ['lessNumber', /\b(less)(?=\s+number\s+of\b)/gi, m => R.matchCase(m[1], 'a smaller'), 'A number is smaller or larger, not less: “a smaller number of samples”, or simply “fewer samples”.', 'We tested less number of samples.', 'We tested a smaller number of samples.'],
     ['inLastYears', /\b(in|during|over)\s+(last|past)\s+(?=(?:few|two|three|four|five|ten|several|many)?\s*(?:years|decades|months|weeks|days|decade|century)\b)/gi, m => m[1] + ' the ' + m[2] + ' ', 'Time spans such as “the last few years” need “the”.', 'Floods increased in last decade.', 'Floods increased in the last decade.'],
     ['tillDate', /\b(till|until)\s+date\b/gi, () => 'to date', 'English says “to date” (or “so far”), not “till date”.', 'No failure has been reported till date.', 'No failure has been reported to date.'],
     ['centPercent', /\bcent\s+percent\b/gi, () => 'one hundred percent', '“Cent percent” is not used outside South Asia: write “one hundred percent” or “completely”.', 'The dam was cent percent safe.', 'The dam was one hundred percent safe.'],
     ['preponed', /\b(prepone(?:d|s)?|preponing)\b/gi, () => null, '“Prepone” is not used outside South Asia: write “bring forward” or “move earlier”.', 'The meeting was preponed to Monday.', 'The meeting was brought forward to Monday.'],
+    // ---- added in 2.2: fixes that can go two ways. fn returns [{rep, note}], the most likely first; the card shows each
+    // fix with what it means, so the writer picks the one they meant.
+    ['justItIs', /(?<=(?:^|[(,;:—–]\s*|[.!?]\s+))(just)\s+(it|this|that|they|he|she|we|you)\s+(is|are|was|were)\b/gi, m => {
+      const cmp = { rep: 'just as ' + m[2] + ' ' + m[3], note: 'Compares: “in the same way as”. (just as it is in Adobe Illustrator)' };
+      const only = { rep: m[2] + ' ' + m[3] + ' just', note: 'Means “simply” or “only”. (it is just there)' };
+      const before = m.input.slice(Math.max(0, m.index - 3), m.index);
+      return /[(,;:—–]\s*$/.test(before) ? [cmp, only] : [only, cmp];
+    }, 'Add “as” to compare (“just as it is”), or move “just” after the verb to mean “simply” (“it is just”). The two say different things.', '(just it is there in Adobe Illustrator)', '(just as it is in Adobe Illustrator)', { unsafe: true, rule: 'usage' }],
+    ['althoughBut', /\b(although|though|even\s+though)\b([^.!?;:\n]{1,120}?),\s*(but)\b/gi, m => [
+      { rep: m[1] + m[2] + ',', note: 'Keeps “although”: the first part gives the contrast.' },
+      { rep: m[2].trim() + ', but', note: 'Keeps “but”: two statements of equal weight.' }],
+    'Use “although” or “but”, not both: one word is enough to join the two parts. Either fix keeps the meaning.', 'Although the flow was steady, but the bed eroded.', 'Although the flow was steady, the bed eroded.', { unsafe: true, rule: 'usage' }],
+    ['becauseSo', /\b(because)\b([^.!?;:\n]{1,120}?),\s*(so)\b/gi, m => [
+      { rep: m[1] + m[2] + ',', note: 'Keeps “because”: the reason comes first.' },
+      { rep: m[2].trim() + ', so', note: 'Keeps “so”: the result comes second.' }],
+    'Use “because” or “so”, not both: one word is enough to link the cause and the result. Either fix keeps the meaning.', 'Because the gauge failed, so we used the backup.', 'Because the gauge failed, we used the backup.', { unsafe: true, rule: 'usage' }],
+    ['eachPlural', /\b(each|every)\s+(results|samples|students|values|tests|models|sites|stations|rivers|cases|points|participants|members|experiments|measurements|steps|runs|sections|figures|tables|chapters|parts|methods|equations|variables|parameters|scenarios|options|groups|layers|cells|nodes|elements|channels|structures|projects|questions|answers|papers|studies|countries|cities|villages|farmers|years|days|months|weeks)\b/gi, m => {
+      const sing = /ies$/.test(m[2]) ? m[2].slice(0, -3) + 'y' : m[2].slice(0, -1);
+      const one = { rep: m[1] + ' ' + sing, note: 'One at a time: “each sample was tested”. The verb stays singular.' };
+      const all = { rep: 'all ' + m[2], note: 'The whole group: “all samples were tested”. The verb stays plural.' };
+      return /^\s+(?:\p{L}+\s+)?(?:are|were|have|show|give|agree|differ|need|require|remain|seem|appear)\b/iu.test(m.input.slice(m.index + m[0].length, m.index + m[0].length + 30)) ? [all, one] : [one, all];
+    }, '“Each” and “every” take a singular noun. Make the noun singular, or use “all” for the whole group; then check the verb.', 'Each samples were dried for a day.', 'All samples were dried for a day.', { unsafe: true, rule: 'agreement' }],
+    ['consistOf', /\b(is|are|was|were)\s+consist(?:s|ed)?\s+of\b/gi, m => [
+      { rep: ({ is: 'consists', are: 'consist', was: 'consisted', were: 'consisted' })[m[1].toLowerCase()] + ' of', note: 'Active: “the basin consists of four parts”.' },
+      { rep: m[1] + ' composed of', note: 'Passive: “the basin is composed of four parts”.' }],
+    '“Consist” is an active verb, so it does not take “is”. Drop “is”, or write “is composed of”. Both keep the meaning.', 'The basin is consist of four catchments.', 'The basin consists of four catchments.', { unsafe: true, rule: 'usage' }],
+    ['canAble', /\b(can|could)\s+able\s+to\b/gi, m => /can/i.test(m[1])
+      ? [{ rep: m[1], note: 'Ability now: “the model can predict floods”.' }, { rep: 'will be able to', note: 'Ability later: “the model will be able to predict floods”.' }]
+      : [{ rep: m[1], note: 'Past ability or a possibility: “we could measure it”.' }, { rep: 'would be able to', note: 'Ability under a condition: “we would be able to measure it if …”.' }],
+    '“Can” and “could” already mean “be able to”. Keep one: “can” alone, or “be able to” with a tense that fits.', 'The model can able to predict floods.', 'The model can predict floods.', { unsafe: true, rule: 'usage' }],
+    ['researches', /\b(previous|recent|many|several|various|these|those|other|some|such|earlier|past|few|numerous|existing|the)\s+(researches)\b/gi, m => [
+      { rep: m[1] + ' research', note: '“Research” as a whole, with a singular verb: “previous research shows”.' },
+      { rep: m[1] + ' studies', note: 'Separate pieces of work, with a plural verb: “previous studies show”.' }],
+    '“Research” is uncountable as a noun: write “research”, or “studies” for separate pieces of work. Then check the verb.', 'Previous researches show the same trend.', 'Previous studies show the same trend.', { unsafe: true, rule: 'usage' }],
+    ['theBoth',/\b(the)\s+(both)\b(?!\s+of\b)/gi, m => m[2], '“Both” needs no “the”: “both methods”.', 'We compared the both methods.', 'We compared both methods.'],
   ];
   R.PREPOSITIONS = PREP.map(([id, , , message, wrong, right, o]) => ({ id, message, wrong, right, ...(o || {}) }));
   // a plural subject with a singular verb: "the results shows", "these findings suggests" ("data shows" is accepted)
@@ -359,6 +401,12 @@
 
   // ---- wordy phrases → shorter ones
   const WORDY = [
+    ['it is worth noting that', 'notably,'], ['it should be noted that', 'note that'], ['it is important to note that', 'notably,'], ['it is interesting to note that', 'interestingly,'], ['the fact that', 'that'],
+    ['in the case of', 'for'], ['with respect to', 'for'], ['with regard to', 'about'], ['in relation to', 'about'], ['in terms of', 'in'], ['a majority of', 'most'], ['the majority of', 'most'],
+    ['has the ability to', 'can'], ['has the capacity to', 'can'], ['is able to', 'can'], ['are able to', 'can'], ['in close proximity to', 'near'], ['in the vicinity of', 'near'], ['prior to', 'before'], ['subsequent to', 'after'],
+    ['on a daily basis', 'daily'], ['on a regular basis', 'regularly'], ['on an annual basis', 'annually'], ['during the course of', 'during'], ['in the course of', 'during'], ['until such time as', 'until'],
+    ['a total of', ''], ['it can be seen that', ''], ['it is clear that', ''], ['as a matter of fact', 'in fact'], ['first and foremost', 'first'], ['each and every', 'every'], ['basic fundamentals', 'fundamentals'],
+    ['past history', 'history'], ['future prospects', 'prospects'], ['end result', 'result'], ['final outcome', 'outcome'], ['completely eliminate', 'eliminate'], ['advance planning', 'planning'], ['joint collaboration', 'collaboration'],
     ['in order to', 'to'], ['in order for', 'for'], ['due to the fact that', 'because'], ['owing to the fact that', 'because'], ['in light of the fact that', 'because'], ['on account of the fact that', 'because'],
     ['in spite of the fact that', 'although'], ['despite the fact that', 'although'], ['regardless of the fact that', 'although'], ['at this point in time', 'now'], ['at the present time', 'now'], ['at this moment in time', 'now'],
     ['in the event that', 'if'], ['in the near future', 'soon'], ['for the purpose of', 'for'], ['with the purpose of', 'to'], ['a large number of', 'many'], ['a great number of', 'many'], ['a significant number of', 'many'],
@@ -403,10 +451,20 @@
   // ---- contractions (formal goal)
   const CONTR = { "don't": 'do not', "doesn't": 'does not', "didn't": 'did not', "can't": 'cannot', "won't": 'will not', "isn't": 'is not', "aren't": 'are not', "wasn't": 'was not', "weren't": 'were not', "haven't": 'have not', "hasn't": 'has not', "hadn't": 'had not', "couldn't": 'could not', "shouldn't": 'should not', "wouldn't": 'would not', "mustn't": 'must not', "needn't": 'need not', "it's": 'it is', "that's": 'that is', "there's": 'there is', "what's": 'what is', "let's": 'let us', "i'm": 'I am', "you're": 'you are', "we're": 'we are', "they're": 'they are', "i've": 'I have', "we've": 'we have', "you've": 'you have', "they've": 'they have', "i'll": 'I will', "we'll": 'we will', "you'll": 'you will', "they'll": 'they will', "it'll": 'it will', "i'd": 'I would', "we'd": 'we would', "they'd": 'they would', "he's": 'he is', "she's": 'she is', "who's": 'who is', "here's": 'here is', "where's": 'where is' };
   // ---- informal words (formal goal)
+  const INFORMAL_ACADEMIC = [['a couple of', 'two'], ['loads of', 'many'], ['tons of', 'large amounts of'], ['pretty much', 'almost'], ['pretty', 'fairly'], ['huge', 'large'], ['tiny', 'very small'],
+    ['get', 'obtain'], ['got', 'obtained'], ['gets', 'obtains'], ['getting', 'obtaining'], ['came up with', 'developed'], ['come up with', 'develop'], ['look into', 'investigate'], ['looked into', 'investigated'], ['look at', 'examine'], ['looked at', 'examined'], ['find out', 'determine'], ['found out', 'determined'],
+    ['go up', 'increase'], ['went up', 'increased'], ['goes up', 'increases'], ['go down', 'decrease'], ['went down', 'decreased'], ['goes down', 'decreases'], ['set up', 'establish'], ['carry out', 'conduct'], ['carried out', 'conducted'], ['point out', 'note'], ['pointed out', 'noted'],
+    ['deal with', 'address'], ['dealt with', 'addressed'], ['sort out', 'resolve'], ['talk about', 'discuss'], ['talked about', 'discussed'], ['things', 'factors'], ['thing', 'factor'], ['really', 'considerably'], ['totally', 'completely'], ['nowadays', 'currently'], ['anyway', 'in any case'],
+    ['by and large', 'generally'], ['so far', 'to date'], ['right away', 'immediately'], ['plus', 'in addition'], ['like', 'such as'], ['maybe', 'perhaps'], ['kind of', 'rather'], ['sort of', 'rather'], ['all in all', 'overall'], ['in a nutshell', 'in short'], ['the bottom line', 'the main point'],
+    ['tons', 'a great deal'], ['loads', 'a great deal'], ['big', 'large']];
   const INFORMAL = [['a lot of', 'many'], ['lots of', 'many'], ['a bunch of', 'several'], ['kids', 'children'], ['gonna', 'going to'], ['wanna', 'want to'], ['gotta', 'have to'], ['stuff', 'material'], ['awesome', 'excellent'], ['okay', 'acceptable'], ['a bit', 'slightly'], ['big deal', 'significant matter'], ['get rid of', 'remove'], ['figure out', 'determine'], ['figured out', 'determined'], ['find out', 'discover'], ['found out', 'discovered'], ['come up with', 'develop'], ['came up with', 'developed'], ['look into', 'investigate'], ['looked into', 'investigated'], ['talk about', 'discuss'], ['talked about', 'discussed'], ['pretty much', 'largely'], ['kind of', 'somewhat'], ['sort of', 'somewhat'], ['huge', 'substantial'], ['tons of', 'large amounts of'], ['loads of', 'many'], ['nowadays', 'today'], ['anyways', 'anyway'], ['cool', 'excellent']];
   const byLen = list => list.map(x => x[0]).sort((a, b) => b.length - a.length);
   const WORDY_MAP = new Map(WORDY.map(([a, b]) => [a, b]));
   const WORDY_RE = new RegExp('\\b(?:' + alt(byLen(WORDY)) + ')\\b', 'gi');
+  // words that are fine in everyday writing but casual in a paper; only for the Academic goal ("like" and "plus" only
+  // where they cannot be verbs or comparisons: see the guards below)
+  const ACAD_MAP = new Map(INFORMAL_ACADEMIC.map(([a, b]) => [a, b]));
+  const ACAD_RE = new RegExp('\\b(?:' + alt(byLen(INFORMAL_ACADEMIC)) + ')\\b', 'gi');
   const INFORMAL_MAP = new Map(INFORMAL.map(([a, b]) => [a, b]));
   const INFORMAL_RE = new RegExp('\\b(?:' + alt(byLen(INFORMAL)) + ')\\b', 'gi');
   const INTENS_RE = new RegExp('\\b(' + INTENS.join('|') + ')\\b', 'gi');
@@ -524,6 +582,17 @@
     return list.some(x => x.start < f.end && f.start < x.end);
   };
 
+  /** Harper findings that the words around them show to be wrong. Harper reads a few words at a time; here the next words decide.
+   *  "(just as it is there in Adobe Illustrator)": "there" is a place and "in Adobe Illustrator" says which, so "therein" is wrong.
+   *  "Therein" ("in that") fits only before "lies": "therein lies the problem". */
+  R.harperContext = function harperContext(f, blockText) {
+    if (f.harperRule === 'Therein') {
+      const after = String(blockText || '').slice(f.end, f.end + 30);
+      return /^\s+(?:lies|lie|lay|lain)\b/i.test(after) || /^\s*(?:[.,;:!?)]|$)/.test(after);
+    }
+    return true;
+  };
+
   // =================================================================== describing words (adjectives), without a tagger
   // Enough to tell a list of describing words ("modern, surprising, and mesmerizing") from an article before a noun.
   const ADJ_QUALITY = new Set(('good bad great nice fine beautiful pretty lovely elegant brilliant gentle subtle vivid bold neat lively friendly modern simple clean ' +
@@ -546,7 +615,7 @@
     'ancient round square flat oval white black red blue green yellow orange purple pink brown gray grey golden silver wooden plastic metal metallic ' +
     'steel glass cotton paper stone concrete woolen wool leather many few several first second third last next other same own main whole').split(/\s+/));
   const ADJ_SUFFIX = /^[a-z]{3,}(?:ful|ous|ive|able|ible|less|ical)$/;
-  const NOT_ADJ = new Set('table cable fable stable unless nevertheless regardless olive relative objective native executive detective alternative representative motive initiative adjective perspective archive incentive narrative explosive vegetable variable'.split(' '));
+  const NOT_ADJ = new Set('various numerous previous respective aforementioned table cable fable stable unless nevertheless regardless olive relative objective native executive detective alternative representative motive initiative adjective perspective archive incentive narrative explosive vegetable variable'.split(' '));
   /** A word that can describe something and sits well in a list of such words (not size, age, color …) */
   const isQualityAdj = w => { const l = w.toLowerCase(); if (w !== l && w !== w[0] + l.slice(1)) return false; if (/^\p{Lu}/u.test(w) && !/^\p{Lu}\p{Ll}+$/u.test(w)) return false; if (NOT_ADJ.has(l) || STOP.has(l)) return false; if (ADJ_STACK.has(l)) return false; return ADJ_QUALITY.has(l) || ADJ_SUFFIX.test(l); };
   /** Any describing word, colors and sizes too ("black an white") */
@@ -589,6 +658,8 @@
     exclamation: ['One mark is enough.', 'Use a single mark.', 'Several marks in a row sound loud. Keep one.', 'One exclamation mark says it.', 'Drop the extra marks.', 'A single mark reads calmer.'],
     longSentence: ['This sentence has {n} words. Sentences over {limit} words are hard to follow; try splitting it.', 'At {n} words, this sentence asks a lot of the reader. Try splitting it.', 'Long sentence ({n} words). Look for a place to break it in two.', 'This sentence runs to {n} words. Two shorter sentences would be easier to read.', '{n} words in one sentence. Consider ending it where a new idea starts.', 'Readers may lose track over {n} words. Split the sentence, or turn it into a list.'],
     passive: ['Passive voice. If the doer matters, put it first: “The team wrote the report.”', 'This is in the passive voice. Naming who did it can make the sentence clearer.', 'Passive voice: the doer is hidden or comes last. Consider starting with the doer.', 'Try the active voice: say who does the action first.', 'Passive voice here. If it matters who acted, name them first.', 'Consider the active voice, for example “The team wrote the report.”'],
+    overclaim: ['“{w}” claims more than data can show. Try “{rep}”.', 'Research results support a claim; they rarely prove it. Try “{rep}”.', '“{w}” sounds stronger than the evidence. “{rep}” is safer.', 'Let the evidence speak: “{rep}” in place of “{w}”.', 'A reviewer may question “{w}”. “{rep}” matches what the data show.'],
+    hedgePair: ['“{w}” uses two hedges. One is enough: “{rep}”.', 'Two hedges in a row: keep one, “{rep}”.', '“{w}” says the same caution twice. Write “{rep}”.', 'One cautious word is enough: “{rep}”.', '“{w}” doubles the hedge. “{rep}” is clearer.'],
     hedging: ['This sentence has {n} hedges ({list}). Keep the one that matters.', '{n} hedges in one sentence ({list}) make the claim sound unsure. Keep one.', 'Too many hedges ({list}). One is enough to show care.', 'The claim is softened {n} times ({list}). Choose the one that matters.', 'Several hedges ({list}) weaken this sentence. Remove all but one.'],
     opinion: ['“{w}” makes the claim sound like a feeling. State it and back it with evidence.', 'Drop “{w}” and let the evidence speak.', '“{w}” sounds personal. State the claim directly.', 'Readers trust a direct claim more than “{w}”. Try leaving it out.', 'Without “{w}”, the sentence sounds more confident.', 'State the claim without “{w}”, and support it.'],
     agreement: ['“{subj}” is plural, so the verb is “{verb}”.', 'A plural subject (“{subj}”) takes “{verb}”.', '“{subj}” means more than one, so write “{verb}”.', 'Match the verb to “{subj}”: “{verb}”.', 'Subject and verb disagree. With “{subj}”, use “{verb}”.', 'The verb should be plural: “{subj} {verb}”.'],
@@ -658,6 +729,7 @@
       passive: goals.domain !== 'academic' && goals.formality !== 'informal',
       contraction: formal,
       informal: formal,
+      academic: goals.domain === 'academic',
       opinion: goals.domain === 'academic' || goals.formality === 'formal',
       hedging: goals.domain !== 'general' || goals.formality === 'formal',
       acronym: goals.domain !== 'general' || goals.audience !== 'expert',
@@ -679,6 +751,9 @@
     const marks = i => src[i] !== t[i]; // a Markdown mark inside the span: fixes would break the formatting
     const spanHasMarks = (s, e) => { for (let i = s; i < e; i++) if (marks(i)) return true; return false; };
     const add = (rule, s, e, o) => {
+      // two checks of the same rule on the same words (the its check and the "it’s own" entry): one card
+      const dup = out.find(x => x.rule === rule && x.start === s && x.end === e);
+      if (dup) { if (o.sub && !dup.sub) dup.sub = o.sub; return; }
       const text = src.slice(s, e);
       const reps = o.replacements || [];
       const f = mk(rule, o.cat || RULES[rule]?.cat || 'correctness', s, e, text, { title: o.title || RULES[rule]?.title, message: o.message, replacements: spanHasMarks(s, e) ? [] : reps, safe: !!o.safe && !spanHasMarks(s, e) && reps.length === 1 });
@@ -687,6 +762,7 @@
       if (o.sub) f.sub = o.sub;
       if (o.wide) f.wide = true;
       if (o.synonyms) f.synonyms = o.synonyms;
+      if (o.notes && o.notes.length > 1 && f.replacements.length === o.notes.length) f.notes = o.notes;
       // varied wording (R.vary): phrasing key, its values and the group that counts repeats
       if (o.vk) { f.vk = o.vk; f.vv = o.vv || {}; if (o.vg) f.vg = o.vg; if (!o.message) f.message = R.say(o.vk, f.vv); }
       out.push(f);
@@ -708,7 +784,14 @@
       testRe(re);
       while ((m = re.exec(t))) {
         if (!m[0].length) { re.lastIndex++; continue; }
+        if (o.skip && o.skip(t, m)) continue;
         const r0 = fn(m);
+        if (Array.isArray(r0)) {
+          // two (or more) ways to fix it: every fix with what it means, the most likely first
+          const ch = r0.filter(c => c && c.rep).map(c => ({ rep: R.matchCase(m[0], c.rep), note: c.note })).filter(c => c.rep !== m[0]);
+          add(o.rule || 'preposition', m.index, m.index + m[0].length, { message, replacements: ch.map(c => c.rep), notes: ch.map(c => c.note), safe: false, wrong, right, sub: id });
+          continue;
+        }
         const rep = r0 == null ? null : R.matchCase(m[0], r0);
         const reps = rep == null || rep === m[0] ? [] : [rep];
         add(o.rule || 'preposition', m.index, m.index + m[0].length, { message, replacements: reps, safe: !o.unsafe && rep != null, wrong, right, sub: id, vk: reps.length && reps[0] ? 'frame:fix' : 'frame:nofix', vv: { m: message, fix: reps[0] || '' }, vg: (o.rule || 'preposition') + ':' + id });
@@ -718,6 +801,11 @@
     AGREE_RE.lastIndex = 0;
     while ((m = AGREE_RE.exec(t))) {
       const v = m[2], s0 = m.index + m[0].length - v.length;
+      const before = /([\p{L}]+)\s+([\p{L}]+)\s*$/u.exec(t.slice(Math.max(0, m.index - 40), m.index)) || /([\p{L}]+)\s*$/u.exec(t.slice(Math.max(0, m.index - 40), m.index));
+      const prevW = before ? (before[2] || before[1]).toLowerCase() : '', prev2 = before && before[2] ? before[1].toLowerCase() : '';
+      const PREPW = /^(?:of|by|from|in|with|for|on|among|amongst|between|about|across|at|under|over|than|like|through|within|without|into|onto|to|towards?|against|behind|beyond|during|despite|after|before|upon|via|per)$/;
+      if (PREPW.test(prevW) && !(prevW === 'of' && /^(?:all|most|many|some|both|several|few|none)$/.test(prev2))) continue;
+      if (/^(?:the|a|an|these|those)$/.test(prevW) && PREPW.test(prev2)) continue; // "one of the most cited studies is"
       add('agreement', s0, s0 + v.length, { vk: 'agreement', vv: { subj: m[1], verb: AGREE_VERB[v.toLowerCase()] }, replacements: [R.matchCase(v, AGREE_VERB[v.toLowerCase()])], safe: false });
     }
     // commonly confused words, where the context is clear (affect/effect, then/than, your/you're, lose/loose …)
@@ -738,6 +826,8 @@
       if (!need || (need === 'an') === (art.toLowerCase() === 'an')) continue;
       // "A. Introduction" or "A) first item" is a label, not an article
       if (/^[A-Z]$/.test(art) && /^[.)]/.test(t.slice(m.index + 1, m.index + 2))) continue;
+      if (t[m.index - 1] === '/' || t[m.index + art.length] === '/') continue;
+      if (art === 'A' && (!/(^|[.!?:]["'’”)]*\s*|\n\s*)$/.test(t.slice(Math.max(0, m.index - 6), m.index)) || /^A\s+\S+\s+[B-Z]\b/.test(t.slice(m.index, m.index + 40)))) continue;
       // "modern and surprising, an mesmerizing", "black an white": "an" between describing words is a typo for "and"
       if (art === 'an' && need === 'a' && anMeansAnd(t, m.index, word)) {
         add('article', m.index, m.index + art.length, { vk: 'article:and', vv: { w: word }, replacements: ['and', 'a'], safe: false, sub: 'and', title: 'A, an or and', explain: 'In a list of describing words, “and” joins the last one: “modern, surprising, and mesmerizing”. “An” is an article; it comes before a word that starts with a vowel sound. Between two describing words, “an” is almost always a typo for “and”.', wrong: 'modern and surprising, an mesmerizing', right: 'modern, surprising, and mesmerizing' });
@@ -793,7 +883,9 @@
     const repRe = /\b([\p{L}][\p{L}'’]*)(\s+)\1\b/giu;
     while ((m = repRe.exec(t))) {
       if (/^(had|that|is|do|can|bye|no|so|very|ha|la|ta|cha|aye|knock|tut|yo|pom|bora|beri|chop|tom|dum|mau|pooh|wagga|bon|ooh|aah)$/i.test(m[1]) && !/^very$/i.test(m[1])) continue;
-      if (m[1].toLowerCase() !== m[0].slice(m[1].length + m[2].length).toLowerCase()) continue;
+      const second = m[0].slice(m[1].length + m[2].length);
+      if (m[1].toLowerCase() !== second.toLowerCase()) continue;
+      if (/^\p{Ll}/u.test(m[1]) && /^\p{Lu}/u.test(second)) continue;
       add('repeated', m.index, m.index + m[0].length, { vk: 'repeated', vv: { w: m[1] }, replacements: [m[1]], safe: true });
     }
     // US/UK spelling
@@ -853,6 +945,47 @@
         add('informal', m.index, m.index + m[0].length, { vk: 'informal', vv: { w: m[0], rep }, replacements: [R.matchCase(m[0], rep)], safe: false });
       }
     }
+    if (want.academic) {
+      ACAD_RE.lastIndex = 0;
+      while ((m = ACAD_RE.exec(t))) {
+        const w = m[0].toLowerCase().replace(/\s+/g, ' '), rep = ACAD_MAP.get(w); if (!rep) continue;
+        const before = t.slice(Math.max(0, m.index - 14), m.index), after = t.slice(m.index + m[0].length, m.index + m[0].length + 14);
+        if (w === 'like' && !/^\s+(?:a|an|the|[A-Z]?[a-z]+s\b|[a-z]+ing\b)/.test(after)) continue;        // "like" as a verb or a comparison stays
+        if (w === 'like' && /\b(?:would|i|we|you|they|do|does|did|looks?|seems?|sounds?|feels?)\s+$/i.test(before)) continue;
+        if (w === 'plus' && !/[.;]\s*$|^$/.test(before.trimEnd().slice(-1) ? before : '')) { if (!/^,/.test(after) && !/^\s/.test(after)) continue; if (/\d\s*$/.test(before)) continue; }
+        if (w === 'pretty' && !/^\s+(?:much|well|good|bad|large|small|high|low|close|clear|similar|different|strong|weak|fast|slow|sure)\b/i.test(after)) continue;
+        if ((w === 'get' || w === 'got' || w === 'gets' || w === 'getting') && /^\s+(?:rid|up|out|over|through|back|along|away|into|in|on|off|to)\b/i.test(after)) continue;
+        if ((w === 'thing' || w === 'things' || w === 'big' || w === 'huge' || w === 'tiny' || w === 'really') && INFORMAL_MAP.has(w)) continue; // already in the general list
+        if (w === 'look at' || w === 'looked at') { if (/\b(?:a|let us|let's)\s+$/i.test(before)) continue; }
+        if (w === 'so far' && /\b(?:as|and)\s+$/i.test(before)) continue;
+        if (INFORMAL_MAP.has(w)) continue;
+        add('informal', m.index, m.index + m[0].length, { vk: 'informal', vv: { w: m[0], rep }, replacements: [R.matchCase(m[0], rep)], safe: false });
+      }
+      // claims stronger than data can carry
+      const OVER = [[/\b(prove[sd]?|proven)\s+(?=that\b)/gi, x => ({ proves: 'shows', prove: 'show', proved: 'showed', proven: 'shown' })[x.toLowerCase().trim()] || 'shows'],
+        [/\b(?:this|these|which|it)\s+(proves?|proved)\b/gi, x => /proved/i.test(x) ? 'showed' : /proves/i.test(x) ? 'shows' : 'show'],
+        [/\bit\s+is\s+(?:obvious|evident|self-evident)\s+that\s+/gi, () => 'the results indicate that '],
+        [/\b(?:obviously|undoubtedly|unquestionably|without\s+(?:a\s+)?doubt),?\s+/gi, () => ''],
+        [/\b(?:everyone|everybody)\s+knows\s+(?:that\s+)?/gi, () => 'it is widely accepted that '],
+        [/\bclearly\s+(proves?|demonstrates?)\b/gi, x => /s$/i.test(x.trim()) ? 'shows' : 'show']];
+      for (const [re, fix] of OVER) {
+        re.lastIndex = 0; let om;
+        while ((om = re.exec(t))) {
+          const target = om[1] ? om[1] : om[0], at = om[1] ? om.index + om[0].indexOf(om[1]) : om.index;
+          const r = fix(target); const whole = om[1] && /^(?:this|these|which|it)\s/i.test(om[0]) ? false : !om[1];
+          add('overclaim', at, at + target.length, { vk: 'overclaim', vv: { w: target.trim(), rep: (r || '(remove it)').trim() || '(remove it)' }, replacements: [whole && !r ? '' : R.matchCase(target, r)], safe: false });
+        }
+      }
+    }
+    if (want.hedging) {
+      const PAIR = /\b(may|might|could|can)\s+(possibly|perhaps|potentially|conceivably|maybe)\b|\b(possibly|perhaps)\s+(may|might|could)\b|\b(seems?|appears?)\s+to\s+(suggest|indicate|imply)\b/gi;
+      PAIR.lastIndex = 0; let pm;
+      while ((pm = PAIR.exec(t))) {
+        const keep = pm[1] || pm[4] || (pm[5] ? pm[6].replace(/^suggest/i, 'suggest') : '');
+        const r = pm[5] ? (pm[5].toLowerCase().endsWith('s') ? pm[6] + 's' : pm[6]) : keep;
+        add('hedgePair', pm.index, pm.index + pm[0].length, { vk: 'hedgePair', vv: { w: pm[0], rep: r }, replacements: [R.matchCase(pm[0], r)], safe: false });
+      }
+    }
     // exclamation marks
     const exRe = /!{2,}|\?!+|!\?+/g;
     while ((m = exRe.exec(t))) add('exclamation', m.index, m.index + m[0].length, { vk: 'exclamation', replacements: [m[0][0] === '?' ? '?' : '!'], safe: true });
@@ -865,7 +998,8 @@
       const st = t.slice(s.start, s.end);
       const isHeading = /^\s{0,3}#/.test(src.slice(s.start - (s.start ? 0 : 0), s.start + 6)) || /^\s*#/.test(src.slice(Math.max(0, src.lastIndexOf('\n', s.start)), s.start + 4));
       const n = R.countWords(st);
-      if (n > limit && !isHeading) add('longSentence', s.start, s.end, { vk: 'longSentence', vv: { n, limit }, wide: true });
+      const fragments = (st.match(/…|\.\.\./g) || []).length >= 2; // "growing interest in … renewed interest in …": a list of phrases
+      if (n > limit && !isHeading && !fragments) add('longSentence', s.start, s.end, { vk: 'longSentence', vv: { n, limit }, wide: true });
       if (want.passive && !passiveShown) {
         const pRe = /\b(am|is|are|was|were|be|been|being)\s+(?:(?:not|also|often|usually|then|now|later|first|still|always|never|already|widely|commonly|generally|typically|largely|mostly|fully|partly|\p{L}+ly)\s+){0,2}(\p{L}+ed|written|done|made|given|taken|seen|known|shown|found|held|built|sent|told|chosen|drawn|driven|eaten|forgotten|hidden|kept|led|left|lost|meant|paid|put|said|sold|spent|stolen|struck|taught|thought|understood|won|worn|broken|brought|bought|caught|begun|cut|set|spread|felt|heard|laid|sung|spoken|grown|thrown|shaken|shut|fed|fought|frozen|sought|withdrawn|undertaken|overcome|upheld|run|become|beaten|bitten|blown|chosen|forbidden|forgiven|ridden|risen|sworn|torn|woken|woven)\b/giu;
         let pm;

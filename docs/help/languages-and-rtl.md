@@ -58,6 +58,8 @@ Keys are read by their place on the keyboard, so the layouts work with any keybo
 - **Choose the spelling:** while you type a word, a small box under the cursor shows its Urdu spellings, numbered. **Space** takes the first, a **number** takes that one (the last number keeps the English letters), **Esc** keeps the word as typed, and a click works too. When you pick a spelling other than the first, Markooj remembers it: next time that Roman spelling gives your choice first.
 - **Backspace** right after a word brings back the English letters and keeps them (for a name or an English word). **Ctrl+Z** works too.
 - English words with no Roman Urdu spelling (`computer`, `software`) and words with capitals inside (`iPhone`, `NASA`) stay as typed. Code, math, links and e-mail addresses are never changed.
+- **Phrases** become Urdu as one piece when their last word ends: `insha allah` → ان شاء اللہ, `khuda hafiz` → خدا حافظ, `assalam o alaikum` → السلام علیکم.
+- **Your own words:** Alt+Q → **My Roman Urdu words…** opens a list you write yourself, one entry per line: `kitab = کتاب`, or a phrase: `meri kitab = میری کتاب`. Your entries come before every other choice. Typing works the same way in Word, Inline and Simple mode.
 - After an Urdu word, the full stop, comma, question mark and semicolon become ۔ ، ؟ ؛.
 
 **Already have an Urdu, Arabic or Persian keyboard?** Keep using it. Markooj never changes a key that already types these letters, and it leaves input methods alone, so the two never fight.

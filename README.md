@@ -30,9 +30,9 @@ Markooj is for them:
 - **Four editing modes, one file.** **Word** mode: click and type on the page. **Inline** mode: the page looks finished, and the paragraph you are in shows its Markdown. **Simple** mode: Markdown on the left, a live preview on the right. **Read** mode: the finished document. Switch with Ctrl+1 to Ctrl+4; your place stays put.
 - **A ribbon like Word's**, with ScreenTips on every button, a dimmed button that says why it is dimmed, Table Design and Table Layout tabs that appear in a table, and **KeyTips**: press Alt and type the letters. Pin the ribbon, show tabs only, or go full screen.
 - **Word's keyboard shortcuts** wherever Markdown has the same thing: almost a hundred of them, listed in Options and in the manual.
-- **Word habits that just work:** undo one step at a time, Format Painter, Styles, Find and Replace, Change Case (with APA and Chicago Title Case), Grow and Shrink Font, AutoCorrect, smart quotes, paste from Word with its formatting, drag-and-drop pictures.
+- **Word habits that just work:** undo one step at a time, Format Painter, Styles, Find and Replace with Word's More >> options and Go To, Change Case (with APA and Chicago Title Case), Grow and Shrink Font, AutoCorrect, smart quotes, paste from Word with its formatting, drag-and-drop pictures.
 - **"What's this in Markdown?"** (Ctrl+Shift+/) shows the Markdown behind any selection, so you learn as you go.
-- **Tabs for many documents**, at the top, the bottom or the left, an outline of your headings, zoom, focus mode, typewriter scrolling, and light and dark themes.
+- **Tabs for many documents**, at the top, the bottom or the left, an outline of your headings, side panels you can drag to any width, zoom, focus mode, typewriter scrolling, and light and dark themes.
 - **Start from a template** (File → New): about 30 documents with sample text, from a research article in IMRaD form, a review, a thesis chapter and a proposal to blog posts, LinkedIn posts, a cover letter, a response to reviewers, a CV and an exam paper with its solution key. Papers come with their references. Save your own documents as templates too.
 
 ![Word mode with numbered equations on the page](docs/images/word-mode.png)
@@ -61,6 +61,9 @@ Markooj is for them:
 - **Spelling** in US and UK English, **grammar** (Harper), and checks for **clarity** (long sentences, wordy phrases, passive voice, hidden verbs, undefined abbreviations), **engagement** (overused words, repeated sentence starts) and **delivery** (contractions, hedging, informal words).
 - **Wrong prepositions**, the slips that are easy to make when you write in your second language: *discuss about*, *comprise of*, *different than*, *married with* and many more.
 - **Every card says why**, with a wrong and a right example. Accept, dismiss, ignore the rule, or add the word to your dictionary. A writing score, goals for audience, formality and domain (academic, general or business), and an F7 dialog like Word's Editor.
+- **Wording Well** (Review → Wording Well): about 500 academic phrases for each part of a paper (introducing the topic, describing methods, reporting results, hedging, comparing), with examples, and other ways to say the sentence you are in.
+- **US ⇄ UK English** (Review → US ⇄ UK): convert the document or a selection, see every change with why, and undo any one.
+- **Knows names:** about 2,600 personal names, with Pakistani, Arab and Iranian names in their usual spellings (*Ahmed* and *Ahmad*, *Muhammad* and *Mohammed*), and author names in citations (*Bilal et al.*, *(Khan, 2021)*) are never marked.
 - **Synonyms** on a double-click and a **Thesaurus** (Shift+F7), from WordNet. Optional word completion as you type.
 - **Journal check** (Review → Journal check) before you submit: abstract and text length, keywords, required sections, highlights, numbers of figures and tables, picture resolution and citations without a reference, against typical Elsevier, Springer, IEEE, ASCE or MDPI requirements that you can change.
 - It never changes your text by itself, and it runs entirely on your computer.
@@ -77,11 +80,11 @@ Markooj is for them:
 
 ### English, and first-class right to left
 
-Markooj is made for English (US and UK built in) and works with every left-to-right language. On top of that, Urdu, Arabic, Punjabi and Persian get first-class support:
+Markooj is made for English (US and UK built in) and works with every left-to-right language. Its menus, buttons and messages come in 11 languages: English, Chinese (Simplified), Japanese, Urdu, Roman Urdu, Punjabi (Shahmukhi), Arabic, Swedish, Spanish, French and Portuguese (Brazil) (File → Options → Language). On top of that, Urdu, Arabic, Punjabi and Persian get first-class support:
 
 - **Right-to-left writing** with each paragraph finding its own direction, **Right-to-left** and **Left-to-right** buttons on the Home tab like Word's, and a document language and direction that go into every export.
 - **Fonts included:** Noto Nastaliq Urdu (also used for Punjabi), Noto Naskh Arabic and Vazirmatn.
-- **Roman Urdu as you type:** write "main ghar ja raha hun" and get میں گھر جا رہا ہوں, word by word, with a numbered box of other spellings that learns your choices.
+- **Roman Urdu as you type:** write "main ghar ja raha hun" and get میں گھر جا رہا ہوں, word by word, with a numbered box of other spellings that learns your choices, phrases such as *insha allah* and *khuda hafiz*, and your own list of words.
 - **Urdu and English in one sentence:** F8 selects the English phrase inside an Urdu sentence (then the sentence, then the paragraph), the Writing Assistant catches the slips of switching languages (a missing space between scripts, a dot where Urdu wants ۔, Roman words left in Urdu text), and aarab suggestions read the words around a word to pick its reading.
 - **Language packs** add spelling and writing checks. Install them from **File → Options → Language** or **File → Add-ins → Language packs**. Markooj downloads them from GitHub only when you ask, and checks every file before it installs anything.
 - **Full Urdu spelling** with about 95,000 words, and suggestions that know which Urdu letters sound or look alike.

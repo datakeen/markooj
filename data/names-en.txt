@@ -1,0 +1,180 @@
+# Markooj — personal names the English spelling check accepts (with data/places-en.txt and data/words-technical-en.txt),
+# so author names in a paper ("Bilal et al. (2021)", "Ahmed and Khan") are not marked as spelling mistakes.
+# Compiled for Markooj by its authors (AGPL-3.0-or-later). Names are facts; no third-party list was copied.
+# Many names are written in more than one way in English; every usual spelling is listed side by side
+# (Ahmed Ahmad Ahmet, Muhammad Mohammad Mohammed Muhammed), and none of them is "corrected" to another.
+# Format: names separated by spaces or new lines. Case matters: "Bilal" is accepted, "bilal" is marked.
+# A name the dictionary already knows is skipped.
+
+# ---- Pakistan and the wider Muslim world: given names (men), with their spelling variants
+Muhammad Mohammad Mohammed Muhammed Mohamed Mohamad Mohammod Mohd Muhamad Mohammadi Mehmet Mehmed
+Ahmed Ahmad Ahmet Ahmedi Ahmadi Ehmad Ahmd Hamid Hameed Hamed Hamad Hammad Hamdan Hamza Hamzah Hamzeh
+Ali Aly Alee Hasan Hassan Hasen Husain Hussain Hussein Husein Hosain Hosein Hossein Hussnain Hasnain Husnain
+Bilal Belal Bilaal Umar Omar Omer Umer Usman Osman Othman Uthman Usmaan Abubakar Abubakr Bakr Bakar Abu
+Abdullah Abdulla Abdallah Abdul Abdel Abd Abdur Abdus Abdulrahman Abdurrahman Abdelrahman Abdulaziz Abdelaziz
+Abdulrehman Rehman Rahman Rahmaan Rehmaan Rahim Raheem Rahimi Karim Kareem Kerim Rashid Rasheed Rachid Rashed
+Ibrahim Ebrahim Ibraheem Brahim Ismail Ismael Esmail Ismaeel Ishaq Ishaque Ishaaq Isaac Yaqub Yaqoob Yakub Yacoub Yaqoub
+Yusuf Yousuf Yousaf Yusaf Yousef Youssef Yosef Yousif Musa Moosa Mousa Moussa Isa Eesa Esa Issa Harun Haroon Haroun Harun
+Dawood Dawud Daud Davood Sulaiman Suleiman Sulayman Soliman Solaiman Suleman Sulaman Idris Idrees Edris Ilyas Elias Ilias
+Nuh Nooh Yahya Yahia Zakariya Zakaria Zakariyya Zakariah Ayub Ayoub Ayyub Ayoob Shoaib Shuaib Shuayb Luqman Lukman Loqman
+Imran Emran Imraan Irfan Erfan Irfaan Faisal Faysal Feisal Fahad Fahd Fahed Farhan Farhaan Faraz Fawad Fuad Fouad Fawwad
+Kamran Kamraan Khalid Khaled Khaleed Khalil Khaleel Kashif Kaashif Junaid Junayd Zubair Zubayr Zobair Zuhair Zuhayr Zohair
+Waqas Waqar Waseem Wasim Wasem Waleed Walid Wajid Wajeeh Waheed Wahid Wahab Wahhab Waris Wasif Wasiq Wali Waliullah
+Naveed Navid Nadeem Nadim Nasir Naser Nasser Nasr Nazir Nazeer Nadir Nader Naeem Naim Nauman Noman Numan Nouman Nabeel Nabil
+Asif Aasif Asim Aasim Asad Asaad Assad Atif Aatif Atiq Atique Arif Aarif Aref Arshad Arsalan Arslan Arsal Azhar Azher Azam Aazam
+Saad Sad Saeed Said Saed Sajid Sajjad Sajad Salman Salmaan Selman Saleem Salim Selim Saqib Saqlain Sarfraz Sarfaraz Shahid Shaheed
+Shahzad Shehzad Shahzaib Shahbaz Shehbaz Shahrukh Shahroz Shaheer Shakeel Shakil Shams Shamim Shamsher Sharif Shareef Sherif
+Tariq Tarik Tareq Taimur Taymur Timur Taimoor Tahir Taher Tahseen Tahsin Talha Talal Tanveer Tanvir Tauseef Tausif Tauqeer Tauqir
+Umair Umayr Usama Osama Usamah Uzair Uzayr Ubaid Ubaidullah Ubaydullah Uzman Owais Uwais Awais Aweis Waiz
+Zafar Zafer Zaffar Zahid Zahed Zaheer Zahir Zaid Zayd Zeid Zain Zayn Zaine Zeeshan Zishan Zulfiqar Zulfikar Zulfi Ziad Ziyad Ziaullah
+Danish Danyal Daniyal Danial Ehsan Ahsan Ihsan Ehtisham Ejaz Ijaz Aijaz Ijlal Ikram Ikrama Ikramullah Imtiaz Inam Inamullah
+Jamal Jamaal Gamal Jamil Jameel Jaml Javed Javaid Javid Jawad Jawwad Jahangir Jehangir Jibran Gibran Jibril Jibreel Jabir Jaber Jabbar
+Kabir Kabeer Kaleem Kalim Kamal Kamaal Kemal Kamil Kaamil Kazim Kazem Khurram Khuram Khurshid Khursheed Khawaja Khwaja Kifayat
+Latif Lateef Liaquat Liaqat Liaqut Luqmaan Mahmood Mahmud Mahmoud Mehmood Mehmud Majid Majeed Maajid Maqbool Maqsood Maqsud Masood
+Masud Masoud Masroor Mazhar Mazher Mohsin Mohsen Muhsin Moin Moeen Muin Mubashir Mubashar Mubeen Mubin Mudassar Mudassir Mudasir
+Mujahid Mujtaba Mukhtar Mokhtar Munir Muneer Munib Murad Mourad Murtaza Murtada Morteza Musharraf Mushtaq Muslim Mustafa Mustapha Mostafa
+Mutahir Muzaffar Muzammil Nawaz Nawab Nazim Nizam Nizar Nisar Noor Nur Noorullah Nurullah Obaid Pervaiz Pervez Parvez Parviz Qaiser
+Qaisar Qasim Qassim Kasim Qadir Qader Qadeer Qamar Qamer Qudrat Qutub Qutb Raheel Rahil Raja Rafiq Rafique Rafeeq Rafi Rafay Rafae
+Ramiz Rameez Ramzan Ramadan Ramazan Rauf Raouf Raza Reza Riaz Riyaz Riyadh Rizwan Ridwan Rizvan Rustam Rostam Sabir Saber Sadiq Sadeq
+Safdar Saif Saifullah Seif Sami Samee Samir Sameer Samer Sanaullah Shafiq Shafique Shafi Shafqat Shahab Shehab Shihab Sharjeel
+Shujaat Shuja Siddique Siddiq Sidiq Sikandar Sikander Iskandar Skandar Sohail Suhail Suhayl Sohaib Suhaib Suhayb Sufyan Sufian
+Sultan Soltan Tabish Tufail Tufayl Ubaidur Wazir Yasir Yaser Yasser Yasin Yaseen Yassin Younas Younis Yunus Yunis Younus Zaki Zakir Zaker
+Ammar Amaar Ammaar Amir Ameer Aamir Amer Amin Ameen Amjad Anas Anees Anis Anwar Anwer Anver Aqeel Aqil Akil Arham Arqam Arsh Ashfaq
+Ashraf Ashraaf Aslam Asghar Asgher Ashar Ashir Ather Athar Ayaz Ayyaz Azeem Azim Aziz Azeez Babar Baber Babur Basit Basim Bashir Basheer
+Ehtesham Faheem Fahim Fakhar Fakhr Farooq Faruq Farouk Farooque Farid Fareed Fazal Fazl Fazlur Ghafoor Ghafour Ghulam Gul Habib Habeeb
+Hafeez Hafiz Hafez Haider Hyder Haidar Heidar Hamdi Haris Harris Hashim Hashem Hasham Hidayat Hilal Humayun Humayoon Ihtisham Ikhlaq
+Imad Emad Imaad Inayat Iqbal Iqbaal Irshad Ishtiaq Ishtiaque Israr Jalal Jalaal Jalil Jaleel Jamshed Jamshaid Jamshid Junaid Kaiser
+Kaleemullah Karam Khayam Khayyam Mahad Mahd Mansoor Mansur Mansour Manzoor Mateen Matin Mian Mirza Mohib Moiz Muiz Mueez
+Mohtashim Muaz Moaz Muadh Muhib Muneeb Murshid Nabi Najam Najm Najeeb Najib Naqi Naqvi Rameez Saud Saood Shahryar Shahriar Shahriyar
+Shehryar Sheheryar Taha Tayyab Tayyib Tayeb Ubaidullah Waqar Yawar Zameer Zamir Zohaib Zuhaib Zubaid Muhammadi Hamdani
+
+# ---- given names (women), with their spelling variants
+Aisha Ayesha Aishah Ayisha Aysha Fatima Fatimah Fatema Fatma Fathima Khadija Khadijah Khadeeja Zainab Zaynab Zeinab Zenab
+Maryam Mariam Meryem Mariyam Amina Aminah Ameena Asma Asmaa Asmā Ayla Aleena Alina Aliya Aaliya Aliyah Alia Aleeza Aliza Amna Aamna
+Anam Anum Anaya Anoushay Areeba Ariba Arooj Asiya Asia Aasiya Ayat Bushra Bushraa Dua Durrani Eman Iman Imaan Emaan Erum Iram Eram
+Farah Farhana Farzana Fiza Fizza Ghazala Hafsa Hafsah Hafza Hajra Hajrah Hajar Hamna Hania Haniya Hira Huma Humaira Humera Hina Hiba
+Iqra Ikra Isra Esra Javeria Jaweria Kainat Kanwal Kiran Laiba Laraib Lubna Madiha Maha Mahnoor Mehnoor Mahira Mahrukh Malaika
+Maleeha Maliha Mehwish Mahwish Misbah Momina Muneeba Nadia Nadiya Naila Nayla Najma Nasreen Nasrin Nazia Nida Nimra Noor Nur Noreen
+Nosheen Rabia Rabiya Rabea Rafia Rahma Rehma Rida Rimsha Ruqayya Ruqaiya Ruqayyah Rukhsana Saba Sabeen Sabiha Sadaf Sadia Saadia
+Safa Safia Safiya Saima Saira Sairah Sakina Sakeena Salma Salmaa Samina Sameena Samra Sana Sanaa Sania Saniya Sara Sarah Shabana
+Shaista Shazia Shehla Shumaila Sidra Sobia Sumaira Sumera Sumaya Sumayya Sumayyah Tahira Tania Tasneem Tasnim Tayyaba Uzma Warda
+Wardah Yumna Zahra Zahraa Zehra Zara Zarah Zoya Zoha Zubaida Zubaidah Zulaikha Zuleikha Mehreen Mehrunnisa Gulnaz Gulshan Shirin
+Shireen Parveen Parvin Perveen Rukhsar Samreen Sehrish Sahar Seher Saher Fariha Faryal Nargis Nargiz Nausheen Noureen Rizwana
+
+# ---- family names and titles common in Pakistan, India, Bangladesh and Afghanistan
+Khan Khaan Malik Malick Mallick Qureshi Qureshy Quraishi Qureishi Siddiqui Siddiqi Siddiquie Sheikh Shaikh Shaykh Sheik Syed Sayed
+Sayyid Sayyed Saiyid Shah Shaah Bukhari Bokhari Gillani Gilani Jilani Kazmi Kazmy Rizvi Rizavi Naqvi Naqavi Zaidi Zaydi Jafri Jafry
+Jaffri Abidi Hashmi Hashemi Hashimi Hussaini Husaini Hosseini Ansari Ansary Chaudhry Chaudhary Chaudhri Choudhury Chowdhury Choudhry
+Chaudry Cheema Chatha Gondal Bajwa Warraich Virk Sandhu Sidhu Gill Dhillon Randhawa Butt Bhatti Bhutto Leghari Mazari Gabol Jatoi
+Jamali Jamote Rind Bugti Marri Mengal Raisani Achakzai Kakar Kakkar Mandokhail Tareen Tarin Niazi Afridi Yousafzai Yusufzai Durrani
+Abbasi Abbassi Awan Awaan Janjua Janjooa Kiyani Kiani Kayani Kayan Mughal Moghul Mughul Mirza Mirzaei Rajput Rana Raja Raje Arain Araeen
+Memon Memon Mamon Chandio Soomro Sumro Junejo Shaikh Lashari Laghari Talpur Pirzada Peerzada Makhdoom Makhdum Sajjadi Kirmani Kermani
+Farooqui Faruqi Farooqi Usmani Osmani Uthmani Alvi Alavi Durrani Ghauri Ghori Ghouri Lodhi Lodi Lodhy Suri Tiwana Noon Wattoo Watto
+Khokhar Khokar Dogar Bhutta Sial Siyal Daha Langah Mazhar Hayat Hayaat Haq Haque Huq Hai Hye Hameedi Rehmani Rahmani Iqbal Akhtar
+Akhter Akhtar Akhter Akbar Akber Zaman Zamaan Zia Ziya Islam Hussain Rafiq Javed Nawaz Shareef Sharif Zardari Bhutto Imran Yaqoob
+Mahmood Mehmood Masood Raza Abbas Abbass Haider Hyder Mustafa Kamal Anjum Anjam Aftab Afzal Azmat Bashir Fazli Ghani Ghaznavi Gardezi
+Hamdani Hamdany Hazara Hazarvi Jalali Kalhoro Kalhoro Khattak Khatak Khilji Khalji Kundi Lakhani Lalani Lakhvi Marwat Mohmand Mumtaz
+Nadeem Naqshbandi Nizami Paracha Piracha Qazi Kazi Qadri Qadiri Quadri Rabbani Rabani Sabri Saleemi Sethi Sohail Tirmizi Tirmazi Tirmidhi
+Toor Tur Wahla Yazdani Zuberi Zubairi Mian Mianwali Nizamani Panhwar Palijo Shoro Solangi Unar Brohi Magsi Baloch Balouch Baluch
+Ahmadzai Popalzai Barakzai Alizai Mohmand Safi Shinwari Wardak Karzai Ghani Rahimi Hakimi Haqqani Mujaddidi Rabbani Sadat Sadaat
+
+# ---- Arab names (given and family), Gulf, Levant, Egypt, Maghreb
+Abdelkader Abdelhamid Abdelmajid Abdelmalek Abdellah Abdelilah Abdou Adel Adil Aadil Adnan Adnane Akram Alaa Amr Amro Anwar Ashraf
+Ayman Aiman Aymen Bassam Basem Bassem Basel Basil Bashar Bachir Fadi Fady Fadl Fadel Fares Faris Fawaz Fawzi Fawzy Fayez Fayiz Ghassan
+Haitham Haytham Hatem Hatim Hazem Hazim Hesham Hisham Hicham Hosni Hosny Hussam Housam Husam Ihab Ehab Imad Issam Essam Jalal Jamal
+Jihad Karim Khaled Khalifa Khalifah Lotfi Lutfi Mahdi Mehdi Mahdy Majed Malek Maher Mazen Mazin Mohannad Muhannad Mounir Mourad Mutasim
+Nabil Nadim Nasr Nawaf Nayef Naif Nizar Nouh Omran Imran Osama Qais Qays Kais Rabih Rabie Rami Ramy Rashad Rachad Riad Riyad Saber
+Sabri Sadek Saleh Salih Salah Salaheddine Sami Samy Sharif Shadi Chadi Tamer Tamir Tarek Tawfiq Tawfik Toufik Wael Wail Walid Yasser
+Youssef Ziad Zuhair Abdulkarim Abdulla Saud Sultan Turki Bandar Faisal Mishal Meshal Mishaal Nayef Hamdan Rashid Mansour Mubarak
+Hamad Jassim Jasim Qassem Thani Nahyan Maktoum Makhtoum Saud Khalaf Obaid Ubaid Zayed Zayid Tahnoun Tahnoon Mohsen Moussa
+Nour Noura Nora Nada Dalia Dalya Hala Hanan Hanaa Hind Hend Huda Hoda Iman Jamila Jameela Layla Leila Laila Lina Lama Lamia Lamya
+Mona Muna Mouna Nadia Najla Najwa Nesrine Nisreen Nasrine Rania Ranya Rasha Reem Rim Rima Reema Rana Ruba Rubaa Salwa Samar Samira
+Sameera Sawsan Souad Suad Suha Tahani Wafa Wafaa Yasmin Yasmine Yasmeen Jasmin Zeina Zaina Zina Ghada Ghalia Abeer Abir Asmahan
+Haddad Hadad Khoury Khouri Khury Nasser Nassar Najjar Naggar Mansour Mansur Saleh Salih Hamdan Haddadin Masri Masry Halabi Shami
+Tamimi Tamimy Otaibi Utaybi Harbi Qahtani Kahtani Ghamdi Zahrani Shehri Shahri Dossari Dosari Mutairi Anazi Enezi Shammari Jaber
+Jaberi Juburi Jubouri Tikriti Dulaimi Duleimi Obeidi Ubaidi Sabah Thani Nahyan Qasimi Nuaimi Nuaymi Mazrouei Kaabi Ketbi Shamsi
+Hashemite Hashimi Husseini Nashashibi Khalidi Barghouti Barghouthi Abbas Arafat Hamdi Hegazi Hegazy Higazi Soliman Sulayman Fahmy
+Fahmi Mahfouz Mahfuz Naguib Nagib Nasser Sadat Mubarak Morsi Mursi Sisi Shawki Shawqi Taha Hussein Zewail Ghali Boutros Boulos Girgis
+Guirguis Habib Haddad Bitar Bitter Sabbagh Sayegh Sayigh Tannous Tanios Gemayel Jumblatt Hariri Berri Aoun Frangieh Salam Karami
+Benali Benjelloun Bennani Benkirane Belkacem Bouteflika Boumediene Bourguiba Ghannouchi Marzouki Mernissi Laroui Tazi Alaoui Idrissi
+Fassi Lahlou Chraibi Berrada Kettani Sebti Ziani Zidane Benzema Mahrez Hakimi Ziyech Amrabat Bounou Salah Elneny Trezeguet
+
+# ---- Iranian (Persian) names, given and family, with their transliteration variants
+Abbas Abolfazl Abolfazel Abolghasem Abolqasem Akbar Alireza Amir Amirali Amirhossein Amirhosein Arash Arman Armin Arya Aria
+Ardeshir Ardashir Babak Bahman Bahram Behnam Behrouz Behruz Behzad Bijan Bizhan Daryush Dariush Dariusz Darius Davood Ebrahim Ehsan
+Erfan Esmaeil Esmaeel Esmail Farhad Farid Farshad Farshid Farzad Farzin Fereydoun Fereydoon Feridun Firouz Firuz Ghasem Qasem Gholam
+Gholamreza Golamreza Hadi Hamed Hamid Hamidreza Hassan Hesam Hessam Hooman Houman Hormoz Hormuz Hossein Hosein Iman Jafar Jaafar
+Jahangir Javad Jamshid Kamran Kambiz Kamyar Kaveh Kave Kazem Keyvan Kayvan Kian Kourosh Kurosh Cyrus Mahdi Mehdi Mahmoud Majid Manouchehr
+Manuchehr Masoud Masood Mehran Mehrdad Mehrzad Meysam Meisam Milad Mohammadreza Mohammadali Mohammadhossein Mohsen Mojtaba Morteza
+Mostafa Nader Naser Navid Nima Omid Parham Parsa Parviz Payam Peyman Pouya Puya Pooya Ramin Rasoul Rasool Reza Rouhollah Ruhollah
+Saeed Saeid Sajjad Salar Saman Sasan Sassan Shahab Shahin Shahram Shahriar Shapour Shapur Siamak Siavash Siyavash Sina Soheil Sohrab
+Taghi Taqi Vahid Yaser Yousef Zartosht Zoroaster Ahmadreza Alireza Amin Amirreza Behrad Daniyal Erfan Hirad Mani Mazdak Pejman Pezhman
+Afsaneh Afsane Azadeh Azade Azar Bahar Banafsheh Bita Dorsa Elaheh Elahe Elnaz Fariba Farideh Farnaz Fatemeh Fereshteh Fereshte Forough
+Forugh Golnaz Golshifteh Haleh Hengameh Homa Laleh Leila Mahsa Mahnaz Mahtab Marjan Maryam Masoumeh Masumeh Mehrnaz Mina Mitra Mojgan
+Nahid Narges Nasrin Nazanin Neda Negar Niloofar Nilufar Niloufar Parisa Parvaneh Pegah Pooneh Roya Sahar Samaneh Sanaz Sara Sepideh
+Setareh Shabnam Shadi Shahrzad Shirin Simin Soheila Somayeh Soraya Sorayya Tahmineh Taraneh Yalda Zahra Zohreh Ziba Golsa Kimia Helia
+Ahmadi Ahmadinejad Akbari Alavi Amini Ansari Asadi Azizi Bagheri Baqeri Bahrami Bayat Daneshvar Ebadi Ebrahimi Esfahani Isfahani Farahani
+Farhadi Farzaneh Ghaffari Ghafari Ghasemi Qasemi Golshiri Habibi Hafezi Hashemi Hejazi Heydari Heidari Hosseini Hoseini Jafari Jaafari
+Javadi Kamali Karimi Kazemi Khamenei Khatami Khomeini Khorasani Mahmoudi Mahmudi Majidi Mirzaei Mirzayi Mohammadi Moradi Mousavi Musavi
+Mosavi Najafi Nasiri Nazari Nouri Nuri Rafsanjani Rahimi Rahmani Rezaei Rezaee Rezai Rouhani Rohani Sadeghi Sadeqi Safavi Salehi Shirazi
+Soleimani Solaimani Tabatabaei Tabatabai Tehrani Taheri Yazdani Yazdi Zarif Zamani Zand Ghorbani Qorbani Golestani Mirzakhani Kiarostami
+Panahi Makhmalbaf Satrapi Shajarian Ferdowsi Hafez Hafiz Rumi Saadi Sadi Khayyam Attar Nezami Nizami Jami Sohrevardi Suhrawardi
+
+# ---- Turkish, Azerbaijani and Central Asian names
+Ahmet Mehmet Mustafa Murat Murad Emre Burak Cem Can Caner Deniz Emir Eren Erdem Ercan Erkan Fatih Furkan Gokhan Gökhan Hakan Halil
+Haluk Hasan Huseyin Hüseyin Ibrahim İbrahim Ilker Kaan Kemal Kerem Koray Levent Mert Metin Oguz Oğuz Okan Omer Ömer Onur Orhan Osman
+Ozan Ozgur Özgür Recep Selim Serkan Sinan Tamer Tarkan Tolga Tuncay Ugur Uğur Umut Volkan Yasin Yavuz Yigit Yiğit Yusuf Ayse Ayşe
+Elif Emine Esra Fatma Hatice Merve Ozlem Özlem Seda Selin Sevgi Zeynep Yildiz Yıldız Yilmaz Yılmaz Kaya Demir Sahin Şahin Celik Çelik
+Yildirim Yıldırım Ozturk Öztürk Aydin Aydın Ozdemir Özdemir Arslan Dogan Doğan Kilic Kılıç Aslan Cetin Çetin Kara Koc Koç Kurt Ozkan
+Erdogan Erdoğan Ataturk Atatürk Pamuk Aliyev Aliev Mammadov Mamedov Hasanov Huseynov Guliyev Karimov Rahmonov Rakhmonov Nazarbayev
+Tokayev Mirziyoyev Berdimuhamedow Akhmetov Akhmedov Nurlan Yerlan Askar Aigerim Dilnoza Gulnara Rustam Timur Farrukh Jasur Sardor
+
+# ---- Indian and Bangladeshi names (common given and family names)
+Aarav Abhishek Aditya Ajay Akash Amit Anand Anil Anup Arjun Arun Ashok Ashish Deepak Dev Dinesh Ganesh Gaurav Gopal Harish Hemant Jayant
+Karan Kiran Krishna Kunal Mahesh Manish Manoj Mohan Mukesh Naresh Naveen Nikhil Nitin Pankaj Prakash Pradeep Pranav Prasad Pravin Rahul
+Rajesh Rajiv Rakesh Ramesh Ravi Rohit Sachin Sandeep Sanjay Santosh Satish Shankar Shiva Shivam Shyam Siddharth Sunil Suresh Tarun
+Umesh Varun Vijay Vikram Vinay Vinod Vishal Vivek Yash Aishwarya Ananya Anjali Anita Ankita Archana Arti Deepa Divya Geeta Isha Jyoti
+Kavita Lakshmi Madhuri Meena Megha Neha Nisha Pooja Priya Priyanka Radha Rekha Ritu Sangeeta Sarita Shilpa Shreya Sneha Sonia Sunita
+Swati Usha Vandana Agarwal Aggarwal Ahuja Bansal Banerjee Bhattacharya Bose Chatterjee Chopra Das Desai Dubey Dutta Gupta Iyer Jain
+Joshi Kapoor Kumar Kulkarni Mehta Menon Mishra Mukherjee Nair Pandey Patel Pillai Rao Reddy Saxena Sen Sharma Shetty Singh Sinha
+Srivastava Tiwari Trivedi Varma Verma Yadav Rahman Hossain Hussain Islam Uddin Chowdhury Sarkar Talukder Haque Hoque Alam Mia Miah
+Begum Akter Khatun Sultana Nasrin Parvin Rahim Karim Mondal Mandal Biswas Majumder Majumdar Roy Ray Ghosh Saha Paul Pal Barua Dey
+
+# ---- Southeast Asian names (Malaysia, Indonesia)
+Ahmad Abdullah Mohd Muhammad Nor Noor Siti Nur Nurul Wan Tengku Tunku Raja Datuk Dato Haji Hajjah Putra Putri Budi Agus Bambang Dewi
+Eko Hadi Joko Rina Sri Wahyu Yudhoyono Widodo Sukarno Suharto Habibie Prabowo Anwar Mahathir Najib Razak Ismail Yaakob Yaacob Aziz Rahim
+
+# ---- Chinese, Korean and Vietnamese family names as written in English (pinyin, Wade–Giles, Cantonese, Korean, Vietnamese)
+Wang Li Zhang Liu Chen Yang Huang Zhao Wu Zhou Xu Sun Ma Zhu Hu Guo He Gao Lin Luo Zheng Liang Xie Song Tang Han Feng Deng Cao Peng
+Zeng Xiao Tian Dong Yuan Pan Cai Jiang Yu Du Ye Cheng Wei Su Lu Ding Ren Shen Yao Jin Lyu Lv Qian Qiu Hou Shi Bai Fan Fang Tan Xiong
+Kong Zou Qin Mao Hao Gu Meng Long Wan Duan Lei Jia Jiao Chang Chiu Chow Chan Cheung Leung Wong Ng Ho Lau Lam Kwok Tsang Yeung
+Kim Lee Park Choi Jung Jeong Kang Cho Yoon Yun Jang Lim Han Oh Seo Shin Kwon Hwang Ahn Song Ryu Hong Jeon Ko Moon Yang Son Bae Baek
+Nguyen Tran Le Pham Hoang Huynh Phan Vu Vo Dang Bui Do Ngo Duong Ly Xiaoming Wei Jie Hao Jun Ming Yi Ying Hui Jing Xin Yan Fang Lei Tao
+Jiahui Xinyi Zihan Yuxuan Haoran Zixuan Mingyu Yifan Ji-hoon Seo-yeon Min-jun Hyun
+
+# ---- Japanese family names
+Sato Suzuki Takahashi Tanaka Watanabe Ito Yamamoto Nakamura Kobayashi Kato Yoshida Yamada Sasaki Yamaguchi Matsumoto Inoue Kimura
+Hayashi Shimizu Yamazaki Mori Abe Ikeda Hashimoto Yamashita Ishikawa Nakajima Maeda Fujita Ogawa Goto Okada Hasegawa Murakami Kondo
+Ishii Saito Sakamoto Endo Aoki Fujii Nishimura Fukuda Ota Miura Fujiwara Okamoto Matsuda Nakagawa Hiroshi Takeshi Kenji Yuki Haruto
+
+# ---- African names (common given and family names)
+Abebe Adebayo Adeyemi Adewale Akinwale Babatunde Chidi Chinedu Chukwu Emeka Ifeanyi Kwame Kofi Kojo Kwabena Mensah Asante Owusu Boateng
+Okafor Okonkwo Okoro Olawale Oluwaseun Obi Nnamdi Ngozi Chiamaka Amara Ayodele Folake Funmilayo Yetunde Musa Bello Abubakar Danjuma
+Garba Ibrahim Lawal Sani Usman Yakubu Mohammed Kamau Mwangi Njoroge Otieno Ochieng Odhiambo Wanjiru Wambui Achieng Nyambura Mugabe
+Mandela Tutu Nkosi Ndlovu Dlamini Mbeki Zuma Ramaphosa Haile Tesfaye Alemu Bekele Girma Tadesse Mekonnen Desta Kebede Wolde Yohannes
+
+# ---- European, American and Latin American names the dictionary may not know
+Aleksander Aleksandr Alexei Alexey Andrei Andrey Anatoly Boris Dmitri Dmitry Evgeny Yevgeny Igor Ivan Konstantin Mikhail Nikolai Oleg
+Pavel Sergei Sergey Vladimir Vladislav Yuri Yury Irina Natalia Natalya Olga Svetlana Tatiana Tatyana Yekaterina Ekaterina Ivanov
+Petrov Smirnov Kuznetsov Popov Sokolov Lebedev Kozlov Novikov Morozov Volkov Kowalski Nowak Wisniewski Wojcik Kowalczyk Lewandowski
+Novak Horvat Kovac Kovacs Nagy Szabo Toth Muller Mueller Schmidt Schneider Fischer Weber Meyer Wagner Becker Schulz Hoffmann Koch
+Richter Wolf Klein Schroeder Neumann Zimmermann Braun Kruger Hofmann Hartmann Lange Werner Krause Lehmann Kohler Jansen Janssen
+Visser Bakker Smit Meijer Mulder Bosch Dekker Vries Bergman Lindqvist Lindberg Johansson Andersson Karlsson Nilsson Eriksson Larsson
+Olsson Persson Svensson Gustafsson Pettersson Jonsson Hansen Nielsen Jensen Pedersen Kristensen Rasmussen Virtanen Korhonen Nieminen
+Garcia Rodriguez Martinez Hernandez Lopez Gonzalez Perez Sanchez Ramirez Torres Flores Rivera Gomez Diaz Reyes Morales Cruz Ortiz
+Gutierrez Chavez Ramos Ruiz Mendoza Alvarez Castillo Jimenez Moreno Romero Herrera Medina Aguilar Vargas Castro Guzman Fernandez Rojas
+Silva Santos Oliveira Souza Sousa Pereira Costa Ferreira Almeida Carvalho Ribeiro Rodrigues Gomes Martins Araujo Barbosa Cardoso
+Rossi Russo Ferrari Esposito Bianchi Romano Colombo Ricci Marino Greco Bruno Gallo Conti Costa Giordano Mancini Rizzo Lombardi Moretti
+Dubois Durand Leroy Moreau Laurent Lefebvre Michel Bernard Petit Roux Fournier Girard Bonnet Lambert Fontaine Rousseau Vincent
+Papadopoulos Georgiou Nikolaou Dimitriou Konstantinidis Yilmaz O'Brien O'Connor O'Neill O'Sullivan McCarthy Murphy Kelly Walsh Byrne
+Ryan Doyle Gallagher Kennedy Lynch Quinn Brennan Fitzgerald MacDonald McDonald Campbell Stewart Robertson Murray Fraser Cameron

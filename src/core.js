@@ -294,13 +294,13 @@
   // ---------- tests ----------
   const testList = [];
   const tests = {
-    register(name, fn) { testList.push({ name, fn }); },
+    register(name, fn, o) { testList.push({ name, fn, limit: o && o.limit }); },
     async run(filter) {
       const out = [];
       for (const t of testList) {
         if (typeof filter === 'function' && !filter(t)) continue;
         // one stuck test (an unanswered dialog, a lost promise) must not hang the whole run
-        const limit = /python|pyodide/i.test(t.name) ? 120000 : 30000;
+        const limit = t.limit || (/python|pyodide/i.test(t.name) ? 120000 : 30000);
         tests.current = t.name; const t0 = Date.now();
         let timer;
         try {

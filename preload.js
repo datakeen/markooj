@@ -452,6 +452,9 @@ function makeMd() {
       return `<pre class="hljs"${l ? ` data-lang="${md.utils.escapeHtml(l)}"` : ''}><code>${md.utils.escapeHtml(code)}</code></pre>`;
     },
   });
+  // SVG pictures kept inside the file (graphs in a document not saved yet) must show as pictures, not as text;
+  // markdown-it only allows PNG, JPEG, GIF and WebP data links. Clicking a data link never navigates (main.js).
+  { const ok = md.validateLink; md.validateLink = url => /^data:image\/svg\+xml[;,]/i.test(String(url).trim()) || ok(url); }
   md.use(mathPlugin).use(wikiPlugin).use(citePlugin).use(xrefPlugin).use(labelPlugin)
     .use(require('markdown-it-footnote')).use(footnoteLabels).use(require('markdown-it-task-lists'), { enabled: true, label: true })
     .use(require('markdown-it-mark')).use(require('markdown-it-sub')).use(require('markdown-it-sup'))

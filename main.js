@@ -88,6 +88,8 @@ const SMOKE = smokeIdx >= 0 ? path.resolve(process.argv[smokeIdx + 1] && !proces
 const smokeLog = [];
 // --smoke-only <regex>: run only the in-app tests whose name matches, and skip exports/e2e (fast checks while developing)
 const SMOKE_ONLY = (i => (i >= 0 ? process.argv[i + 1] || null : null))(process.argv.indexOf('--smoke-only'));
+// --demo <script.js> (source checkout only, with --smoke): record a feature video; see scripts/demo/
+const DEMO = (i => (i >= 0 && !app.isPackaged && SMOKE ? path.resolve(process.argv[i + 1]) : null))(process.argv.indexOf('--demo'));
 if (SMOKE) {
   try { fs.mkdirSync(SMOKE, { recursive: true }); }
   catch (e) {
@@ -665,6 +667,7 @@ function createWindow() {
   if (SMOKE) {
     // painted but invisible, so capturePage works
     win.setOpacity(0); win.showInactive();
+    if (DEMO) require(path.join(APP_ROOT, 'scripts', 'demo', 'recorder-main.js'))(win, SMOKE, ipcMain);
   } else {
     showWhenDrawn(win, () => { if (b.maximized) win.maximize(); win.show(); });
   }
@@ -675,6 +678,7 @@ function createWindow() {
     pending.splice(0).forEach(f => wc.send('open-path', f));
     if (SMOKE) {
       // resend until the renderer has picked it up (runSmoke ignores repeats)
+      if (DEMO) { try { wc.executeJavaScript(fs.readFileSync(path.join(APP_ROOT, 'scripts', 'demo', 'kit.js'), 'utf8') + ';\n' + fs.readFileSync(DEMO, 'utf8')); } catch (e) { process.stderr.write('[demo] ' + e.message + '\n'); } }
       wc.send('smoke', SMOKE, SMOKE_ONLY);
       const again = setInterval(async () => {
         if (smokeDone || wc.isDestroyed()) return clearInterval(again);

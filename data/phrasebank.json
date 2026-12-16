@@ -1,0 +1,4401 @@
+{
+ "version": 1,
+ "about": "Academic phrases for Markooj, written for Markooj (AGPL-3.0-or-later). Grouped by paper section and by purpose.",
+ "groups": [
+  {
+   "id": "abstract",
+   "name": "Writing the abstract",
+   "kind": "section"
+  },
+  {
+   "id": "intro",
+   "name": "Introducing your work",
+   "kind": "section"
+  },
+  {
+   "id": "literature",
+   "name": "Reviewing the literature",
+   "kind": "section"
+  },
+  {
+   "id": "methods",
+   "name": "Describing methods",
+   "kind": "section"
+  },
+  {
+   "id": "results",
+   "name": "Reporting results",
+   "kind": "section"
+  },
+  {
+   "id": "discussion",
+   "name": "Discussing findings",
+   "kind": "section"
+  },
+  {
+   "id": "conclusion",
+   "name": "Concluding",
+   "kind": "section"
+  },
+  {
+   "id": "acknowledgments",
+   "name": "Acknowledgments",
+   "kind": "section"
+  },
+  {
+   "id": "general",
+   "name": "General academic language",
+   "kind": "general"
+  }
+ ],
+ "functions": [
+  {
+   "id": "abs-background",
+   "group": "abstract",
+   "name": "Opening with background",
+   "tip": "Open with one sentence that names the problem and why it matters, without citations.",
+   "keys": [
+    "background",
+    "context",
+    "opening",
+    "first sentence",
+    "problem",
+    "abstract start"
+   ],
+   "cues": [
+    "is a key",
+    "remains",
+    "is widely"
+   ],
+   "phrases": [
+    {
+     "t": "[Topic] is a key concern in [field or setting].",
+     "ex": "Scour around bridge piers is a key concern in the design of river crossings."
+    },
+    {
+     "t": "[Process] controls [outcome] in [system].",
+     "ex": "Secondary flow controls bed morphology in sharply curved open channels."
+    },
+    {
+     "t": "Despite decades of research, [problem] remains difficult to predict.",
+     "ex": "Despite decades of research, sediment deposition at river confluences remains difficult to predict."
+    },
+    {
+     "t": "[Phenomenon] is becoming more important as [driver] changes.",
+     "ex": "Urban flash flooding is becoming more important as rainfall intensities change."
+    },
+    {
+     "t": "Reliable estimates of [quantity] are needed for [purpose].",
+     "ex": "Reliable estimates of design floods are needed for sizing dam spillways."
+    },
+    {
+     "t": "[X] affects both [A] and [B].",
+     "ex": "Flow regulation by dams affects both channel stability and fish habitat downstream."
+    },
+    {
+     "t": "Many [systems] in [region type] face [problem].",
+     "ex": "Many small reservoirs in semi-arid regions face rapid loss of storage to sedimentation."
+    },
+    {
+     "t": "Understanding [process] is essential for [application].",
+     "ex": "Understanding mixing at tributary junctions is essential for tracing pollutants in river networks."
+    },
+    {
+     "t": "[X] is often treated as [simplification], although [complication].",
+     "ex": "Bed roughness is often treated as constant, although it changes as bedforms grow during a flood."
+    }
+   ]
+  },
+  {
+   "id": "abs-aim",
+   "group": "abstract",
+   "name": "Stating the aim in brief",
+   "tip": "Use one sentence that starts with a clear aim verb such as investigate, quantify or evaluate.",
+   "keys": [
+    "aim",
+    "purpose",
+    "objective",
+    "this study",
+    "this paper",
+    "investigate"
+   ],
+   "cues": [
+    "this study",
+    "this paper",
+    "aim",
+    "purpose"
+   ],
+   "phrases": [
+    {
+     "t": "This study investigates [X] in [setting].",
+     "ex": "This study investigates turbulence structure in the post-confluence channel of a 90° junction."
+    },
+    {
+     "t": "This paper quantifies [quantity] under [conditions].",
+     "ex": "This paper quantifies bedload transport under unsteady hydrograph conditions."
+    },
+    {
+     "t": "The aim of this work is to [verb] [X].",
+     "ex": "The aim of this work is to evaluate three methods for estimating reservoir sedimentation rates."
+    },
+    {
+     "t": "Here we examine how [factor] influences [outcome].",
+     "ex": "Here we examine how the discharge ratio influences the size of the separation zone."
+    },
+    {
+     "t": "We assess whether [method] can [task].",
+     "ex": "We assess whether satellite rainfall products can improve flood forecasts in ungauged basins."
+    },
+    {
+     "t": "This study compares [A] and [B] for [purpose].",
+     "ex": "This study compares RANS and LES models for predicting flow over a stepped spillway."
+    },
+    {
+     "t": "The purpose of this paper is to develop [tool or model] for [use].",
+     "ex": "The purpose of this paper is to develop a rating curve correction for gravel-bed rivers with mobile beds."
+    },
+    {
+     "t": "We set out to test the hypothesis that …",
+     "ex": "We set out to test the hypothesis that woody debris increases local fish habitat diversity."
+    },
+    {
+     "t": "This work explores [X] using [approach].",
+     "ex": "This work explores flood wave attenuation in floodplain forests using a coupled 1D–2D model."
+    }
+   ]
+  },
+  {
+   "id": "abs-method",
+   "group": "abstract",
+   "name": "Summarizing the method",
+   "tip": "Name the data or setup, the method and the scale in one sentence; leave details for the Methods section.",
+   "keys": [
+    "method",
+    "approach",
+    "data",
+    "experiments",
+    "model",
+    "using",
+    "measured"
+   ],
+   "cues": [
+    "using",
+    "were measured",
+    "we used",
+    "experiments"
+   ],
+   "phrases": [
+    {
+     "t": "[Data] were collected at [site] and analyzed using [method].",
+     "ex": "Velocity profiles were collected at 24 cross-sections and analyzed using a quadrant method."
+    },
+    {
+     "t": "Laboratory experiments were carried out in a [size] flume with [feature].",
+     "ex": "Laboratory experiments were carried out in a 12 m long flume with a 45° lateral tributary."
+    },
+    {
+     "t": "A [type] model was calibrated against [data] and used to [task].",
+     "ex": "A two-dimensional hydrodynamic model was calibrated against observed water levels and used to map flood extents."
+    },
+    {
+     "t": "We combined [data source A] with [data source B] to [task].",
+     "ex": "We combined gauge records with radar rainfall to reconstruct the hydrograph of a major flood."
+    },
+    {
+     "t": "[Number] runs were performed for [range of conditions].",
+     "ex": "Eighteen runs were performed for discharge ratios between 0.2 and 0.8."
+    },
+    {
+     "t": "Using [instrument], we measured [quantity] at [resolution].",
+     "ex": "Using an acoustic Doppler velocimeter, we measured three-dimensional velocities at 50 Hz."
+    },
+    {
+     "t": "The analysis is based on [number] years of [data] from [number] stations.",
+     "ex": "The analysis is based on 35 years of daily discharge data from 41 stations."
+    },
+    {
+     "t": "[Method] was applied to [dataset] to identify [feature].",
+     "ex": "Wavelet analysis was applied to the turbidity record to identify dominant sediment pulses."
+    },
+    {
+     "t": "Field surveys and numerical simulations were used together to [task].",
+     "ex": "Field surveys and numerical simulations were used together to describe flow at a natural confluence."
+    }
+   ]
+  },
+  {
+   "id": "abs-result",
+   "group": "abstract",
+   "name": "Reporting the key result with a number",
+   "tip": "Give the single most important result with a number and its unit, not a list of every finding.",
+   "keys": [
+    "result",
+    "finding",
+    "found",
+    "showed",
+    "number",
+    "percent",
+    "key result"
+   ],
+   "cues": [
+    "results show",
+    "we found",
+    "increased",
+    "reduced",
+    "%"
+   ],
+   "phrases": [
+    {
+     "t": "Results show that [X] increased by [number]% when [condition].",
+     "ex": "Results show that bed shear stress increased by 38% when the discharge ratio exceeded 0.5."
+    },
+    {
+     "t": "[Method A] reduced [error] from [value] to [value].",
+     "ex": "Data assimilation reduced the forecast error from 0.42 m to 0.18 m at a lead time of 12 h."
+    },
+    {
+     "t": "The [quantity] reached a maximum of [value] at [location].",
+     "ex": "The scour depth reached a maximum of 0.31 m at the downstream junction corner."
+    },
+    {
+     "t": "[X] explained [number]% of the variance in [Y].",
+     "ex": "Catchment slope explained 64% of the variance in specific sediment yield."
+    },
+    {
+     "t": "On average, [X] was [number] times higher in [A] than in [B].",
+     "ex": "On average, turbulent kinetic energy was 2.5 times higher in the shear layer than in the main channel."
+    },
+    {
+     "t": "The model reproduced observed [quantity] with [metric] of [value].",
+     "ex": "The model reproduced observed discharges with a Nash–Sutcliffe efficiency of 0.91."
+    },
+    {
+     "t": "We found no significant difference in [X] between [A] and [B].",
+     "ex": "We found no significant difference in fish passage success between the two fishway designs."
+    },
+    {
+     "t": "[X] accounted for [number]% of the total [Y].",
+     "ex": "Suspended load accounted for 87% of the total sediment flux during the monsoon."
+    },
+    {
+     "t": "[Outcome] occurred in [number] of [number] cases.",
+     "ex": "Overtopping occurred in 7 of 40 simulated dam-break scenarios."
+    }
+   ]
+  },
+  {
+   "id": "abs-conclusion",
+   "group": "abstract",
+   "name": "Ending with the implication",
+   "tip": "Close the abstract with what the result means for practice or for the next step in research.",
+   "keys": [
+    "implication",
+    "conclusion",
+    "these findings",
+    "practice",
+    "design",
+    "suggest"
+   ],
+   "cues": [
+    "these findings",
+    "this suggests",
+    "implication",
+    "can be used"
+   ],
+   "phrases": [
+    {
+     "t": "These findings suggest that [design practice] should account for [factor].",
+     "ex": "These findings suggest that confluence bank protection should account for the discharge ratio."
+    },
+    {
+     "t": "The proposed [method] offers a practical tool for [users or task].",
+     "ex": "The proposed method offers a practical tool for engineers assessing spillway capacity."
+    },
+    {
+     "t": "The results can help [stakeholders] to [action].",
+     "ex": "The results can help reservoir operators to schedule sediment flushing."
+    },
+    {
+     "t": "This work provides a basis for [future task].",
+     "ex": "This work provides a basis for including tributary inputs in regional sediment budgets."
+    },
+    {
+     "t": "Accounting for [X] could improve [outcome] in [setting].",
+     "ex": "Accounting for floodplain storage could improve peak flow forecasts in lowland rivers."
+    },
+    {
+     "t": "[Current practice] may underestimate [quantity] where [condition].",
+     "ex": "Current design charts may underestimate scour where tributaries enter at steep angles."
+    },
+    {
+     "t": "The approach is transferable to other [systems] with [feature].",
+     "ex": "The approach is transferable to other regulated rivers with limited gauge data."
+    },
+    {
+     "t": "Overall, the study highlights the role of [X] in [Y].",
+     "ex": "Overall, the study highlights the role of riparian vegetation in reducing bank erosion."
+    },
+    {
+     "t": "These results support the use of [method] for [purpose].",
+     "ex": "These results support the use of low-cost cameras for monitoring surface velocities during floods."
+    }
+   ]
+  },
+  {
+   "id": "intro-importance",
+   "group": "intro",
+   "name": "Showing why the topic matters",
+   "tip": "Link the topic to a real cost, risk or design need before narrowing to your specific question.",
+   "keys": [
+    "importance",
+    "significance",
+    "why it matters",
+    "relevance",
+    "motivation",
+    "key issue",
+    "critical"
+   ],
+   "cues": [
+    "important",
+    "significant",
+    "major",
+    "costly",
+    "risk"
+   ],
+   "phrases": [
+    {
+     "t": "[Topic] is one of the main causes of [problem] in [setting].",
+     "ex": "Local scour is one of the main causes of bridge failure in alluvial rivers."
+    },
+    {
+     "t": "[Problem] costs [region or sector] an estimated [amount] each year.",
+     "ex": "River flooding costs the national economy an estimated 1.2 billion dollars each year."
+    },
+    {
+     "t": "Accurate prediction of [X] is central to [task].",
+     "ex": "Accurate prediction of peak discharge is central to the safe design of culverts and bridges."
+    },
+    {
+     "t": "[X] has attracted growing attention because [reason].",
+     "ex": "Eco-hydraulics has attracted growing attention because many dams must now release environmental flows."
+    },
+    {
+     "t": "The consequences of [event] can be severe, including [examples].",
+     "ex": "The consequences of dam failure can be severe, including loss of life and long-term channel change."
+    },
+    {
+     "t": "[X] plays a central role in [process].",
+     "ex": "The confluence hydrodynamic zone plays a central role in mixing and sediment sorting."
+    },
+    {
+     "t": "With [trend], the need for [solution] is becoming more urgent.",
+     "ex": "With rapid urban growth on floodplains, the need for reliable flood forecasts is becoming more urgent."
+    },
+    {
+     "t": "Many [structures or systems] worldwide depend on [X].",
+     "ex": "Many irrigation schemes worldwide depend on reservoirs that are losing capacity to sediment."
+    },
+    {
+     "t": "[X] is of both scientific and practical interest.",
+     "ex": "Flow separation at channel junctions is of both scientific and practical interest."
+    },
+    {
+     "t": "Failure to account for [X] can lead to [consequence].",
+     "ex": "Failure to account for sediment transport can lead to rapid infilling of intake structures."
+    }
+   ]
+  },
+  {
+   "id": "intro-known",
+   "group": "intro",
+   "name": "Describing what is already known",
+   "tip": "State established knowledge confidently and back it with grouped citations rather than one study at a time.",
+   "keys": [
+    "known",
+    "established",
+    "well documented",
+    "it is known",
+    "existing knowledge",
+    "background"
+   ],
+   "cues": [
+    "it is well",
+    "known",
+    "established",
+    "documented"
+   ],
+   "phrases": [
+    {
+     "t": "It is well established that [X] [verb] [Y] (e.g., [refs]).",
+     "ex": "It is well established that bed roughness increases flow resistance in gravel-bed rivers (e.g., [refs])."
+    },
+    {
+     "t": "Previous work has shown that …",
+     "ex": "Previous work has shown that the separation zone shrinks as the discharge ratio increases."
+    },
+    {
+     "t": "[X] is known to depend on [factors].",
+     "ex": "Bedload flux is known to depend on grain size, slope and the duration of competent flows."
+    },
+    {
+     "t": "There is broad agreement that [X].",
+     "ex": "There is broad agreement that reservoirs trap most of the coarse sediment supplied by upstream rivers."
+    },
+    {
+     "t": "The general features of [X] are well documented (e.g., [refs]).",
+     "ex": "The general features of confluence flow are well documented (e.g., [refs])."
+    },
+    {
+     "t": "[X] typically consists of [number] zones: [list].",
+     "ex": "Flow at a river junction typically consists of several zones, including a stagnation zone and a separation zone."
+    },
+    {
+     "t": "Field and laboratory studies agree that [X].",
+     "ex": "Field and laboratory studies agree that scour holes form near the junction apex."
+    },
+    {
+     "t": "It is generally accepted that [X] when [condition].",
+     "ex": "It is generally accepted that bed armoring develops when sediment supply falls below transport capacity."
+    },
+    {
+     "t": "The physics of [X] are reasonably well understood for [simple case].",
+     "ex": "The physics of hydraulic jumps are reasonably well understood for smooth rectangular channels."
+    }
+   ]
+  },
+  {
+   "id": "intro-previous",
+   "group": "intro",
+   "name": "Summarizing previous approaches",
+   "tip": "Group earlier studies by approach (laboratory, field, numerical) so the reader sees the pattern, not a catalog.",
+   "keys": [
+    "previous studies",
+    "earlier work",
+    "approaches",
+    "past research",
+    "methods used",
+    "prior work"
+   ],
+   "cues": [
+    "previous",
+    "earlier",
+    "have used",
+    "studies"
+   ],
+   "phrases": [
+    {
+     "t": "Earlier studies of [X] relied mainly on [approach].",
+     "ex": "Earlier studies of confluence hydrodynamics relied mainly on fixed-bed flume experiments."
+    },
+    {
+     "t": "[X] has been studied using laboratory experiments (e.g., [refs]), field measurements (e.g., [refs]) and numerical models (e.g., [refs]).",
+     "ex": "Flow over stepped spillways has been studied using physical models (e.g., [refs]), prototype measurements (e.g., [refs]) and CFD (e.g., [refs])."
+    },
+    {
+     "t": "Most existing methods for [task] are based on [principle].",
+     "ex": "Most existing methods for predicting scour are based on empirical equations derived from flume data."
+    },
+    {
+     "t": "A common approach is to [method], which assumes [assumption].",
+     "ex": "A common approach is to route floods with the Muskingum method, which assumes a linear storage relation."
+    },
+    {
+     "t": "Over the past [number] decades, research on [X] has moved from [A] to [B].",
+     "ex": "Over the past two decades, research on flood forecasting has moved from lumped to distributed models."
+    },
+    {
+     "t": "Several authors have proposed [type of model] to describe [X] (e.g., [refs]).",
+     "ex": "Several authors have proposed empirical models to describe the length of the separation zone (e.g., [refs])."
+    },
+    {
+     "t": "[Author] ([year]) introduced [method], which was later extended to [case] by [Author] ([year]).",
+     "ex": "[Author] ([year]) introduced a momentum model for junction flow, which was later extended to unequal bed levels by [Author] ([year])."
+    },
+    {
+     "t": "Numerical studies have generally used [model type] to simulate [X].",
+     "ex": "Numerical studies have generally used RANS models with a k–ε closure to simulate junction flows."
+    },
+    {
+     "t": "Attempts to [task] have ranged from [simple approach] to [complex approach].",
+     "ex": "Attempts to estimate reservoir trap efficiency have ranged from simple empirical curves to full sediment transport models."
+    }
+   ]
+  },
+  {
+   "id": "intro-gap",
+   "group": "intro",
+   "name": "Identifying a gap",
+   "tip": "Make the gap specific: say exactly which condition, scale or variable has not been studied.",
+   "keys": [
+    "gap",
+    "lack",
+    "little is known",
+    "unclear",
+    "limited",
+    "few studies",
+    "unknown",
+    "not yet"
+   ],
+   "cues": [
+    "however",
+    "few studies",
+    "little",
+    "remains unclear",
+    "limited"
+   ],
+   "phrases": [
+    {
+     "t": "Little is known about [X] in [setting].",
+     "ex": "Little is known about bed shear stress in post-confluence channels during floods."
+    },
+    {
+     "t": "However, few studies have examined [X] under [condition].",
+     "ex": "However, few studies have examined junction flow under unsteady discharge."
+    },
+    {
+     "t": "It remains unclear whether [X] [verb] [Y].",
+     "ex": "It remains unclear whether vegetation patches reduce or merely shift scour at bridge abutments."
+    },
+    {
+     "t": "Most studies to date have focused on [A]; [B] has received far less attention.",
+     "ex": "Most studies to date have focused on equal-width confluences; asymmetric junctions have received far less attention."
+    },
+    {
+     "t": "Field data on [X] are scarce, particularly for [condition].",
+     "ex": "Field data on bedload transport are scarce, particularly for large monsoon floods."
+    },
+    {
+     "t": "Existing models do not account for [X].",
+     "ex": "Existing models do not account for the damping of turbulence by suspended sediment."
+    },
+    {
+     "t": "The role of [X] in [Y] has not yet been quantified.",
+     "ex": "The role of tributary sediment in post-confluence bar formation has not yet been quantified."
+    },
+    {
+     "t": "There is still no agreed method for [task].",
+     "ex": "There is still no agreed method for estimating environmental flows in regulated mountain rivers."
+    },
+    {
+     "t": "Although [X] is well studied, [related aspect] is poorly understood.",
+     "ex": "Although flow at junctions is well studied, its link to fish habitat is poorly understood."
+    },
+    {
+     "t": "This gap limits our ability to [practical task].",
+     "ex": "This gap limits our ability to design stable channels downstream of tributary junctions."
+    }
+   ]
+  },
+  {
+   "id": "intro-aim",
+   "group": "intro",
+   "name": "Stating the aim and objectives",
+   "tip": "State one overall aim, then list two to four specific objectives that each match a results section.",
+   "keys": [
+    "aim",
+    "objective",
+    "purpose",
+    "goal",
+    "specific objectives",
+    "intended to"
+   ],
+   "cues": [
+    "aim",
+    "objective",
+    "purpose",
+    "goal",
+    "this study"
+   ],
+   "phrases": [
+    {
+     "t": "The main aim of this study is to [verb] [X].",
+     "ex": "The main aim of this study is to quantify how tributary inflow changes bed shear stress downstream."
+    },
+    {
+     "t": "To address this gap, this study [verbs] [X].",
+     "ex": "To address this gap, this study measures three-dimensional velocities across a laboratory confluence."
+    },
+    {
+     "t": "The specific objectives are to: (1) [task]; (2) [task]; and (3) [task].",
+     "ex": "The specific objectives are to: (1) map the separation zone; (2) measure bed shear stress; and (3) relate both to the discharge ratio."
+    },
+    {
+     "t": "This paper seeks to [verb] [X] by [means].",
+     "ex": "This paper seeks to improve flood forecasts by assimilating water level observations."
+    },
+    {
+     "t": "Our goal is to provide [output] for [users].",
+     "ex": "Our goal is to provide simple design curves for engineers sizing riprap at junctions."
+    },
+    {
+     "t": "In particular, we aim to determine whether …",
+     "ex": "In particular, we aim to determine whether the scour depth scales with the momentum flux ratio."
+    },
+    {
+     "t": "The present work extends [previous work] to [new case].",
+     "ex": "The present work extends earlier fixed-bed flume tests to mobile-bed conditions."
+    },
+    {
+     "t": "The objective of this paper is twofold: first, to [task]; second, to [task].",
+     "ex": "The objective of this paper is twofold: first, to calibrate the model; second, to test operating rules for the reservoir."
+    },
+    {
+     "t": "This research was designed to [verb] [X].",
+     "ex": "This research was designed to evaluate fish-friendly turbine options at low-head dams."
+    }
+   ]
+  },
+  {
+   "id": "intro-questions",
+   "group": "intro",
+   "name": "Research questions and hypotheses",
+   "tip": "Phrase each question so that your results can answer it directly, and state hypotheses as testable predictions.",
+   "keys": [
+    "research question",
+    "hypothesis",
+    "hypothesize",
+    "predict",
+    "expect",
+    "question",
+    "test"
+   ],
+   "cues": [
+    "question",
+    "hypothes",
+    "we expect",
+    "whether"
+   ],
+   "phrases": [
+    {
+     "t": "This study addresses the following questions: (1) [question]? (2) [question]?",
+     "ex": "This study addresses the following questions: (1) How does the junction angle affect scour depth? (2) Does this effect persist under unsteady flow?"
+    },
+    {
+     "t": "We hypothesize that [X] increases [Y].",
+     "ex": "We hypothesize that higher discharge ratios increase the depth of the junction scour hole."
+    },
+    {
+     "t": "The central question is whether [X].",
+     "ex": "The central question is whether satellite rainfall can replace sparse gauges for flood forecasting."
+    },
+    {
+     "t": "If [mechanism] holds, then [X] should [prediction].",
+     "ex": "If secondary currents drive bank erosion, then erosion should be greatest on the outer bank downstream of the junction."
+    },
+    {
+     "t": "We expect [X] to [behavior] because [reason].",
+     "ex": "We expect the mixing layer to widen downstream because of increasing turbulent diffusion."
+    },
+    {
+     "t": "Two competing hypotheses are tested: [H1] and [H2].",
+     "ex": "Two competing hypotheses are tested: that scour is controlled by the momentum ratio, and that it is controlled by bed discordance."
+    },
+    {
+     "t": "Specifically, we ask: to what extent does [X] influence [Y]?",
+     "ex": "Specifically, we ask: to what extent does riparian vegetation influence flood peak attenuation?"
+    },
+    {
+     "t": "The null hypothesis is that [X] has no effect on [Y].",
+     "ex": "The null hypothesis is that the fishway slope has no effect on passage success."
+    },
+    {
+     "t": "This leads to the following research question: …",
+     "ex": "This leads to the following research question: how long does a reservoir delta take to reach the dam?"
+    }
+   ]
+  },
+  {
+   "id": "intro-approach",
+   "group": "intro",
+   "name": "Describing the approach briefly",
+   "tip": "Give the reader a one-paragraph preview of what you did, so the Methods section holds no surprises.",
+   "keys": [
+    "approach",
+    "overview",
+    "we use",
+    "combine",
+    "framework",
+    "briefly"
+   ],
+   "cues": [
+    "we use",
+    "we combine",
+    "approach",
+    "to do so"
+   ],
+   "phrases": [
+    {
+     "t": "To answer these questions, we combine [A] with [B].",
+     "ex": "To answer these questions, we combine flume experiments with three-dimensional numerical simulations."
+    },
+    {
+     "t": "Our approach is based on [principle or data].",
+     "ex": "Our approach is based on long-term discharge records and a simple sediment rating curve."
+    },
+    {
+     "t": "We first [step], then [step], and finally [step].",
+     "ex": "We first measure velocities, then compute turbulence statistics, and finally relate them to the bed topography."
+    },
+    {
+     "t": "The study uses [data or model] from [source or site] to [task].",
+     "ex": "The study uses a calibrated 2D model of a lowland river reach to test flood mitigation options."
+    },
+    {
+     "t": "To do so, we developed [tool] that [function].",
+     "ex": "To do so, we developed a rainfall–runoff model that runs at hourly time steps."
+    },
+    {
+     "t": "We adopt a [type] framework in which [description].",
+     "ex": "We adopt a scenario framework in which each run represents a different reservoir operating rule."
+    },
+    {
+     "t": "The work draws on [number] field campaigns conducted between [year] and [year].",
+     "ex": "The work draws on six field campaigns conducted between 2019 and 2023."
+    },
+    {
+     "t": "A [number]-step procedure is used: [list].",
+     "ex": "A three-step procedure is used: data screening, model calibration and scenario testing."
+    },
+    {
+     "t": "Rather than [common approach], we [alternative].",
+     "ex": "Rather than fitting a single rating curve, we fit separate curves for the rising and falling limbs."
+    }
+   ]
+  },
+  {
+   "id": "intro-contribution",
+   "group": "intro",
+   "name": "Stating the contribution and novelty",
+   "tip": "Say plainly what is new (data, method or insight) and why it matters, without overclaiming.",
+   "keys": [
+    "contribution",
+    "novelty",
+    "new",
+    "novel",
+    "first",
+    "original",
+    "adds"
+   ],
+   "cues": [
+    "new",
+    "novel",
+    "first",
+    "contribution",
+    "unlike"
+   ],
+   "phrases": [
+    {
+     "t": "The main contribution of this paper is [X].",
+     "ex": "The main contribution of this paper is a dataset of turbulence measurements in a mobile-bed confluence."
+    },
+    {
+     "t": "To our knowledge, this is the first study to [task].",
+     "ex": "To our knowledge, this is the first study to measure bed shear stress at a confluence during a natural flood."
+    },
+    {
+     "t": "Unlike previous studies, the present work [difference].",
+     "ex": "Unlike previous studies, the present work accounts for both bed discordance and unsteady inflow."
+    },
+    {
+     "t": "This study adds to the literature by [means].",
+     "ex": "This study adds to the literature by linking hydraulic conditions to fish habitat use at junctions."
+    },
+    {
+     "t": "The novelty lies in [X].",
+     "ex": "The novelty lies in coupling a sediment model with real-time reservoir operation."
+    },
+    {
+     "t": "The paper makes [number] contributions: [list].",
+     "ex": "The paper makes three contributions: new field data, a calibrated model and a simple design chart."
+    },
+    {
+     "t": "Our results extend [existing theory] to [new case].",
+     "ex": "Our results extend existing scour formulas to junctions with unequal bed levels."
+    },
+    {
+     "t": "By [action], this work offers [benefit].",
+     "ex": "By using open satellite data, this work offers a low-cost forecasting option for ungauged basins."
+    },
+    {
+     "t": "The work meets a practical need for [X].",
+     "ex": "The work meets a practical need for quick estimates of dam-break flood arrival times."
+    }
+   ]
+  },
+  {
+   "id": "intro-structure",
+   "group": "intro",
+   "name": "Outlining the paper",
+   "tip": "Use one short sentence per section and keep the order the same as the headings.",
+   "keys": [
+    "structure",
+    "outline",
+    "organized",
+    "section",
+    "remainder",
+    "paper is structured"
+   ],
+   "cues": [
+    "section",
+    "remainder",
+    "organized",
+    "structured"
+   ],
+   "phrases": [
+    {
+     "t": "The remainder of this paper is organized as follows.",
+     "ex": "The remainder of this paper is organized as follows. Section 2 describes the study reach and the data."
+    },
+    {
+     "t": "Section [n] describes [content].",
+     "ex": "Section 2 describes the flume, the instruments and the test conditions."
+    },
+    {
+     "t": "The results are presented in Section [n] and discussed in Section [n].",
+     "ex": "The results are presented in Section 4 and discussed in Section 5."
+    },
+    {
+     "t": "Section [n] concludes the paper with [content].",
+     "ex": "Section 6 concludes the paper with recommendations for bank protection design."
+    },
+    {
+     "t": "After a review of [topic] (Section [n]), we describe [content].",
+     "ex": "After a review of junction flow studies (Section 2), we describe the experimental program."
+    },
+    {
+     "t": "The paper is structured in [number] parts.",
+     "ex": "The paper is structured in five parts."
+    },
+    {
+     "t": "In Section [n], we apply [method] to [case].",
+     "ex": "In Section 3, we apply the forecasting model to a recent flood event."
+    },
+    {
+     "t": "Finally, Section [n] summarizes the main findings and suggests directions for future work.",
+     "ex": "Finally, Section 7 summarizes the main findings and suggests directions for future work."
+    },
+    {
+     "t": "Details of [X] are given in Appendix [letter].",
+     "ex": "Details of the calibration procedure are given in Appendix A."
+    }
+   ]
+  },
+  {
+   "id": "lit-general",
+   "group": "literature",
+   "name": "General reference to the literature",
+   "tip": "Refer to groups of studies when describing broad trends; save named authors for specific findings.",
+   "keys": [
+    "literature",
+    "studies",
+    "research",
+    "reference",
+    "authors",
+    "widely studied",
+    "body of work"
+   ],
+   "cues": [
+    "studies",
+    "researchers",
+    "literature",
+    "has been"
+   ],
+   "phrases": [
+    {
+     "t": "A large body of research has examined [X] (e.g., [refs]).",
+     "ex": "A large body of research has examined flow structure at river confluences (e.g., [refs])."
+    },
+    {
+     "t": "[X] has been the subject of many studies over the past [number] years.",
+     "ex": "Reservoir sedimentation has been the subject of many studies over the past fifty years."
+    },
+    {
+     "t": "Numerous authors have reported [X] (e.g., [refs]).",
+     "ex": "Numerous authors have reported scour at the downstream corner of junctions (e.g., [refs])."
+    },
+    {
+     "t": "Research on [X] can be grouped into [number] main lines.",
+     "ex": "Research on flood forecasting can be grouped into three main lines."
+    },
+    {
+     "t": "Recent reviews (e.g., [refs]) summarize progress in [X].",
+     "ex": "Recent reviews (e.g., [refs]) summarize progress in eco-hydraulic modeling."
+    },
+    {
+     "t": "The literature on [X] is extensive, but [limitation].",
+     "ex": "The literature on dam-break flows is extensive, but most of it concerns idealized geometries."
+    },
+    {
+     "t": "Interest in [X] has grown since [event or development].",
+     "ex": "Interest in nature-based flood mitigation has grown since the early 2000s."
+    },
+    {
+     "t": "Studies in [field A] and [field B] have both addressed [X].",
+     "ex": "Studies in hydraulics and ecology have both addressed habitat quality below dams."
+    },
+    {
+     "t": "Much of what is known about [X] comes from [type of study].",
+     "ex": "Much of what is known about confluence morphology comes from small laboratory flumes."
+    }
+   ]
+  },
+  {
+   "id": "lit-reporting",
+   "group": "literature",
+   "name": "Reporting what one study found",
+   "tip": "Choose the reporting verb to match how strong the original evidence was (showed, found, suggested, argued).",
+   "keys": [
+    "reporting verb",
+    "found",
+    "showed",
+    "reported",
+    "according to",
+    "author",
+    "study found",
+    "observed"
+   ],
+   "cues": [
+    "found",
+    "showed",
+    "reported",
+    "observed",
+    "according to"
+   ],
+   "phrases": [
+    {
+     "t": "[Author] ([year]) found that …",
+     "ex": "[Author] ([year]) found that the scour depth increased with the junction angle."
+    },
+    {
+     "t": "[Author] ([year]) showed that [X] depends on [Y].",
+     "ex": "[Author] ([year]) showed that the length of the separation zone depends on the discharge ratio."
+    },
+    {
+     "t": "According to [Author] ([year]), [X].",
+     "ex": "According to [Author] ([year]), most bedload at the site moves on fewer than ten days per year."
+    },
+    {
+     "t": "In a study of [X], [Author] ([year]) observed [Y].",
+     "ex": "In a study of a large tropical confluence, [Author] ([year]) observed a persistent mid-channel bar."
+    },
+    {
+     "t": "[Author] ([year]) reported a [number]% [increase or decrease] in [X].",
+     "ex": "[Author] ([year]) reported a 25% decrease in trap efficiency after flushing."
+    },
+    {
+     "t": "[Author] ([year]) argued that [X] should be [Y].",
+     "ex": "[Author] ([year]) argued that environmental flows should follow the natural flood pulse."
+    },
+    {
+     "t": "Using [method], [Author] ([year]) estimated [X].",
+     "ex": "Using repeated bathymetric surveys, [Author] ([year]) estimated an annual storage loss of 0.8%."
+    },
+    {
+     "t": "[Author] ([year]) suggested that [X] may [Y].",
+     "ex": "[Author] ([year]) suggested that bed discordance may weaken the separation zone."
+    },
+    {
+     "t": "[Author] ([year]) demonstrated experimentally that …",
+     "ex": "[Author] ([year]) demonstrated experimentally that riprap failure begins at the junction apex."
+    },
+    {
+     "t": "As noted by [Author] ([year]), …",
+     "ex": "As noted by [Author] ([year]), rating curves are least reliable at high flows."
+    }
+   ]
+  },
+  {
+   "id": "lit-agree",
+   "group": "literature",
+   "name": "Agreeing with sources",
+   "tip": "Say exactly which point you agree with and how your own evidence supports it.",
+   "keys": [
+    "agree",
+    "consistent",
+    "support",
+    "in line with",
+    "confirm",
+    "corroborate"
+   ],
+   "cues": [
+    "consistent",
+    "agree",
+    "support",
+    "in line"
+   ],
+   "phrases": [
+    {
+     "t": "This view is supported by [Author] ([year]), who [finding].",
+     "ex": "This view is supported by [Author] ([year]), who measured similar velocity deficits in the field."
+    },
+    {
+     "t": "Similar conclusions were reached by [Author] ([year]).",
+     "ex": "Similar conclusions were reached by [Author] ([year]) for a gravel-bed confluence."
+    },
+    {
+     "t": "[Author] ([year]) and [Author] ([year]) agree that [X].",
+     "ex": "[Author] ([year]) and [Author] ([year]) agree that tributary momentum controls the scour location."
+    },
+    {
+     "t": "Several studies confirm that [X] (e.g., [refs]).",
+     "ex": "Several studies confirm that floodplain storage lowers downstream peaks (e.g., [refs])."
+    },
+    {
+     "t": "In line with [Author] ([year]), we consider [X] to be [Y].",
+     "ex": "In line with [Author] ([year]), we consider the mixing layer to be the main source of turbulence."
+    },
+    {
+     "t": "This interpretation is consistent with [type of evidence].",
+     "ex": "This interpretation is consistent with field evidence from monsoon rivers."
+    },
+    {
+     "t": "The argument made by [Author] ([year]) is convincing because [reason].",
+     "ex": "The argument made by [Author] ([year]) is convincing because it rests on long-term field data."
+    },
+    {
+     "t": "Evidence from [setting] corroborates this view (e.g., [refs]).",
+     "ex": "Evidence from alpine catchments corroborates this view (e.g., [refs])."
+    },
+    {
+     "t": "We share the view of [Author] ([year]) that …",
+     "ex": "We share the view of [Author] ([year]) that model uncertainty should be reported alongside forecasts."
+    }
+   ]
+  },
+  {
+   "id": "lit-conflict",
+   "group": "literature",
+   "name": "Noting disagreement or conflicting evidence",
+   "tip": "Present both sides fairly and, where you can, suggest why the studies differ.",
+   "keys": [
+    "disagree",
+    "conflicting",
+    "contradict",
+    "debate",
+    "inconsistent",
+    "mixed evidence",
+    "differ"
+   ],
+   "cues": [
+    "however",
+    "in contrast",
+    "contrary",
+    "conflicting",
+    "differ"
+   ],
+   "phrases": [
+    {
+     "t": "In contrast, [Author] ([year]) found [X].",
+     "ex": "In contrast, [Author] ([year]) found no clear link between junction angle and scour depth."
+    },
+    {
+     "t": "Findings on [X] are mixed.",
+     "ex": "Findings on the effect of vegetation on flood peaks are mixed."
+    },
+    {
+     "t": "The evidence on [X] remains inconsistent across studies.",
+     "ex": "The evidence on bedform response to unsteady flow remains inconsistent across studies."
+    },
+    {
+     "t": "[Author] ([year]) challenged this view, arguing that …",
+     "ex": "[Author] ([year]) challenged this view, arguing that bed discordance, not momentum, controls mixing."
+    },
+    {
+     "t": "These results differ from those of [Author] ([year]), possibly because [reason].",
+     "ex": "These results differ from those of [Author] ([year]), possibly because their flume had a fixed bed."
+    },
+    {
+     "t": "There is ongoing debate about whether [X].",
+     "ex": "There is ongoing debate about whether dam removal increases flood risk downstream."
+    },
+    {
+     "t": "Contrary to [Author] ([year]), [Author] ([year]) reported [X].",
+     "ex": "Contrary to [Author] ([year]), [Author] ([year]) reported that the separation zone disappears at high discharge ratios."
+    },
+    {
+     "t": "The discrepancy may reflect differences in [scale, method or setting].",
+     "ex": "The discrepancy may reflect differences in channel scale between laboratory and field studies."
+    },
+    {
+     "t": "Not all studies support this conclusion; for example, …",
+     "ex": "Not all studies support this conclusion; for example, some field surveys show scour on the opposite bank."
+    }
+   ]
+  },
+  {
+   "id": "lit-synthesis",
+   "group": "literature",
+   "name": "Synthesizing several studies",
+   "tip": "Draw a common thread across studies instead of summarizing them one by one.",
+   "keys": [
+    "synthesize",
+    "together",
+    "taken together",
+    "overall",
+    "common",
+    "pattern",
+    "collectively"
+   ],
+   "cues": [
+    "together",
+    "overall",
+    "collectively",
+    "common"
+   ],
+   "phrases": [
+    {
+     "t": "Taken together, these studies suggest that [X].",
+     "ex": "Taken together, these studies suggest that confluence scour is driven mainly by flow convergence."
+    },
+    {
+     "t": "A common finding across [settings] is that [X].",
+     "ex": "A common finding across laboratory and field confluences is that the scour hole aligns with the shear layer."
+    },
+    {
+     "t": "Collectively, previous work points to [X] as the main control on [Y].",
+     "ex": "Collectively, previous work points to sediment supply as the main control on reservoir delta growth."
+    },
+    {
+     "t": "Whether [method A] or [method B] is used, studies agree that [X].",
+     "ex": "Whether physical or numerical models are used, studies agree that a stepped spillway dissipates most energy over the first few steps."
+    },
+    {
+     "t": "These studies differ in [aspect] but share [aspect].",
+     "ex": "These studies differ in scale but share a focus on steady flow."
+    },
+    {
+     "t": "Three themes emerge from the literature: [list].",
+     "ex": "Three themes emerge from the literature: flow structure, bed morphology and mixing."
+    },
+    {
+     "t": "Across [number] studies, reported values of [X] range from [value] to [value].",
+     "ex": "Across twelve studies, reported values of Manning's n range from 0.025 to 0.060."
+    },
+    {
+     "t": "The overall picture is that [X], although [qualification].",
+     "ex": "The overall picture is that small dams reduce fish connectivity, although fishways can offset part of this effect."
+    },
+    {
+     "t": "Combining these findings, a conceptual model of [X] can be proposed.",
+     "ex": "Combining these findings, a conceptual model of junction morphology can be proposed."
+    }
+   ]
+  },
+  {
+   "id": "lit-critical",
+   "group": "literature",
+   "name": "Being critical of a study's method or scope",
+   "tip": "Criticize the method or scope, not the authors, and explain how the limitation affects the conclusion.",
+   "keys": [
+    "critical",
+    "limitation",
+    "weakness",
+    "flaw",
+    "scope",
+    "criticism",
+    "did not consider"
+   ],
+   "cues": [
+    "however",
+    "limited",
+    "did not",
+    "only",
+    "overlooked"
+   ],
+   "phrases": [
+    {
+     "t": "However, [Author] ([year]) considered only [limited case].",
+     "ex": "However, [Author] ([year]) considered only steady flows over a fixed bed."
+    },
+    {
+     "t": "A limitation of this approach is that it [weakness].",
+     "ex": "A limitation of this approach is that it ignores sediment exchange with the floodplain."
+    },
+    {
+     "t": "These results were obtained at [scale], which may not represent [real case].",
+     "ex": "These results were obtained at a model scale of 1:50, which may not represent prototype Reynolds numbers."
+    },
+    {
+     "t": "The study did not account for [X], which could affect [Y].",
+     "ex": "The study did not account for bank vegetation, which could affect flow separation."
+    },
+    {
+     "t": "Because [data limitation], the conclusions should be treated with caution.",
+     "ex": "Because the record covers only eight years, the conclusions should be treated with caution."
+    },
+    {
+     "t": "The method relies on [assumption], which is rarely met in [setting].",
+     "ex": "The method relies on uniform flow, which is rarely met in natural confluences."
+    },
+    {
+     "t": "It is not clear how [Author] ([year]) [did step].",
+     "ex": "It is not clear how [Author] ([year]) separated suspended load from wash load."
+    },
+    {
+     "t": "The sample size of [number] [units] limits the generality of [X].",
+     "ex": "The sample size of five events limits the generality of the forecast skill scores."
+    },
+    {
+     "t": "While useful, [model or approach] has not been validated against [data].",
+     "ex": "While useful, this design formula has not been validated against prototype data."
+    }
+   ]
+  },
+  {
+   "id": "meth-site",
+   "group": "methods",
+   "name": "Describing the study area or site",
+   "tip": "Give location, size, climate and hydrology first, then the features that make the site suitable for your question.",
+   "keys": [
+    "study area",
+    "site",
+    "catchment",
+    "basin",
+    "reach",
+    "location",
+    "field site"
+   ],
+   "cues": [
+    "located",
+    "catchment",
+    "basin",
+    "reach",
+    "area of"
+   ],
+   "phrases": [
+    {
+     "t": "The study was carried out in [description of catchment] in [region].",
+     "ex": "The study was carried out in a 1,250 km² mountain catchment in a monsoon region."
+    },
+    {
+     "t": "The [river] drains an area of [number] km² and has a mean annual discharge of [number] m³/s.",
+     "ex": "The river drains an area of 4,800 km² and has a mean annual discharge of 96 m³/s."
+    },
+    {
+     "t": "The study reach is [number] km long and includes [features].",
+     "ex": "The study reach is 3.2 km long and includes two meander bends and a tributary junction."
+    },
+    {
+     "t": "Mean annual rainfall is [number] mm, most of which falls between [month] and [month].",
+     "ex": "Mean annual rainfall is 1,150 mm, most of which falls between July and September."
+    },
+    {
+     "t": "The tributary joins the main channel at an angle of about [number]°.",
+     "ex": "The gravel-bed tributary joins the main channel at an angle of about 70°."
+    },
+    {
+     "t": "Bed material consists of [material] with a median size (d50) of [number] mm.",
+     "ex": "Bed material consists of sandy gravel with a median size (d50) of 18 mm."
+    },
+    {
+     "t": "The site was chosen because [reason].",
+     "ex": "The site was chosen because it has a long discharge record and safe access during floods."
+    },
+    {
+     "t": "Land use in the catchment is dominated by [types].",
+     "ex": "Land use in the catchment is dominated by rain-fed agriculture and scrub forest."
+    },
+    {
+     "t": "The [dam or structure] was completed in [year] and has a storage capacity of [number] million m³.",
+     "ex": "The dam was completed in 1984 and has a storage capacity of 320 million m³."
+    },
+    {
+     "t": "[Figure n] shows the location of the study area and the monitoring stations.",
+     "ex": "Figure 1 shows the location of the study area and the five monitoring stations."
+    }
+   ]
+  },
+  {
+   "id": "meth-setup",
+   "group": "methods",
+   "name": "Describing the experimental setup",
+   "tip": "Give dimensions, materials and instrument accuracy so another lab could rebuild the setup.",
+   "keys": [
+    "flume",
+    "setup",
+    "apparatus",
+    "laboratory",
+    "instrument",
+    "experimental",
+    "physical model"
+   ],
+   "cues": [
+    "flume",
+    "was used",
+    "instrument",
+    "measured with",
+    "model"
+   ],
+   "phrases": [
+    {
+     "t": "Experiments were conducted in a [length] m long, [width] m wide [type] flume.",
+     "ex": "Experiments were conducted in a 14 m long, 0.6 m wide tilting flume."
+    },
+    {
+     "t": "The flume bed was covered with [material] of median diameter [number] mm.",
+     "ex": "The flume bed was covered with uniform sand of median diameter 0.8 mm."
+    },
+    {
+     "t": "A [width] m wide tributary channel joined the main channel at an angle of [number]°.",
+     "ex": "A 0.3 m wide tributary channel joined the main channel at an angle of 60°."
+    },
+    {
+     "t": "Discharge was supplied by [system] and measured with [instrument].",
+     "ex": "Discharge was supplied by a constant-head tank and measured with an electromagnetic flowmeter."
+    },
+    {
+     "t": "Water depth was controlled by [device] at the downstream end.",
+     "ex": "Water depth was controlled by an adjustable tailgate at the downstream end."
+    },
+    {
+     "t": "Velocities were measured with [instrument] at a sampling rate of [number] Hz.",
+     "ex": "Velocities were measured with an acoustic Doppler velocimeter at a sampling rate of 100 Hz."
+    },
+    {
+     "t": "The physical model was built at a scale of 1:[number] following Froude similarity.",
+     "ex": "The physical model was built at a scale of 1:40 following Froude similarity."
+    },
+    {
+     "t": "Bed topography was surveyed using [instrument] with an accuracy of ±[number] mm.",
+     "ex": "Bed topography was surveyed using a laser scanner with an accuracy of ±1 mm."
+    },
+    {
+     "t": "[Number] measurement cross-sections were placed at [locations].",
+     "ex": "Twelve measurement cross-sections were placed between 0.5 and 6 channel widths downstream of the junction."
+    },
+    {
+     "t": "A schematic of the setup is shown in [Figure n].",
+     "ex": "A schematic of the setup is shown in Figure 2."
+    }
+   ]
+  },
+  {
+   "id": "meth-procedure",
+   "group": "methods",
+   "name": "Describing procedures in sequence",
+   "tip": "Use the past tense and sequence words so readers can follow the order of each step.",
+   "keys": [
+    "procedure",
+    "steps",
+    "first",
+    "then",
+    "after",
+    "sequence",
+    "protocol",
+    "process"
+   ],
+   "cues": [
+    "first",
+    "then",
+    "after",
+    "once",
+    "finally"
+   ],
+   "phrases": [
+    {
+     "t": "First, [step].",
+     "ex": "First, the flume bed was leveled and saturated for 12 hours."
+    },
+    {
+     "t": "Once [condition] was reached, [step].",
+     "ex": "Once a steady water level was reached, velocity measurements began."
+    },
+    {
+     "t": "After [duration], [step].",
+     "ex": "After 6 hours of flow, the pumps were stopped and the bed was drained slowly."
+    },
+    {
+     "t": "Each run consisted of [number] stages: [list].",
+     "ex": "Each run consisted of three stages: filling, steady flow and draining."
+    },
+    {
+     "t": "This procedure was repeated for each [condition].",
+     "ex": "This procedure was repeated for each discharge ratio."
+    },
+    {
+     "t": "Before each run, [preparation step].",
+     "ex": "Before each run, the instruments were checked against a reference velocity."
+    },
+    {
+     "t": "The [samples or data] were then [processed] using [method].",
+     "ex": "The velocity records were then despiked using a phase-space threshold method."
+    },
+    {
+     "t": "Following [step], [next step].",
+     "ex": "Following each flood simulation, the bed surface was photographed from above."
+    },
+    {
+     "t": "Finally, [last step].",
+     "ex": "Finally, the scour volume was computed from the difference between successive bed surveys."
+    },
+    {
+     "t": "Steps [n] to [n] were carried out [number] times to check repeatability.",
+     "ex": "Steps 2 to 4 were carried out three times to check repeatability."
+    }
+   ]
+  },
+  {
+   "id": "meth-sampling",
+   "group": "methods",
+   "name": "Sampling and data collection",
+   "tip": "State what was sampled, where, when, how often and how many samples you ended up with.",
+   "keys": [
+    "sampling",
+    "data collection",
+    "samples",
+    "monitoring",
+    "measurements",
+    "survey",
+    "frequency"
+   ],
+   "cues": [
+    "samples",
+    "collected",
+    "sampled",
+    "recorded",
+    "monitoring"
+   ],
+   "phrases": [
+    {
+     "t": "[Number] samples were collected at [locations] between [date] and [date].",
+     "ex": "Forty-two water samples were collected at four stations between June and October 2023."
+    },
+    {
+     "t": "Water levels were recorded every [interval] using [instrument].",
+     "ex": "Water levels were recorded every 15 minutes using pressure transducers."
+    },
+    {
+     "t": "Suspended sediment samples were taken with [sampler] at [number] depths.",
+     "ex": "Suspended sediment samples were taken with a depth-integrating sampler at three depths."
+    },
+    {
+     "t": "Bed material was sampled using [method] at [number] points.",
+     "ex": "Bed material was sampled using a pebble count at 15 points."
+    },
+    {
+     "t": "Daily discharge data for [period] were obtained from [source].",
+     "ex": "Daily discharge data for 1985–2020 were obtained from the national hydrological agency."
+    },
+    {
+     "t": "Sampling was more frequent during [condition] to capture [X].",
+     "ex": "Sampling was more frequent during floods to capture the peak sediment concentration."
+    },
+    {
+     "t": "Cross-sections were surveyed at intervals of [number] m using [instrument].",
+     "ex": "Cross-sections were surveyed at intervals of 50 m using an RTK-GNSS receiver."
+    },
+    {
+     "t": "Records with [problem] were excluded, leaving [number] [units] for analysis.",
+     "ex": "Records with more than 10% missing values were excluded, leaving 28 stations for analysis."
+    },
+    {
+     "t": "Fish were counted at [location] using [method].",
+     "ex": "Fish were counted at the fishway exit using an underwater video camera."
+    },
+    {
+     "t": "Gaps shorter than [duration] were filled by [method].",
+     "ex": "Gaps shorter than three days were filled by linear interpolation."
+    }
+   ]
+  },
+  {
+   "id": "meth-model",
+   "group": "methods",
+   "name": "Describing a numerical model setup",
+   "tip": "Name the model, its equations, mesh, boundary conditions and time step so the run can be reproduced.",
+   "keys": [
+    "numerical model",
+    "simulation",
+    "mesh",
+    "grid",
+    "boundary conditions",
+    "CFD",
+    "software",
+    "solver"
+   ],
+   "cues": [
+    "model",
+    "mesh",
+    "grid",
+    "boundary",
+    "simulation",
+    "solver"
+   ],
+   "phrases": [
+    {
+     "t": "Flow was simulated with [software], which solves the [equations].",
+     "ex": "Flow was simulated with an open-source solver that solves the three-dimensional RANS equations."
+    },
+    {
+     "t": "The computational domain extended [number] m upstream and [number] m downstream of [feature].",
+     "ex": "The computational domain extended 20 m upstream and 60 m downstream of the junction."
+    },
+    {
+     "t": "The mesh consisted of [number] cells, refined near [feature].",
+     "ex": "The mesh consisted of 2.4 million cells, refined near the bed and the shear layer."
+    },
+    {
+     "t": "Turbulence was modeled using the [model] closure.",
+     "ex": "Turbulence was modeled using the k–ω SST closure."
+    },
+    {
+     "t": "A discharge of [number] m³/s was imposed at the inlet, and a fixed water level was set at the outlet.",
+     "ex": "A discharge of 0.045 m³/s was imposed at the inlet, and a fixed water level was set at the outlet."
+    },
+    {
+     "t": "The time step was set to [value] s to keep the Courant number below [value].",
+     "ex": "The time step was set to 0.5 s to keep the Courant number below 0.8."
+    },
+    {
+     "t": "Bed roughness was represented by [method or value].",
+     "ex": "Bed roughness was represented by a Manning coefficient of 0.032."
+    },
+    {
+     "t": "A mesh sensitivity test was performed using [number] grids.",
+     "ex": "A mesh sensitivity test was performed using three grids of increasing resolution."
+    },
+    {
+     "t": "The model was run for [duration] to reach a steady state.",
+     "ex": "The model was run for 3,600 s of simulated time to reach a steady state."
+    },
+    {
+     "t": "Sediment transport was computed with [formula or approach].",
+     "ex": "Sediment transport was computed with an empirical bedload formula for uniform gravel."
+    }
+   ]
+  },
+  {
+   "id": "meth-calibration",
+   "group": "methods",
+   "name": "Calibration and validation",
+   "tip": "Calibrate and validate on separate data, and report the goodness-of-fit measures for both.",
+   "keys": [
+    "calibration",
+    "validation",
+    "verify",
+    "goodness of fit",
+    "NSE",
+    "RMSE",
+    "observed vs simulated"
+   ],
+   "cues": [
+    "calibrat",
+    "validat",
+    "observed",
+    "simulated",
+    "agreement"
+   ],
+   "phrases": [
+    {
+     "t": "The model was calibrated using data from [period or event] and validated using [period or event].",
+     "ex": "The model was calibrated using data from 2010–2015 and validated using data from 2016–2020."
+    },
+    {
+     "t": "[Parameter] was adjusted until simulated [X] matched observed values.",
+     "ex": "Manning's n was adjusted until simulated water levels matched observed values."
+    },
+    {
+     "t": "Model performance was evaluated using [metrics].",
+     "ex": "Model performance was evaluated using the Nash–Sutcliffe efficiency, RMSE and percent bias."
+    },
+    {
+     "t": "Agreement between observed and simulated [X] was good (NSE = [value]).",
+     "ex": "Agreement between observed and simulated discharge was good (NSE = 0.87)."
+    },
+    {
+     "t": "The calibrated value of [parameter] was [value], within the range reported for [setting].",
+     "ex": "The calibrated value of Manning's n was 0.035, within the range reported for gravel-bed rivers."
+    },
+    {
+     "t": "Validation against [independent data] gave [metric] of [value].",
+     "ex": "Validation against independent ADCP data gave a mean velocity error of 6%."
+    },
+    {
+     "t": "Calibration was performed automatically with [algorithm].",
+     "ex": "Calibration was performed automatically with a global optimization algorithm."
+    },
+    {
+     "t": "Simulated and measured [X] are compared in [Figure n].",
+     "ex": "Simulated and measured velocity profiles are compared in Figure 5."
+    },
+    {
+     "t": "The model slightly [over- or under]estimated [X] at [condition].",
+     "ex": "The model slightly underestimated peak water levels at the highest discharge."
+    },
+    {
+     "t": "A split-sample test was used to check [property].",
+     "ex": "A split-sample test was used to check the transferability of model parameters."
+    }
+   ]
+  },
+  {
+   "id": "meth-stats",
+   "group": "methods",
+   "name": "Statistical analysis",
+   "tip": "Name each test, what it was used for and the significance level before reporting results.",
+   "keys": [
+    "statistics",
+    "statistical test",
+    "regression",
+    "correlation",
+    "significance",
+    "p-value",
+    "ANOVA"
+   ],
+   "cues": [
+    "test",
+    "regression",
+    "correlation",
+    "significance",
+    "p <"
+   ],
+   "phrases": [
+    {
+     "t": "Differences between [groups] were tested using [test].",
+     "ex": "Differences between discharge ratios were tested using one-way ANOVA."
+    },
+    {
+     "t": "A significance level of [value] was used for all tests.",
+     "ex": "A significance level of 0.05 was used for all tests."
+    },
+    {
+     "t": "The relationship between [X] and [Y] was examined using [method].",
+     "ex": "The relationship between scour depth and momentum ratio was examined using linear regression."
+    },
+    {
+     "t": "Trends in [X] were detected with the [test] test.",
+     "ex": "Trends in annual maximum discharge were detected with the Mann–Kendall test."
+    },
+    {
+     "t": "Because the data were not normally distributed, [non-parametric test] was used.",
+     "ex": "Because the data were not normally distributed, the Kruskal–Wallis test was used."
+    },
+    {
+     "t": "[Distribution] was fitted to [data] using [method].",
+     "ex": "A generalized extreme value distribution was fitted to the annual maxima using L-moments."
+    },
+    {
+     "t": "Correlations were quantified using [coefficient].",
+     "ex": "Correlations were quantified using Spearman's rank coefficient."
+    },
+    {
+     "t": "All analyses were performed in [software].",
+     "ex": "All analyses were performed in R version 4.3."
+    },
+    {
+     "t": "Uncertainty in [X] was estimated by [method] with [number] resamples.",
+     "ex": "Uncertainty in the design flood was estimated by bootstrapping with 1,000 resamples."
+    },
+    {
+     "t": "Outliers were identified using [criterion].",
+     "ex": "Outliers were identified as values more than three standard deviations from the mean."
+    }
+   ]
+  },
+  {
+   "id": "meth-justify",
+   "group": "methods",
+   "name": "Justifying a choice of method",
+   "tip": "Explain why your method fits the question better than the obvious alternatives.",
+   "keys": [
+    "justify",
+    "rationale",
+    "why",
+    "chosen",
+    "selected",
+    "because",
+    "suitable",
+    "preferred"
+   ],
+   "cues": [
+    "because",
+    "chosen",
+    "selected",
+    "suitable",
+    "preferred"
+   ],
+   "phrases": [
+    {
+     "t": "[Method] was chosen because it [advantage].",
+     "ex": "The ADV was chosen because it resolves turbulent fluctuations close to the bed."
+    },
+    {
+     "t": "This approach was preferred over [alternative] because [reason].",
+     "ex": "This approach was preferred over a 1D model because flow at the junction is strongly two-dimensional."
+    },
+    {
+     "t": "[Method] is well suited to [task] because [reason].",
+     "ex": "LiDAR is well suited to mapping floodplains because it captures small elevation changes over large areas."
+    },
+    {
+     "t": "Given [constraint], [method] offered the best balance between [A] and [B].",
+     "ex": "Given the limited computing time, a 2D model offered the best balance between accuracy and run time."
+    },
+    {
+     "t": "[Method] has been widely used for similar problems (e.g., [refs]).",
+     "ex": "Particle image velocimetry has been widely used for similar problems (e.g., [refs])."
+    },
+    {
+     "t": "A [type] design was adopted to [purpose].",
+     "ex": "A factorial design was adopted to separate the effects of junction angle and discharge ratio."
+    },
+    {
+     "t": "This method avoids [problem] associated with [alternative].",
+     "ex": "This method avoids the scale effects associated with small physical models."
+    },
+    {
+     "t": "We used [method] rather than [alternative] since [reason].",
+     "ex": "We used daily rather than monthly data since flood peaks last only a few days."
+    },
+    {
+     "t": "The choice of [parameter] follows [Author] ([year]).",
+     "ex": "The choice of a 30 s averaging period follows [Author] ([year])."
+    }
+   ]
+  },
+  {
+   "id": "meth-assumptions",
+   "group": "methods",
+   "name": "Stating assumptions",
+   "tip": "State each assumption openly and say briefly why it is reasonable for your case.",
+   "keys": [
+    "assumption",
+    "assumed",
+    "assume",
+    "simplification",
+    "neglected",
+    "idealized"
+   ],
+   "cues": [
+    "assumed",
+    "assume",
+    "neglected",
+    "simplif"
+   ],
+   "phrases": [
+    {
+     "t": "It was assumed that [X].",
+     "ex": "It was assumed that the bed was in equilibrium at the end of each run."
+    },
+    {
+     "t": "[X] was neglected because [reason].",
+     "ex": "Wind stress was neglected because the reservoir surface is sheltered by steep valley sides."
+    },
+    {
+     "t": "For simplicity, [X] is treated as [Y].",
+     "ex": "For simplicity, the channel cross-section is treated as rectangular."
+    },
+    {
+     "t": "This assumption is reasonable when [condition].",
+     "ex": "This assumption is reasonable when the Froude number stays below 0.8."
+    },
+    {
+     "t": "We assume that [X] remains constant over [period].",
+     "ex": "We assume that the rating curve remains constant over each hydrological year."
+    },
+    {
+     "t": "The analysis rests on the assumption that [X].",
+     "ex": "The analysis rests on the assumption that rainfall is uniform across each subcatchment."
+    },
+    {
+     "t": "Following common practice, [X] is assumed to [Y].",
+     "ex": "Following common practice, the pressure distribution is assumed to be hydrostatic."
+    },
+    {
+     "t": "This simplification is unlikely to affect [result] because [reason].",
+     "ex": "This simplification is unlikely to affect peak flows because infiltration is small during intense storms."
+    },
+    {
+     "t": "Under this assumption, [X] reduces to [Y].",
+     "ex": "Under this assumption, the momentum equation reduces to the Manning equation."
+    }
+   ]
+  },
+  {
+   "id": "meth-limitations",
+   "group": "methods",
+   "name": "Noting methodological limitations",
+   "tip": "Mention limitations of the method where you describe it, and explain how you reduced their effect.",
+   "keys": [
+    "limitation",
+    "constraint",
+    "could not",
+    "restricted",
+    "scale effect",
+    "drawback"
+   ],
+   "cues": [
+    "limitation",
+    "could not",
+    "limited",
+    "restricted"
+   ],
+   "phrases": [
+    {
+     "t": "One limitation of [method] is that [weakness].",
+     "ex": "One limitation of the ADV is that it cannot measure within 5 cm of the water surface."
+    },
+    {
+     "t": "Owing to [constraint], [X] could not be measured.",
+     "ex": "Owing to high flow velocities, bed shear stress could not be measured during the flood peak."
+    },
+    {
+     "t": "Scale effects may influence [X], since [reason].",
+     "ex": "Scale effects may influence sediment transport, since the model sand is coarser than a scaled prototype grain."
+    },
+    {
+     "t": "To reduce this effect, [measure].",
+     "ex": "To reduce this effect, each measurement was repeated three times."
+    },
+    {
+     "t": "The [data] cover only [period], which may not include [extreme case].",
+     "ex": "The discharge data cover only 15 years, which may not include a rare extreme flood."
+    },
+    {
+     "t": "The model does not represent [process].",
+     "ex": "The model does not represent bank erosion or channel widening."
+    },
+    {
+     "t": "Measurement uncertainty was about ±[number]% for [X].",
+     "ex": "Measurement uncertainty was about ±5% for discharge."
+    },
+    {
+     "t": "Because of access restrictions, sampling was limited to [condition].",
+     "ex": "Because of access restrictions, sampling was limited to the dry season."
+    },
+    {
+     "t": "These constraints are considered further in Section [n].",
+     "ex": "These constraints are considered further in Section 5.3."
+    }
+   ]
+  },
+  {
+   "id": "res-figures",
+   "group": "results",
+   "name": "Referring to figures and tables",
+   "tip": "Tell the reader what to look for in a figure, not just that the figure exists.",
+   "keys": [
+    "figure",
+    "table",
+    "shown",
+    "illustrated",
+    "plot",
+    "graph",
+    "see"
+   ],
+   "cues": [
+    "figure",
+    "table",
+    "fig.",
+    "shown in"
+   ],
+   "phrases": [
+    {
+     "t": "[Figure n] shows [X] for [conditions].",
+     "ex": "Figure 4 shows the depth-averaged velocity for all six runs."
+    },
+    {
+     "t": "As shown in [Table n], [X].",
+     "ex": "As shown in Table 2, scour depth increased with the junction angle."
+    },
+    {
+     "t": "[X] is plotted against [Y] in [Figure n].",
+     "ex": "Bed shear stress is plotted against the discharge ratio in Figure 6."
+    },
+    {
+     "t": "[Table n] summarizes [X].",
+     "ex": "Table 3 summarizes the calibrated model parameters."
+    },
+    {
+     "t": "The [shaded or colored] areas in [Figure n] mark [X].",
+     "ex": "The shaded areas in Figure 7 mark the separation zone."
+    },
+    {
+     "t": "[Figure n]a–c compare [X] at [locations].",
+     "ex": "Figure 5a–c compare velocity profiles at three cross-sections."
+    },
+    {
+     "t": "It can be seen from [Figure n] that …",
+     "ex": "It can be seen from Figure 8 that the forecast error grows with lead time."
+    },
+    {
+     "t": "The data in [Table n] indicate that …",
+     "ex": "The data in Table 4 indicate that suspended load dominates during floods."
+    },
+    {
+     "t": "[Figure n] illustrates the spatial pattern of [X].",
+     "ex": "Figure 9 illustrates the spatial pattern of erosion and deposition after the flood."
+    },
+    {
+     "t": "Note in [Figure n] that [detail].",
+     "ex": "Note in Figure 3 that the scour hole shifts toward the inner bank at higher discharge ratios."
+    }
+   ]
+  },
+  {
+   "id": "res-main",
+   "group": "results",
+   "name": "Reporting the main finding",
+   "tip": "State the main finding first in plain words, then give the supporting numbers.",
+   "keys": [
+    "main finding",
+    "key result",
+    "most important",
+    "found",
+    "results show",
+    "primary"
+   ],
+   "cues": [
+    "the main",
+    "most",
+    "results show",
+    "we found"
+   ],
+   "phrases": [
+    {
+     "t": "The main finding is that [X].",
+     "ex": "The main finding is that the separation zone controls where fine sediment settles."
+    },
+    {
+     "t": "The results show that [X] increases with [Y].",
+     "ex": "The results show that scour depth increases with tributary momentum."
+    },
+    {
+     "t": "The most striking result is [X].",
+     "ex": "The most striking result is the sudden collapse of the separation zone above a discharge ratio of 0.7."
+    },
+    {
+     "t": "We found that [X].",
+     "ex": "We found that riparian forest reduced flood peaks by about a fifth."
+    },
+    {
+     "t": "[X] was clearly [higher or lower] in [A] than in [B].",
+     "ex": "Turbulence intensity was clearly higher in the mixing layer than in the main channel."
+    },
+    {
+     "t": "In all runs, [X] was observed.",
+     "ex": "In all runs, a scour hole was observed near the downstream junction corner."
+    },
+    {
+     "t": "The key result is that [method] outperformed [alternative].",
+     "ex": "The key result is that the coupled model outperformed the lumped model at all lead times."
+    },
+    {
+     "t": "[X] proved to be the dominant control on [Y].",
+     "ex": "Bed slope proved to be the dominant control on bedload flux."
+    },
+    {
+     "t": "A clear relationship emerged between [X] and [Y].",
+     "ex": "A clear relationship emerged between reservoir age and storage loss."
+    }
+   ]
+  },
+  {
+   "id": "res-trends",
+   "group": "results",
+   "name": "Describing trends over time or along a channel",
+   "tip": "Give the direction, the size and the location or period of a change, not just the word increased.",
+   "keys": [
+    "trend",
+    "increase",
+    "decrease",
+    "along the channel",
+    "downstream",
+    "over time",
+    "peak",
+    "decline"
+   ],
+   "cues": [
+    "increased",
+    "decreased",
+    "downstream",
+    "over time",
+    "peak",
+    "declined"
+   ],
+   "phrases": [
+    {
+     "t": "[X] increased steadily from [value] in [year] to [value] in [year].",
+     "ex": "Annual sediment yield increased steadily from 420 t/km² in 1990 to 610 t/km² in 2020."
+    },
+    {
+     "t": "[X] decreased sharply downstream of [feature].",
+     "ex": "Velocity decreased sharply downstream of the junction apex."
+    },
+    {
+     "t": "[X] peaked at [value] about [time] [before or after] [event].",
+     "ex": "Suspended sediment concentration peaked at 3.8 g/L about 2 hours before the discharge peak."
+    },
+    {
+     "t": "Along the post-confluence channel, [X] [changed] over a distance of [number] channel widths.",
+     "ex": "Along the post-confluence channel, the mixing layer widened over a distance of 8 channel widths."
+    },
+    {
+     "t": "[X] remained nearly constant between [A] and [B].",
+     "ex": "Water surface slope remained nearly constant between sections 3 and 7."
+    },
+    {
+     "t": "A downward trend in [X] was observed after [event].",
+     "ex": "A downward trend in dry-season flow was observed after the dam was completed."
+    },
+    {
+     "t": "[X] fluctuated between [value] and [value] with no clear trend.",
+     "ex": "Bed elevation fluctuated between −0.12 and 0.05 m with no clear trend."
+    },
+    {
+     "t": "[X] recovered to pre-[event] levels within [duration].",
+     "ex": "Fish density recovered to pre-flood levels within two years."
+    },
+    {
+     "t": "The rate of [X] slowed after [time or event].",
+     "ex": "The rate of scour slowed after the first 90 minutes of each run."
+    },
+    {
+     "t": "From [location] onward, [X] began to [verb].",
+     "ex": "From 4 channel widths downstream onward, the velocity profile began to recover."
+    }
+   ]
+  },
+  {
+   "id": "res-quantities",
+   "group": "results",
+   "name": "Describing quantities and percentages",
+   "tip": "Pair every percentage with the absolute value or base it refers to.",
+   "keys": [
+    "percentage",
+    "proportion",
+    "quantity",
+    "amount",
+    "number",
+    "majority",
+    "fraction",
+    "ratio"
+   ],
+   "cues": [
+    "%",
+    "percent",
+    "proportion",
+    "majority",
+    "half",
+    "ratio"
+   ],
+   "phrases": [
+    {
+     "t": "About [number]% of [X] [verb] [Y].",
+     "ex": "About 70% of the annual sediment load passed the gauge during the monsoon months."
+    },
+    {
+     "t": "[X] accounted for [number]% ([value] [unit]) of the total.",
+     "ex": "Bedload accounted for 12% (1.4 Mt) of the total load."
+    },
+    {
+     "t": "The majority of [X] ([number] of [number]) [verb] [Y].",
+     "ex": "The majority of floods (23 of 31) occurred in August."
+    },
+    {
+     "t": "[X] ranged from [value] to [value], with a mean of [value].",
+     "ex": "Flow depth ranged from 0.12 to 0.21 m, with a mean of 0.16 m."
+    },
+    {
+     "t": "[X] was roughly [number] times [larger or smaller] than [Y].",
+     "ex": "The tributary sediment load was roughly three times larger than that of the main stem."
+    },
+    {
+     "t": "Less than [number]% of [X] [verb] [Y].",
+     "ex": "Less than 5% of the reservoir volume was lost in the first decade."
+    },
+    {
+     "t": "Nearly half of [X] [verb] [Y].",
+     "ex": "Nearly half of the gauging stations showed a decrease in low flows."
+    },
+    {
+     "t": "[X] increased by [value] [unit], from [value] to [value].",
+     "ex": "Peak water level increased by 0.6 m, from 3.2 to 3.8 m."
+    },
+    {
+     "t": "The ratio of [X] to [Y] was [value].",
+     "ex": "The ratio of tributary to main-channel discharge was 0.45."
+    },
+    {
+     "t": "A small fraction of [X] ([number]%) [verb] [Y].",
+     "ex": "A small fraction of the mesh cells (3%) showed velocities above the critical value for erosion."
+    }
+   ]
+  },
+  {
+   "id": "res-compare",
+   "group": "results",
+   "name": "Comparing groups, conditions or runs",
+   "tip": "Name both things you compare and state which is larger and by how much.",
+   "keys": [
+    "compare",
+    "comparison",
+    "higher than",
+    "lower than",
+    "than",
+    "difference",
+    "runs",
+    "conditions"
+   ],
+   "cues": [
+    "than",
+    "compared",
+    "whereas",
+    "while",
+    "in contrast"
+   ],
+   "phrases": [
+    {
+     "t": "Compared with [A], [B] showed [difference].",
+     "ex": "Compared with Run 1, Run 4 showed a 30% deeper scour hole."
+    },
+    {
+     "t": "[X] was higher in [A] ([value]) than in [B] ([value]).",
+     "ex": "Shear stress was higher in the junction zone (4.1 Pa) than in the upstream channel (2.6 Pa)."
+    },
+    {
+     "t": "Whereas [A] [result], [B] [result].",
+     "ex": "Whereas the 30° junction produced a narrow scour hole, the 90° junction produced a wide one."
+    },
+    {
+     "t": "The difference between [A] and [B] was largest at [condition].",
+     "ex": "The difference between the two models was largest at lead times above 24 hours."
+    },
+    {
+     "t": "[A] and [B] gave similar values of [X].",
+     "ex": "The ADV and PIV measurements gave similar values of mean velocity."
+    },
+    {
+     "t": "Under [condition A], [X] was [number]% [higher or lower] than under [condition B].",
+     "ex": "Under unsteady flow, scour was 18% deeper than under steady flow at the same peak discharge."
+    },
+    {
+     "t": "Unlike [A], [B] did not [result].",
+     "ex": "Unlike the fixed-bed runs, the mobile-bed runs did not show a stable separation zone."
+    },
+    {
+     "t": "[A] performed better than [B] for [condition], but worse for [condition].",
+     "ex": "The 2D model performed better than the 1D model for overbank flows, but worse for in-channel flows."
+    },
+    {
+     "t": "Across all runs, [X] was consistently [higher or lower] for [A].",
+     "ex": "Across all runs, turbulence was consistently higher for the larger junction angle."
+    }
+   ]
+  },
+  {
+   "id": "res-stats",
+   "group": "results",
+   "name": "Reporting statistical results",
+   "tip": "Report the test statistic, its value, the sample size and the p-value in the same sentence.",
+   "keys": [
+    "statistical",
+    "significant",
+    "p-value",
+    "correlation",
+    "regression",
+    "R²",
+    "confidence interval"
+   ],
+   "cues": [
+    "significant",
+    "p <",
+    "p =",
+    "r =",
+    "r²",
+    "confidence"
+   ],
+   "phrases": [
+    {
+     "t": "[X] was significantly [higher or lower] in [A] than in [B] (p < [value]).",
+     "ex": "Scour depth was significantly greater in the mobile-bed runs than in the fixed-bed runs (p < 0.01)."
+    },
+    {
+     "t": "There was a strong positive correlation between [X] and [Y] (r = [value], n = [number]).",
+     "ex": "There was a strong positive correlation between discharge and sediment concentration (r = 0.82, n = 64)."
+    },
+    {
+     "t": "The regression explained [number]% of the variance (R² = [value]).",
+     "ex": "The regression explained 71% of the variance (R² = 0.71)."
+    },
+    {
+     "t": "No significant difference was found between [A] and [B] (p = [value]).",
+     "ex": "No significant difference was found between the two fishway designs (p = 0.34)."
+    },
+    {
+     "t": "The [test] test showed a significant [upward or downward] trend in [X] (p = [value]).",
+     "ex": "The Mann–Kendall test showed a significant upward trend in annual maximum rainfall (p = 0.02)."
+    },
+    {
+     "t": "The mean [X] was [value] (95% CI: [value]–[value]).",
+     "ex": "The mean trap efficiency was 0.86 (95% CI: 0.81–0.90)."
+    },
+    {
+     "t": "[X] was a significant predictor of [Y] (β = [value], p < [value]).",
+     "ex": "Catchment area was a significant predictor of flood peak (β = 0.63, p < 0.001)."
+    },
+    {
+     "t": "The fitted [distribution] passed the [test] test at the [number]% level.",
+     "ex": "The fitted GEV distribution passed the goodness-of-fit test at the 5% level."
+    },
+    {
+     "t": "A one-way ANOVA showed that [factor] had a significant effect on [X] (F([df], [df]) = [value], p = [value]).",
+     "ex": "A one-way ANOVA showed that junction angle had a significant effect on scour depth (F(2, 15) = 9.4, p = 0.002)."
+    },
+    {
+     "t": "The correlation was weak and not significant (r = [value], p = [value]).",
+     "ex": "The correlation between bed slope and fish density was weak and not significant (r = 0.12, p = 0.41)."
+    }
+   ]
+  },
+  {
+   "id": "res-unexpected",
+   "group": "results",
+   "name": "Reporting unexpected or negative results",
+   "tip": "Report unexpected or null results plainly; they are findings too, and readers need them.",
+   "keys": [
+    "unexpected",
+    "surprising",
+    "negative result",
+    "contrary",
+    "no effect",
+    "did not",
+    "failed"
+   ],
+   "cues": [
+    "unexpected",
+    "surpris",
+    "contrary",
+    "did not",
+    "no effect"
+   ],
+   "phrases": [
+    {
+     "t": "Unexpectedly, [X].",
+     "ex": "Unexpectedly, the scour hole was deeper at the lower discharge ratio."
+    },
+    {
+     "t": "Contrary to our hypothesis, [X] did not [Y].",
+     "ex": "Contrary to our hypothesis, vegetation did not reduce peak velocities near the bank."
+    },
+    {
+     "t": "No clear effect of [X] on [Y] was detected.",
+     "ex": "No clear effect of bed discordance on mixing length was detected."
+    },
+    {
+     "t": "Surprisingly, [X] was [opposite of what was expected].",
+     "ex": "Surprisingly, sediment concentration was higher on the falling limb than on the rising limb."
+    },
+    {
+     "t": "The expected [pattern] was not observed.",
+     "ex": "The expected widening of the separation zone at large junction angles was not observed."
+    },
+    {
+     "t": "[Method] failed to [task] under [condition].",
+     "ex": "The forecasting model failed to capture flash floods shorter than three hours."
+    },
+    {
+     "t": "One run deviated from the general pattern: [description].",
+     "ex": "One run deviated from the general pattern: Run 7 showed deposition instead of scour at the junction."
+    },
+    {
+     "t": "These results do not support [hypothesis or theory].",
+     "ex": "These results do not support the idea that the momentum ratio alone controls scour."
+    },
+    {
+     "t": "In contrast to most previous studies, we observed [X].",
+     "ex": "In contrast to most previous studies, we observed no separation zone in the field."
+    }
+   ]
+  },
+  {
+   "id": "disc-interpret",
+   "group": "discussion",
+   "name": "Interpreting the results",
+   "tip": "Move from what you found to what it means, linking each interpretation to a specific result.",
+   "keys": [
+    "interpret",
+    "interpretation",
+    "means",
+    "indicates",
+    "suggests",
+    "implies",
+    "reflects"
+   ],
+   "cues": [
+    "suggests",
+    "indicates",
+    "implies",
+    "this means",
+    "reflects"
+   ],
+   "phrases": [
+    {
+     "t": "This result suggests that [X].",
+     "ex": "This result suggests that the separation zone acts as a trap for fine sediment."
+    },
+    {
+     "t": "The [pattern] indicates that [mechanism] dominates [process].",
+     "ex": "The narrow scour hole indicates that flow convergence dominates bed erosion at the junction."
+    },
+    {
+     "t": "One interpretation of this finding is that …",
+     "ex": "One interpretation of this finding is that bed armor protects the junction from further scour."
+    },
+    {
+     "t": "Taken together, these results imply that [X].",
+     "ex": "Taken together, these results imply that tributary inflow sets the channel shape downstream."
+    },
+    {
+     "t": "The [increase or decrease] in [X] probably reflects [cause].",
+     "ex": "The decrease in low flows probably reflects increased irrigation withdrawals."
+    },
+    {
+     "t": "This pattern is consistent with [mechanism].",
+     "ex": "This pattern is consistent with sediment being supplied mainly by bank collapse."
+    },
+    {
+     "t": "In practical terms, this means that [X].",
+     "ex": "In practical terms, this means that riprap must extend at least three channel widths downstream."
+    },
+    {
+     "t": "The close agreement between [A] and [B] suggests that [X].",
+     "ex": "The close agreement between measured and modeled velocities suggests that the turbulence closure is adequate."
+    },
+    {
+     "t": "These observations point to [X] as a key factor.",
+     "ex": "These observations point to bank vegetation as a key factor in channel stability."
+    }
+   ]
+  },
+  {
+   "id": "disc-compare",
+   "group": "discussion",
+   "name": "Comparing with earlier studies",
+   "tip": "Say whether your results agree or differ, and give a reason when they differ.",
+   "keys": [
+    "comparison",
+    "previous studies",
+    "agree",
+    "differ",
+    "consistent with",
+    "in contrast to",
+    "literature"
+   ],
+   "cues": [
+    "consistent with",
+    "agree",
+    "differ",
+    "in contrast",
+    "similar to"
+   ],
+   "phrases": [
+    {
+     "t": "This finding is consistent with [Author] ([year]), who reported [X].",
+     "ex": "This finding is consistent with [Author] ([year]), who reported a similar scour location in a field confluence."
+    },
+    {
+     "t": "Our results agree with earlier [type] studies (e.g., [refs]).",
+     "ex": "Our results agree with earlier laboratory studies of discordant junctions (e.g., [refs])."
+    },
+    {
+     "t": "The values obtained here ([value]) fall within the range reported by [Author] ([year]).",
+     "ex": "The values obtained here (0.03–0.05) fall within the range reported by [Author] ([year])."
+    },
+    {
+     "t": "In contrast to [Author] ([year]), we found [X].",
+     "ex": "In contrast to [Author] ([year]), we found that the mixing layer did not reach the far bank."
+    },
+    {
+     "t": "These results differ from those of [Author] ([year]), probably because [reason].",
+     "ex": "These results differ from those of [Author] ([year]), probably because their study reach had a sand bed."
+    },
+    {
+     "t": "This confirms the observation by [Author] ([year]) that …",
+     "ex": "This confirms the observation by [Author] ([year]) that bed discordance shifts the scour hole."
+    },
+    {
+     "t": "Our estimate of [X] is [higher or lower] than earlier estimates ([value]) for [setting].",
+     "ex": "Our estimate of storage loss is higher than earlier estimates (0.5% per year) for the region."
+    },
+    {
+     "t": "The present data extend earlier findings to [new condition].",
+     "ex": "The present data extend earlier findings to unsteady flood conditions."
+    },
+    {
+     "t": "While [Author] ([year]) attributed [X] to [cause A], our data point to [cause B].",
+     "ex": "While [Author] ([year]) attributed bar formation to tributary sediment, our data point to flow deceleration."
+    }
+   ]
+  },
+  {
+   "id": "disc-explain",
+   "group": "discussion",
+   "name": "Offering explanations",
+   "tip": "Offer the most likely explanation first, and mark alternatives clearly as alternatives.",
+   "keys": [
+    "explanation",
+    "explain",
+    "reason",
+    "because",
+    "possible cause",
+    "account for",
+    "due to"
+   ],
+   "cues": [
+    "because",
+    "due to",
+    "explanation",
+    "reason",
+    "may be"
+   ],
+   "phrases": [
+    {
+     "t": "One possible explanation is that …",
+     "ex": "One possible explanation is that fine sediment filled the scour hole during the falling limb."
+    },
+    {
+     "t": "This may be because [X].",
+     "ex": "This may be because the tributary carried more sediment than the main channel."
+    },
+    {
+     "t": "A likely reason for [X] is [Y].",
+     "ex": "A likely reason for the lower forecast skill is the sparse rain gauge network."
+    },
+    {
+     "t": "This behavior can be explained by [mechanism].",
+     "ex": "This behavior can be explained by the curvature of streamlines entering the junction."
+    },
+    {
+     "t": "[X] can be attributed to [Y].",
+     "ex": "The higher turbulence can be attributed to vortex shedding at the junction apex."
+    },
+    {
+     "t": "An alternative explanation is that …",
+     "ex": "An alternative explanation is that the gauge rating shifted after the large flood."
+    },
+    {
+     "t": "The difference is likely due to [factor].",
+     "ex": "The difference is likely due to the coarser bed material at the field site."
+    },
+    {
+     "t": "It is also possible that [X] contributed to [Y].",
+     "ex": "It is also possible that bank seepage contributed to the observed bank failures."
+    },
+    {
+     "t": "[Mechanism] would account for both [observation A] and [observation B].",
+     "ex": "Secondary circulation would account for both the outer-bank scour and the inner-bank bar."
+    },
+    {
+     "t": "Further evidence for this explanation comes from [observation].",
+     "ex": "Further evidence for this explanation comes from the fine sediment layer found in the cores."
+    }
+   ]
+  },
+  {
+   "id": "disc-implications",
+   "group": "discussion",
+   "name": "Discussing implications for practice and design",
+   "tip": "Translate the result into a decision a designer, operator or planner could make.",
+   "keys": [
+    "implications",
+    "practice",
+    "design",
+    "engineers",
+    "management",
+    "policy",
+    "practical"
+   ],
+   "cues": [
+    "implication",
+    "design",
+    "practice",
+    "engineers",
+    "management"
+   ],
+   "phrases": [
+    {
+     "t": "These findings have direct implications for the design of [structure].",
+     "ex": "These findings have direct implications for the design of bank protection at river junctions."
+    },
+    {
+     "t": "Designers should consider [X] when [task].",
+     "ex": "Designers should consider tributary momentum when sizing riprap downstream of a confluence."
+    },
+    {
+     "t": "For [users], the results suggest that [action].",
+     "ex": "For reservoir operators, the results suggest that flushing is most effective early in the flood season."
+    },
+    {
+     "t": "Current guidelines may need to be revised to account for [X].",
+     "ex": "Current guidelines may need to be revised to account for scour under unsteady flow."
+    },
+    {
+     "t": "In practice, [action] could reduce [risk or cost] by [number]%.",
+     "ex": "In practice, restoring floodplain wetlands could reduce downstream peak discharge by about 15%."
+    },
+    {
+     "t": "The method could be adopted by [agency or users] at little extra cost.",
+     "ex": "The method could be adopted by flood warning agencies at little extra cost."
+    },
+    {
+     "t": "From a management perspective, [X] is important because [reason].",
+     "ex": "From a management perspective, low-flow variability is important because it governs fish spawning success."
+    },
+    {
+     "t": "These results support [policy or practice].",
+     "ex": "These results support releasing environmental flows in pulses rather than as a constant flow."
+    },
+    {
+     "t": "Ignoring [X] may lead to [consequence] in design.",
+     "ex": "Ignoring bed discordance may lead to underdesigned scour protection."
+    }
+   ]
+  },
+  {
+   "id": "disc-limitations",
+   "group": "discussion",
+   "name": "Acknowledging limitations",
+   "tip": "Name each limitation, say how it could affect the result, and say why the main conclusion still holds.",
+   "keys": [
+    "limitation",
+    "limited",
+    "caution",
+    "shortcoming",
+    "constraint",
+    "generalize",
+    "weakness"
+   ],
+   "cues": [
+    "limitation",
+    "limited",
+    "caution",
+    "should be noted"
+   ],
+   "phrases": [
+    {
+     "t": "Several limitations of this study should be noted.",
+     "ex": "Several limitations of this study should be noted, the first being the small number of field events."
+    },
+    {
+     "t": "The results are based on [condition] and may not apply to [other condition].",
+     "ex": "The results are based on a single junction angle and may not apply to more oblique confluences."
+    },
+    {
+     "t": "Because [constraint], [X] could not be assessed.",
+     "ex": "Because the record is short, long-term trends could not be assessed."
+    },
+    {
+     "t": "The findings should be interpreted with caution, given [reason].",
+     "ex": "The findings should be interpreted with caution, given the uncertainty in the high-flow rating."
+    },
+    {
+     "t": "Although [limitation], we believe the main conclusions hold because [reason].",
+     "ex": "Although the model ignores bank erosion, we believe the main conclusions hold because the banks were stable during the study period."
+    },
+    {
+     "t": "A further limitation concerns [X].",
+     "ex": "A further limitation concerns the use of uniform sediment in the flume."
+    },
+    {
+     "t": "Scale effects cannot be ruled out, particularly for [X].",
+     "ex": "Scale effects cannot be ruled out, particularly for fine sediment transport."
+    },
+    {
+     "t": "The [model or data] does not capture [process], which may [effect].",
+     "ex": "The model does not capture ice cover, which may raise winter water levels."
+    },
+    {
+     "t": "Generalizing these results to [setting] requires further testing.",
+     "ex": "Generalizing these results to large lowland rivers requires further testing."
+    }
+   ]
+  },
+  {
+   "id": "disc-future",
+   "group": "discussion",
+   "name": "Suggesting future work",
+   "tip": "Make suggestions specific: say what to measure or model, where, and why it would help.",
+   "keys": [
+    "future work",
+    "further research",
+    "recommend",
+    "next step",
+    "should be investigated",
+    "extend"
+   ],
+   "cues": [
+    "future",
+    "further",
+    "next step",
+    "should be"
+   ],
+   "phrases": [
+    {
+     "t": "Future work should examine [X] under [condition].",
+     "ex": "Future work should examine junction scour under sediment-laden tributary inflows."
+    },
+    {
+     "t": "Further research is needed to [task].",
+     "ex": "Further research is needed to test the model in snowmelt-dominated basins."
+    },
+    {
+     "t": "A natural next step is to [task].",
+     "ex": "A natural next step is to couple the flow model with a fish movement model."
+    },
+    {
+     "t": "It would be useful to extend [method] to [case].",
+     "ex": "It would be useful to extend the design chart to trapezoidal channels."
+    },
+    {
+     "t": "Long-term monitoring of [X] would help to [goal].",
+     "ex": "Long-term monitoring of bed levels would help to separate flood effects from gradual trends."
+    },
+    {
+     "t": "[Question] remains open and deserves attention.",
+     "ex": "Whether the separation zone persists during large floods remains open and deserves attention."
+    },
+    {
+     "t": "Field measurements at [setting] are needed to confirm [X].",
+     "ex": "Field measurements at larger confluences are needed to confirm the laboratory trends."
+    },
+    {
+     "t": "Combining [A] with [B] could improve [outcome].",
+     "ex": "Combining radar nowcasts with the hydrological model could improve short-range forecasts."
+    },
+    {
+     "t": "Future studies could also test whether [X].",
+     "ex": "Future studies could also test whether sediment flushing affects fish habitat downstream."
+    }
+   ]
+  },
+  {
+   "id": "conc-summary",
+   "group": "conclusion",
+   "name": "Summarizing the study",
+   "tip": "Restate in one or two sentences what you did and why, without repeating the methods in detail.",
+   "keys": [
+    "summary",
+    "in this study",
+    "this paper",
+    "summarize",
+    "overview",
+    "we have"
+   ],
+   "cues": [
+    "this study",
+    "this paper",
+    "we have",
+    "in summary"
+   ],
+   "phrases": [
+    {
+     "t": "This study investigated [X] using [method].",
+     "ex": "This study investigated flow and scour at a 60° confluence using flume experiments and CFD."
+    },
+    {
+     "t": "In this paper, we have [verb] [X].",
+     "ex": "In this paper, we have presented a low-cost flood forecasting system for small catchments."
+    },
+    {
+     "t": "The work set out to [aim], and [result in brief].",
+     "ex": "The work set out to explain bar formation downstream of the junction, and it identified flow deceleration as the main cause."
+    },
+    {
+     "t": "We combined [A] and [B] to [task].",
+     "ex": "We combined field surveys and a 2D model to assess flood mitigation options."
+    },
+    {
+     "t": "The study has provided [type of output] for [X].",
+     "ex": "The study has provided new turbulence data for asymmetric confluences."
+    },
+    {
+     "t": "Using [data], we examined how [X] responds to [Y].",
+     "ex": "Using 30 years of records, we examined how reservoir storage responds to sediment inflow."
+    },
+    {
+     "t": "This paper has addressed the question of [X].",
+     "ex": "This paper has addressed the question of how vegetation affects floodplain conveyance."
+    },
+    {
+     "t": "Overall, the study shows that [X].",
+     "ex": "Overall, the study shows that simple models can forecast floods with useful lead times."
+    },
+    {
+     "t": "In summary, this work [verb] [X].",
+     "ex": "In summary, this work links junction hydraulics to habitat quality for native fish."
+    }
+   ]
+  },
+  {
+   "id": "conc-findings",
+   "group": "conclusion",
+   "name": "Restating the main findings",
+   "tip": "List the findings in order of importance, each in one sentence with a key number where possible.",
+   "keys": [
+    "main findings",
+    "key findings",
+    "conclusions",
+    "results show",
+    "the following conclusions"
+   ],
+   "cues": [
+    "findings",
+    "conclusions",
+    "first",
+    "second"
+   ],
+   "phrases": [
+    {
+     "t": "The main conclusions are as follows: (1) [finding]; (2) [finding]; (3) [finding].",
+     "ex": "The main conclusions are as follows: (1) scour depth grows with junction angle; (2) unsteady flow deepens the scour hole; (3) riprap size must increase near the apex."
+    },
+    {
+     "t": "First, [finding]. Second, [finding].",
+     "ex": "First, the separation zone traps fine sediment. Second, its size shrinks as the discharge ratio rises."
+    },
+    {
+     "t": "The most important finding is that [X].",
+     "ex": "The most important finding is that forecast skill depends more on rainfall input than on model structure."
+    },
+    {
+     "t": "[X] was found to [verb] [Y] by up to [number]%.",
+     "ex": "Floodplain forest was found to reduce peak flows by up to 22%."
+    },
+    {
+     "t": "The study confirmed that [X].",
+     "ex": "The study confirmed that bed discordance shifts the scour hole toward the tributary side."
+    },
+    {
+     "t": "A key outcome is [X].",
+     "ex": "A key outcome is a design chart for scour depth at junctions of 30° to 90°."
+    },
+    {
+     "t": "The results also revealed that [X].",
+     "ex": "The results also revealed that bedload moves in pulses linked to bar migration."
+    },
+    {
+     "t": "Contrary to common assumptions, [X].",
+     "ex": "Contrary to common assumptions, the smaller tributary controlled the bed shape downstream."
+    },
+    {
+     "t": "These findings hold for [range of conditions].",
+     "ex": "These findings hold for discharge ratios between 0.2 and 0.8 and Froude numbers below 0.6."
+    }
+   ]
+  },
+  {
+   "id": "conc-recommend",
+   "group": "conclusion",
+   "name": "Stating practical recommendations",
+   "tip": "Give recommendations that follow directly from your results and say who should act on them.",
+   "keys": [
+    "recommend",
+    "recommendation",
+    "should",
+    "advise",
+    "guideline",
+    "practice",
+    "design rule"
+   ],
+   "cues": [
+    "recommend",
+    "should",
+    "advise",
+    "suggested"
+   ],
+   "phrases": [
+    {
+     "t": "It is recommended that [action] when [condition].",
+     "ex": "It is recommended that bank protection extend at least four channel widths downstream when the discharge ratio exceeds 0.5."
+    },
+    {
+     "t": "Based on these results, [users] should [action].",
+     "ex": "Based on these results, reservoir operators should flush sediment at the start of the flood season."
+    },
+    {
+     "t": "We recommend using [method] for [task].",
+     "ex": "We recommend using the coupled model for forecasts longer than 12 hours."
+    },
+    {
+     "t": "Designers are advised to [action].",
+     "ex": "Designers are advised to apply a safety factor of 1.3 to scour depths from steady-flow formulas."
+    },
+    {
+     "t": "[Agency or practice] would benefit from [change].",
+     "ex": "Flood warning agencies would benefit from adding upstream water level stations."
+    },
+    {
+     "t": "Where [condition], [measure] should be considered.",
+     "ex": "Where tributaries carry coarse sediment, regular dredging of the post-confluence channel should be considered."
+    },
+    {
+     "t": "A simple rule of thumb is that [X].",
+     "ex": "A simple rule of thumb is that the scour depth is about twice the approach flow depth."
+    },
+    {
+     "t": "Monitoring of [X] should be continued to [purpose].",
+     "ex": "Monitoring of bed levels should be continued to detect long-term degradation."
+    },
+    {
+     "t": "These recommendations apply to [conditions] and should be checked for [other cases].",
+     "ex": "These recommendations apply to sand-bed channels and should be checked for gravel-bed rivers."
+    }
+   ]
+  },
+  {
+   "id": "conc-closing",
+   "group": "conclusion",
+   "name": "Closing statement",
+   "tip": "End with one sentence that places the work in a wider context or looks ahead.",
+   "keys": [
+    "closing",
+    "final sentence",
+    "ending",
+    "concluding remark",
+    "wider context",
+    "finally"
+   ],
+   "cues": [
+    "finally",
+    "ultimately",
+    "in the long term",
+    "more broadly"
+   ],
+   "phrases": [
+    {
+     "t": "Ultimately, [X] will help [goal].",
+     "ex": "Ultimately, better junction models will help protect riverside infrastructure."
+    },
+    {
+     "t": "More broadly, this work shows that [X].",
+     "ex": "More broadly, this work shows that low-cost sensors can fill gaps in flood monitoring."
+    },
+    {
+     "t": "As [trend] continues, [X] will become increasingly important.",
+     "ex": "As rainfall extremes become more frequent, rapid flood forecasting will become increasingly important."
+    },
+    {
+     "t": "We hope that [output] will be useful to [users].",
+     "ex": "We hope that the dataset will be useful to modelers testing confluence simulations."
+    },
+    {
+     "t": "This study is a step toward [goal].",
+     "ex": "This study is a step toward sediment management plans that cover whole river networks."
+    },
+    {
+     "t": "In the long term, [X] could [benefit].",
+     "ex": "In the long term, combining flood control with habitat restoration could benefit both people and rivers."
+    },
+    {
+     "t": "Understanding [X] remains essential for [goal].",
+     "ex": "Understanding confluence dynamics remains essential for sustainable river engineering."
+    },
+    {
+     "t": "The approach offers a basis for [future practice].",
+     "ex": "The approach offers a basis for routine scour checks at river crossings."
+    },
+    {
+     "t": "Finally, the results show that [X] and [Y] need not conflict.",
+     "ex": "Finally, the results show that eco-hydraulic goals and dam safety need not conflict."
+    }
+   ]
+  },
+  {
+   "id": "ack-funding",
+   "group": "acknowledgments",
+   "name": "Thanking funders",
+   "tip": "Name each funder and give the grant number exactly as the funder asks you to.",
+   "keys": [
+    "funding",
+    "funders",
+    "grant",
+    "financial support",
+    "sponsor",
+    "funded by"
+   ],
+   "cues": [
+    "funded",
+    "grant",
+    "support"
+   ],
+   "phrases": [
+    {
+     "t": "This research was funded by [funder] under grant [number].",
+     "ex": "This research was funded by the national research council under grant WR-2023-118."
+    },
+    {
+     "t": "The authors gratefully acknowledge financial support from [funder] (grant no. [number]).",
+     "ex": "The authors gratefully acknowledge financial support from the university research fund (grant no. 2024-07)."
+    },
+    {
+     "t": "[Name] was supported by a [type] scholarship from [funder].",
+     "ex": "The first author was supported by a doctoral scholarship from the higher education commission."
+    },
+    {
+     "t": "Fieldwork was made possible by a grant from [funder].",
+     "ex": "Fieldwork was made possible by a small grant from the water resources research program."
+    },
+    {
+     "t": "The funders had no role in [study design, analysis or the decision to publish].",
+     "ex": "The funders had no role in the study design, data analysis or the decision to publish."
+    },
+    {
+     "t": "Part of this work was carried out during a [visit or fellowship] funded by [funder].",
+     "ex": "Part of this work was carried out during a research visit funded by the faculty travel scheme."
+    },
+    {
+     "t": "We thank [funder] for supporting [activity].",
+     "ex": "We thank the provincial irrigation department for supporting the field campaign."
+    },
+    {
+     "t": "Computing resources were provided by [facility].",
+     "ex": "Computing resources were provided by the university high-performance computing center."
+    },
+    {
+     "t": "This work received no specific grant from any funding agency.",
+     "ex": "This work received no specific grant from any funding agency in the public, commercial or nonprofit sectors."
+    }
+   ]
+  },
+  {
+   "id": "ack-people",
+   "group": "acknowledgments",
+   "name": "Thanking people, data providers and reviewers",
+   "tip": "Thank people for their specific help, and ask their permission before naming them.",
+   "keys": [
+    "thanks",
+    "acknowledge",
+    "grateful",
+    "data providers",
+    "field staff",
+    "reviewers",
+    "technicians"
+   ],
+   "cues": [
+    "thank",
+    "grateful",
+    "acknowledge"
+   ],
+   "phrases": [
+    {
+     "t": "We thank [person or organization] for providing [data].",
+     "ex": "We thank the national meteorological service for providing hourly rainfall data."
+    },
+    {
+     "t": "The authors are grateful to [name] for help with [task].",
+     "ex": "The authors are grateful to the laboratory technicians for help with the flume construction."
+    },
+    {
+     "t": "[Name] and [name] assisted with fieldwork.",
+     "ex": "[Name] and [name] assisted with fieldwork during the monsoon campaign."
+    },
+    {
+     "t": "We thank [number] anonymous reviewers for comments that improved the manuscript.",
+     "ex": "We thank two anonymous reviewers for comments that greatly improved the discussion of scale effects."
+    },
+    {
+     "t": "[Data] were kindly made available by [agency].",
+     "ex": "Discharge data were kindly made available by the river basin authority."
+    },
+    {
+     "t": "We are indebted to [name] for [contribution].",
+     "ex": "We are indebted to the dam operators for access to the spillway gallery."
+    },
+    {
+     "t": "Thanks are also due to [name] for [contribution].",
+     "ex": "Thanks are also due to the local farmers who allowed access to the riverbanks."
+    },
+    {
+     "t": "We acknowledge [name] for valuable discussions on [topic].",
+     "ex": "We acknowledge [name] for valuable discussions on turbulence data processing."
+    },
+    {
+     "t": "The editor, [name], is thanked for handling the manuscript.",
+     "ex": "The editor, [name], is thanked for handling the manuscript so efficiently."
+    }
+   ]
+  },
+  {
+   "id": "gen-hedging",
+   "group": "general",
+   "name": "Being cautious (hedging)",
+   "tip": "Hedge only where the evidence is uncertain; one cautious word per claim is usually enough.",
+   "keys": [
+    "hedging",
+    "cautious",
+    "tentative",
+    "may",
+    "might",
+    "possibly",
+    "likely",
+    "appears"
+   ],
+   "cues": [
+    "may",
+    "might",
+    "possibly",
+    "likely",
+    "appears",
+    "seems"
+   ],
+   "phrases": [
+    {
+     "t": "[X] may [verb] [Y].",
+     "ex": "Vegetation may reduce scour near the bank."
+    },
+    {
+     "t": "It is possible that …",
+     "ex": "It is possible that the gauge underestimated the peak discharge."
+    },
+    {
+     "t": "[X] appears to [verb] [Y].",
+     "ex": "The separation zone appears to shrink at higher discharge ratios."
+    },
+    {
+     "t": "The data suggest that …",
+     "ex": "The data suggest that most sediment enters the reservoir during two or three floods each year."
+    },
+    {
+     "t": "[X] is likely to [verb] under [condition].",
+     "ex": "Scour is likely to deepen under longer flood hydrographs."
+    },
+    {
+     "t": "To some extent, [X].",
+     "ex": "To some extent, bed armoring limits further erosion."
+    },
+    {
+     "t": "In most cases, [X] tends to [verb].",
+     "ex": "In most cases, the mixing layer tends to bend toward the tributary bank."
+    },
+    {
+     "t": "This could be partly due to [X].",
+     "ex": "This could be partly due to wind waves on the reservoir surface."
+    },
+    {
+     "t": "There is some evidence that …",
+     "ex": "There is some evidence that fish avoid zones of high turbulence near the junction."
+    },
+    {
+     "t": "[X] seems to play a role in [Y], although more data are needed.",
+     "ex": "Bank vegetation seems to play a role in channel narrowing, although more data are needed."
+    },
+    {
+     "t": "Under the conditions tested, [X].",
+     "ex": "Under the conditions tested, the stepped spillway dissipated about 80% of the energy."
+    }
+   ]
+  },
+  {
+   "id": "gen-emphasis",
+   "group": "general",
+   "name": "Being emphatic when the evidence is strong",
+   "tip": "Use strong wording only when several independent results point the same way.",
+   "keys": [
+    "emphasis",
+    "emphatic",
+    "clearly",
+    "strong evidence",
+    "confident",
+    "firmly",
+    "definitely"
+   ],
+   "cues": [
+    "clearly",
+    "strongly",
+    "clear",
+    "undoubtedly",
+    "firmly"
+   ],
+   "phrases": [
+    {
+     "t": "The results clearly show that [X].",
+     "ex": "The results clearly show that scour depth increases with junction angle."
+    },
+    {
+     "t": "There is strong evidence that [X].",
+     "ex": "There is strong evidence that the dam has reduced sediment supply to the delta."
+    },
+    {
+     "t": "[X] is a major factor in [Y].",
+     "ex": "The discharge ratio is a major factor in confluence morphology."
+    },
+    {
+     "t": "All [number] runs consistently showed [X].",
+     "ex": "All 18 runs consistently showed scour at the downstream junction corner."
+    },
+    {
+     "t": "It is evident from [source] that [X].",
+     "ex": "It is evident from the long-term record that low flows have declined."
+    },
+    {
+     "t": "These data firmly establish [X].",
+     "ex": "These data firmly establish the link between deforestation and higher sediment yields."
+    },
+    {
+     "t": "Without doubt, [X] is the dominant [factor or process].",
+     "ex": "Without doubt, flushing is the dominant sediment removal process at this reservoir."
+    },
+    {
+     "t": "[X] must be considered in [design or analysis].",
+     "ex": "Unsteady flow must be considered in scour design at river junctions."
+    },
+    {
+     "t": "Independent measurements confirm that [X].",
+     "ex": "Independent ADCP and float measurements confirm that surface velocities exceeded 3 m/s."
+    }
+   ]
+  },
+  {
+   "id": "gen-compare",
+   "group": "general",
+   "name": "Comparing and contrasting",
+   "tip": "Use parallel structure so the reader can see exactly which features match and which differ.",
+   "keys": [
+    "compare",
+    "contrast",
+    "similarly",
+    "whereas",
+    "in contrast",
+    "likewise",
+    "unlike",
+    "difference"
+   ],
+   "cues": [
+    "whereas",
+    "similarly",
+    "unlike",
+    "in contrast",
+    "likewise",
+    "while"
+   ],
+   "phrases": [
+    {
+     "t": "Similarly, [X].",
+     "ex": "Similarly, the tributary bed showed fine sediment deposits after each flood."
+    },
+    {
+     "t": "[A] is [property], whereas [B] is [property].",
+     "ex": "The main channel is sand-bedded, whereas the tributary is gravel-bedded."
+    },
+    {
+     "t": "In contrast to [A], [B] [property].",
+     "ex": "In contrast to steady flow, unsteady flow produced an asymmetric scour hole."
+    },
+    {
+     "t": "Both [A] and [B] [shared property].",
+     "ex": "Both the 1D and the 2D models reproduced the timing of the flood peak."
+    },
+    {
+     "t": "Unlike [A], [B] [difference].",
+     "ex": "Unlike earth dams, concrete gravity dams can tolerate short periods of overtopping."
+    },
+    {
+     "t": "[A] differs from [B] in that [difference].",
+     "ex": "Open-channel flow differs from pipe flow in that it has a free surface."
+    },
+    {
+     "t": "Likewise, [X].",
+     "ex": "Likewise, fish counts dropped during the period of high turbidity."
+    },
+    {
+     "t": "While [A] [property], [B] [property].",
+     "ex": "While lumped models are fast, distributed models capture spatial rainfall patterns."
+    },
+    {
+     "t": "[A] and [B] share [feature] but differ in [feature].",
+     "ex": "The two reservoirs share a similar inflow regime but differ in trap efficiency."
+    },
+    {
+     "t": "Compared with [A], [B] is [property].",
+     "ex": "Compared with riprap, gabions are cheaper but less durable."
+    }
+   ]
+  },
+  {
+   "id": "gen-cause",
+   "group": "general",
+   "name": "Explaining cause and effect",
+   "tip": "Make the direction of cause clear, and do not imply cause from correlation alone.",
+   "keys": [
+    "cause",
+    "effect",
+    "because",
+    "due to",
+    "leads to",
+    "results in",
+    "consequently",
+    "therefore"
+   ],
+   "cues": [
+    "because",
+    "due to",
+    "leads to",
+    "results in",
+    "therefore",
+    "as a result"
+   ],
+   "phrases": [
+    {
+     "t": "[X] leads to [Y].",
+     "ex": "Flow convergence at the junction leads to bed scour."
+    },
+    {
+     "t": "As a result, [X].",
+     "ex": "As a result, the reservoir lost a third of its storage in 25 years."
+    },
+    {
+     "t": "[X] is caused by [Y].",
+     "ex": "The backwater effect is caused by the higher water level in the main channel."
+    },
+    {
+     "t": "Because [cause], [effect].",
+     "ex": "Because the tributary is steeper, it delivers coarser sediment to the confluence."
+    },
+    {
+     "t": "[X] results in [Y], which in turn [Z].",
+     "ex": "Deforestation results in more runoff, which in turn raises flood peaks."
+    },
+    {
+     "t": "Consequently, [X].",
+     "ex": "Consequently, the spillway must be designed for a larger inflow flood."
+    },
+    {
+     "t": "[X] is driven by [Y].",
+     "ex": "Mixing at the confluence is driven by shear-layer turbulence and secondary flow."
+    },
+    {
+     "t": "Owing to [cause], [effect].",
+     "ex": "Owing to the narrow gorge, flood waves travel quickly to the dam."
+    },
+    {
+     "t": "This in turn reduces [X].",
+     "ex": "This in turn reduces the dissolved oxygen available to fish."
+    },
+    {
+     "t": "[X] triggers [Y] when [condition].",
+     "ex": "Rapid drawdown triggers bank failure when pore pressures remain high."
+    }
+   ]
+  },
+  {
+   "id": "gen-examples",
+   "group": "general",
+   "name": "Giving examples",
+   "tip": "Choose examples close to your reader's experience and introduce them clearly.",
+   "keys": [
+    "example",
+    "for example",
+    "for instance",
+    "such as",
+    "e.g.",
+    "including",
+    "illustrate"
+   ],
+   "cues": [
+    "for example",
+    "for instance",
+    "such as",
+    "e.g.",
+    "including"
+   ],
+   "phrases": [
+    {
+     "t": "For example, [X].",
+     "ex": "For example, the largest flood in the record moved more sediment than the previous five years combined."
+    },
+    {
+     "t": "[Category], such as [A] and [B], [verb] [Y].",
+     "ex": "Hydraulic structures, such as weirs and culverts, can block fish movement."
+    },
+    {
+     "t": "A typical example is [X].",
+     "ex": "A typical example is the scour hole that forms below a low-head weir."
+    },
+    {
+     "t": "For instance, [X].",
+     "ex": "For instance, a 10% rise in roughness raised the flood level by 0.15 m."
+    },
+    {
+     "t": "This is illustrated by [case].",
+     "ex": "This is illustrated by the failure of the bank protection during the last major flood."
+    },
+    {
+     "t": "[X] includes, for example, [A], [B] and [C].",
+     "ex": "Nature-based mitigation includes, for example, wetlands, setback levees and floodplain forests."
+    },
+    {
+     "t": "A familiar case is [X], where [Y].",
+     "ex": "A familiar case is the small hillside reservoir, where storage drops much faster than planned."
+    },
+    {
+     "t": "To illustrate, consider [case].",
+     "ex": "To illustrate, consider a 50 m wide river joined by a 20 m wide tributary."
+    },
+    {
+     "t": "This applies in particular to [X].",
+     "ex": "This applies in particular to small reservoirs in steep catchments."
+    }
+   ]
+  },
+  {
+   "id": "gen-define",
+   "group": "general",
+   "name": "Defining terms",
+   "tip": "Define a term the first time you use it, and then keep using exactly the same word.",
+   "keys": [
+    "define",
+    "definition",
+    "term",
+    "refers to",
+    "is defined as",
+    "meaning",
+    "known as"
+   ],
+   "cues": [
+    "defined as",
+    "refers to",
+    "known as",
+    "is termed",
+    "means"
+   ],
+   "phrases": [
+    {
+     "t": "[Term] is defined as [definition].",
+     "ex": "The discharge ratio is defined as the tributary discharge divided by the post-confluence discharge."
+    },
+    {
+     "t": "In this paper, [term] refers to [meaning].",
+     "ex": "In this paper, the confluence hydrodynamic zone refers to the area where flows from both channels interact."
+    },
+    {
+     "t": "[Term], also known as [term], is [definition].",
+     "ex": "The mixing layer, also known as the shear layer, is the zone between two flows of different velocity."
+    },
+    {
+     "t": "The term [term] is used here to describe [meaning].",
+     "ex": "The term 'flood pulse' is used here to describe a seasonal rise in discharge that inundates the floodplain."
+    },
+    {
+     "t": "[Term] can be broadly defined as [definition].",
+     "ex": "Eco-hydraulics can be broadly defined as the study of how flow conditions shape aquatic life."
+    },
+    {
+     "t": "Following [Author] ([year]), [term] is taken to mean [meaning].",
+     "ex": "Following [Author] ([year]), bankfull discharge is taken to mean the flow that just fills the channel."
+    },
+    {
+     "t": "We use [term] to mean [meaning], rather than [other meaning].",
+     "ex": "We use 'sediment yield' to mean the load leaving the catchment, rather than the load eroded from hillslopes."
+    },
+    {
+     "t": "[Term] ([abbreviation]) is [definition].",
+     "ex": "The probable maximum flood (PMF) is the largest flood that could reasonably occur at a site."
+    },
+    {
+     "t": "Here, [symbol] denotes [quantity].",
+     "ex": "Here, q denotes the unit discharge in m²/s."
+    }
+   ]
+  },
+  {
+   "id": "gen-classify",
+   "group": "general",
+   "name": "Classifying and listing",
+   "tip": "Say how many categories there are and on what basis, then list them in a consistent order.",
+   "keys": [
+    "classify",
+    "categories",
+    "types",
+    "list",
+    "grouped",
+    "divided",
+    "consists of",
+    "kinds"
+   ],
+   "cues": [
+    "types",
+    "categories",
+    "classified",
+    "grouped",
+    "divided"
+   ],
+   "phrases": [
+    {
+     "t": "[X] can be divided into [number] types: [list].",
+     "ex": "Sediment load can be divided into three types: bedload, suspended load and wash load."
+    },
+    {
+     "t": "[X] are commonly classified according to [criterion].",
+     "ex": "Dams are commonly classified according to their construction material."
+    },
+    {
+     "t": "Three main categories of [X] can be identified.",
+     "ex": "Three main categories of flood mitigation measure can be identified."
+    },
+    {
+     "t": "[X] consists of [list].",
+     "ex": "The fishway consists of an entrance, a series of pools and an exit."
+    },
+    {
+     "t": "The first group includes [A]; the second, [B].",
+     "ex": "The first group includes structural measures; the second, nonstructural measures such as warnings."
+    },
+    {
+     "t": "Based on [criterion], the [items] were grouped into [number] classes.",
+     "ex": "Based on bed slope, the reaches were grouped into four classes."
+    },
+    {
+     "t": "Each [item] falls into one of two categories: [A] or [B].",
+     "ex": "Each run falls into one of two categories: concordant or discordant beds."
+    },
+    {
+     "t": "The main components of [X] are: (1) [item], (2) [item] and (3) [item].",
+     "ex": "The main components of the warning system are: (1) rain gauges, (2) a forecast model and (3) an alert service."
+    },
+    {
+     "t": "These can be further subdivided into [subgroups].",
+     "ex": "These can be further subdivided into gated and ungated spillways."
+    }
+   ]
+  },
+  {
+   "id": "gen-transitions",
+   "group": "general",
+   "name": "Signaling transitions",
+   "tip": "Use a transition word to show how the next sentence relates to the last: adding, contrasting, sequencing or concluding.",
+   "keys": [
+    "transition",
+    "linking words",
+    "connectors",
+    "moreover",
+    "however",
+    "furthermore",
+    "first",
+    "finally",
+    "therefore"
+   ],
+   "cues": [
+    "however",
+    "moreover",
+    "furthermore",
+    "in addition",
+    "finally",
+    "therefore"
+   ],
+   "phrases": [
+    {
+     "t": "In addition, [X].",
+     "ex": "In addition, the tributary supplies most of the fine sediment."
+    },
+    {
+     "t": "Moreover, [X].",
+     "ex": "Moreover, the forecasts were available six hours earlier than before."
+    },
+    {
+     "t": "However, [X].",
+     "ex": "However, the model underestimated scour at the highest discharge."
+    },
+    {
+     "t": "On the other hand, [X].",
+     "ex": "On the other hand, larger riprap is harder to place in deep water."
+    },
+    {
+     "t": "First, … Second, … Finally, …",
+     "ex": "First, the bed was leveled. Second, the flow was started. Finally, the bed was surveyed."
+    },
+    {
+     "t": "Subsequently, [X].",
+     "ex": "Subsequently, the dam operators lowered the reservoir level."
+    },
+    {
+     "t": "Nevertheless, [X].",
+     "ex": "Nevertheless, the simple model gave useful warnings for most events."
+    },
+    {
+     "t": "Therefore, [X].",
+     "ex": "Therefore, the scour protection was extended downstream."
+    },
+    {
+     "t": "Turning now to [topic], …",
+     "ex": "Turning now to sediment transport, the results show a clear seasonal pattern."
+    },
+    {
+     "t": "Thus, [X].",
+     "ex": "Thus, the separation zone acts as a sediment trap during low flows."
+    },
+    {
+     "t": "Meanwhile, [X].",
+     "ex": "Meanwhile, the water level in the main channel continued to rise."
+    }
+   ]
+  },
+  {
+   "id": "gen-clarify",
+   "group": "general",
+   "name": "Clarifying or restating a thought",
+   "tip": "Restate a dense or technical point in simpler words when the reader might miss its meaning.",
+   "keys": [
+    "in other words",
+    "clarify",
+    "that is",
+    "restate",
+    "put simply",
+    "i.e.",
+    "means"
+   ],
+   "cues": [
+    "in other words",
+    "that is",
+    "put simply",
+    "i.e.",
+    "namely"
+   ],
+   "phrases": [
+    {
+     "t": "In other words, [X].",
+     "ex": "In other words, the tributary pushes the main flow toward the opposite bank."
+    },
+    {
+     "t": "That is, [X].",
+     "ex": "That is, the flow is subcritical everywhere except over the weir crest."
+    },
+    {
+     "t": "Put simply, [X].",
+     "ex": "Put simply, more trees on the floodplain mean slower floods."
+    },
+    {
+     "t": "To put it another way, [X].",
+     "ex": "To put it another way, a 100-year flood has a 1% chance of occurring in any year."
+    },
+    {
+     "t": "This means that [X].",
+     "ex": "This means that the reservoir will be half full of sediment within 40 years."
+    },
+    {
+     "t": "[X], i.e., [restatement].",
+     "ex": "The flow was supercritical, i.e., the Froude number exceeded one."
+    },
+    {
+     "t": "More precisely, [X].",
+     "ex": "More precisely, erosion began when the bed shear stress exceeded 0.4 Pa."
+    },
+    {
+     "t": "What this shows is that [X].",
+     "ex": "What this shows is that the timing of rainfall matters as much as its amount."
+    },
+    {
+     "t": "Namely, [X].",
+     "ex": "Namely, the two flows remained separate for about five channel widths."
+    }
+   ]
+  },
+  {
+   "id": "gen-summarize",
+   "group": "general",
+   "name": "Summarizing a paragraph",
+   "tip": "End a long paragraph with one sentence that states its main point.",
+   "keys": [
+    "summarize",
+    "in summary",
+    "overall",
+    "in short",
+    "to sum up",
+    "taken together"
+   ],
+   "cues": [
+    "in summary",
+    "overall",
+    "in short",
+    "to sum up",
+    "taken together"
+   ],
+   "phrases": [
+    {
+     "t": "In summary, [X].",
+     "ex": "In summary, the confluence is a zone of strong mixing and complex bed change."
+    },
+    {
+     "t": "Overall, [X].",
+     "ex": "Overall, the model performed well for medium and large floods."
+    },
+    {
+     "t": "In short, [X].",
+     "ex": "In short, the dam has changed both the flow and the sediment regime downstream."
+    },
+    {
+     "t": "To sum up, [X].",
+     "ex": "To sum up, three factors control scour at the junction: angle, discharge ratio and bed discordance."
+    },
+    {
+     "t": "Taken together, these points show that [X].",
+     "ex": "Taken together, these points show that reservoir sedimentation is a regional problem."
+    },
+    {
+     "t": "The overall picture is one of [X].",
+     "ex": "The overall picture is one of declining low flows and more intense floods."
+    },
+    {
+     "t": "These observations can be summarized as follows: [X].",
+     "ex": "These observations can be summarized as follows: scour deepens with time but at a falling rate."
+    },
+    {
+     "t": "The key point is that [X].",
+     "ex": "The key point is that the separation zone is not fixed but moves with the flow."
+    },
+    {
+     "t": "Broadly speaking, [X].",
+     "ex": "Broadly speaking, the steeper subcatchments produce the most sediment."
+    }
+   ]
+  },
+  {
+   "id": "gen-equation",
+   "group": "general",
+   "name": "Introducing an equation or model",
+   "tip": "Introduce each equation in a sentence, then define every symbol and its unit right after it.",
+   "keys": [
+    "equation",
+    "formula",
+    "expressed",
+    "given by",
+    "where",
+    "symbol",
+    "model",
+    "Eq."
+   ],
+   "cues": [
+    "equation",
+    "eq.",
+    "given by",
+    "where",
+    "formula"
+   ],
+   "phrases": [
+    {
+     "t": "The [quantity] is given by Eq. ([n]), where …",
+     "ex": "The discharge is given by Eq. (1), where A is the flow area and V is the mean velocity."
+    },
+    {
+     "t": "[Quantity] is calculated as follows:",
+     "ex": "The Froude number is calculated as follows:"
+    },
+    {
+     "t": "Following [Author] ([year]), [quantity] is expressed as",
+     "ex": "Following [Author] ([year]), the bed shear stress is expressed as"
+    },
+    {
+     "t": "where [symbol] is [quantity] ([unit]) and [symbol] is [quantity] ([unit]).",
+     "ex": "where h is the flow depth (m) and S is the energy slope (–)."
+    },
+    {
+     "t": "Substituting Eq. ([n]) into Eq. ([n]) gives",
+     "ex": "Substituting Eq. (2) into Eq. (3) gives"
+    },
+    {
+     "t": "Eq. ([n]) assumes that [condition].",
+     "ex": "Eq. (4) assumes that the flow is uniform and the bed is rigid."
+    },
+    {
+     "t": "The [model] is based on the relation between [X] and [Y]:",
+     "ex": "The rating curve is based on the relation between stage and discharge:"
+    },
+    {
+     "t": "[Quantity] was estimated from Eq. ([n]) using [input].",
+     "ex": "Trap efficiency was estimated from Eq. (5) using the capacity–inflow ratio."
+    },
+    {
+     "t": "Rearranging Eq. ([n]) for [variable] yields",
+     "ex": "Rearranging Eq. (6) for the critical depth yields"
+    },
+    {
+     "t": "The coefficients [symbols] were obtained by [method].",
+     "ex": "The coefficients a and b were obtained by least-squares fitting to the gauged data."
+    }
+   ]
+  },
+  {
+   "id": "gen-crossref",
+   "group": "general",
+   "name": "Referring to other parts of the paper",
+   "tip": "Point to the exact section, figure or table rather than writing 'above' or 'below'.",
+   "keys": [
+    "section",
+    "see",
+    "as shown",
+    "cross-reference",
+    "earlier",
+    "later",
+    "appendix",
+    "refer"
+   ],
+   "cues": [
+    "section",
+    "as shown",
+    "see",
+    "appendix",
+    "as noted"
+   ],
+   "phrases": [
+    {
+     "t": "As shown in Section [n], [X].",
+     "ex": "As shown in Section 4.2, scour depth increases with junction angle."
+    },
+    {
+     "t": "As discussed in Section [n], …",
+     "ex": "As discussed in Section 3, the model was calibrated against data from 2018."
+    },
+    {
+     "t": "This is examined in more detail in Section [n].",
+     "ex": "The role of bed discordance is examined in more detail in Section 5.1."
+    },
+    {
+     "t": "… (see Section [n]).",
+     "ex": "The calibration period was chosen to include two large floods (see Section 3.4)."
+    },
+    {
+     "t": "Details are given in Appendix [letter].",
+     "ex": "Details of the sediment sampling are given in Appendix B."
+    },
+    {
+     "t": "Recall from Section [n] that [X].",
+     "ex": "Recall from Section 2 that the tributary joins at 60°."
+    },
+    {
+     "t": "The [method or result] described in Section [n] is applied here to [case].",
+     "ex": "The method described in Section 3 is applied here to a recent flood."
+    },
+    {
+     "t": "We return to this point in Section [n].",
+     "ex": "We return to this point in Section 6."
+    },
+    {
+     "t": "Section [n] showed that [X]; here we [next step].",
+     "ex": "Section 4 showed that the separation zone traps sediment; here we estimate how much."
+    }
+   ]
+  },
+  {
+   "id": "gen-uncertainty",
+   "group": "general",
+   "name": "Describing uncertainty and error",
+   "tip": "Give the size and source of each uncertainty, and say whether it could change your conclusion.",
+   "keys": [
+    "uncertainty",
+    "error",
+    "accuracy",
+    "precision",
+    "confidence interval",
+    "±",
+    "sensitivity"
+   ],
+   "cues": [
+    "uncertainty",
+    "error",
+    "±",
+    "accuracy",
+    "confidence"
+   ],
+   "phrases": [
+    {
+     "t": "The uncertainty in [X] is estimated at ±[number]%.",
+     "ex": "The uncertainty in high-flow discharge is estimated at ±12%."
+    },
+    {
+     "t": "The main source of error is [X].",
+     "ex": "The main source of error is the extrapolation of the rating curve above bankfull stage."
+    },
+    {
+     "t": "[X] was measured with an accuracy of ±[value] [unit].",
+     "ex": "Bed elevation was measured with an accuracy of ±2 mm."
+    },
+    {
+     "t": "Error bars in [Figure n] show [measure].",
+     "ex": "Error bars in Figure 6 show one standard deviation across three repeat runs."
+    },
+    {
+     "t": "The [difference] lies within the measurement uncertainty.",
+     "ex": "The 3% difference between runs lies within the measurement uncertainty."
+    },
+    {
+     "t": "A sensitivity analysis showed that [X] changes by [number]% when [parameter] varies by ±[number]%.",
+     "ex": "A sensitivity analysis showed that peak depth changes by 4% when Manning's n varies by ±20%."
+    },
+    {
+     "t": "Uncertainty bounds were derived from [method].",
+     "ex": "Uncertainty bounds were derived from 500 Monte Carlo simulations."
+    },
+    {
+     "t": "The [number]% confidence interval of [X] is [value]–[value].",
+     "ex": "The 90% confidence interval of the 100-year flood is 1,850–2,420 m³/s."
+    },
+    {
+     "t": "Random errors were reduced by [method].",
+     "ex": "Random errors were reduced by averaging over 3-minute records."
+    },
+    {
+     "t": "Systematic errors may arise from [source].",
+     "ex": "Systematic errors may arise from misalignment of the probe relative to the flow."
+    }
+   ]
+  }
+ ],
+ "rephrase": [
+  {
+   "id": "aim",
+   "label": "Stating the aim",
+   "variants": [
+    "This study aims to",
+    "The aim of this study is to",
+    "This study seeks to",
+    "The purpose of this study is to",
+    "This work sets out to",
+    "The goal of this research is to",
+    "This paper attempts to"
+   ]
+  },
+  {
+   "id": "focus",
+   "label": "Stating the focus",
+   "variants": [
+    "This study focuses on",
+    "This paper concentrates on",
+    "This work centers on",
+    "The focus of this study is",
+    "This research addresses"
+   ]
+  },
+  {
+   "id": "gap",
+   "label": "Pointing to a gap",
+   "variants": [
+    "Little is known about",
+    "Few studies have examined",
+    "Little attention has been paid to",
+    "Little research has addressed",
+    "There is limited understanding of",
+    "Relatively little is understood about"
+   ]
+  },
+  {
+   "id": "previous-studies",
+   "label": "Citing previous studies",
+   "variants": [
+    "Previous studies have shown that",
+    "Earlier work has shown that",
+    "Past research has shown that",
+    "Prior studies have demonstrated that",
+    "Earlier investigations have found that",
+    "Several authors have reported that"
+   ]
+  },
+  {
+   "id": "importance",
+   "label": "Saying something matters",
+   "variants": [
+    "is important for",
+    "is essential for",
+    "is crucial for",
+    "is vital for",
+    "is central to",
+    "is key to"
+   ]
+  },
+  {
+   "id": "role",
+   "label": "Saying something plays a role",
+   "variants": [
+    "plays a key role in",
+    "plays a major part in",
+    "is a key factor in",
+    "contributes strongly to",
+    "is central to"
+   ]
+  },
+  {
+   "id": "method-used",
+   "label": "Saying a method was used",
+   "variants": [
+    "was used to",
+    "was employed to",
+    "was applied to",
+    "was adopted to",
+    "was chosen to"
+   ]
+  },
+  {
+   "id": "result-shows",
+   "label": "Saying what the results show",
+   "variants": [
+    "The results show that",
+    "The results indicate that",
+    "The data reveal that",
+    "The findings suggest that",
+    "The analysis demonstrates that",
+    "It was found that"
+   ]
+  },
+  {
+   "id": "figure-reference",
+   "label": "Referring to a figure",
+   "variants": [
+    "Figure [n] shows",
+    "Figure [n] presents",
+    "Figure [n] illustrates",
+    "Figure [n] displays",
+    "Figure [n] depicts"
+   ]
+  },
+  {
+   "id": "increase",
+   "label": "Describing an increase",
+   "variants": [
+    "increased",
+    "rose",
+    "grew",
+    "climbed"
+   ]
+  },
+  {
+   "id": "decrease",
+   "label": "Describing a decrease",
+   "variants": [
+    "decreased",
+    "fell",
+    "declined",
+    "dropped",
+    "diminished"
+   ]
+  },
+  {
+   "id": "no-change",
+   "label": "Describing little or no change",
+   "variants": [
+    "remained stable",
+    "remained constant",
+    "stayed nearly the same",
+    "changed little",
+    "showed little variation"
+   ]
+  },
+  {
+   "id": "significant-difference",
+   "label": "Reporting a significant difference",
+   "variants": [
+    "A significant difference was found between",
+    "A significant difference was observed between",
+    "A statistically significant difference emerged between",
+    "There was a significant difference between",
+    "Significant differences were detected between"
+   ]
+  },
+  {
+   "id": "approximately",
+   "label": "Giving an approximate value",
+   "variants": [
+    "approximately",
+    "about",
+    "around",
+    "roughly",
+    "some"
+   ]
+  },
+  {
+   "id": "compared-with",
+   "label": "Comparing with something",
+   "variants": [
+    "compared with",
+    "in comparison with",
+    "relative to",
+    "when compared with"
+   ]
+  },
+  {
+   "id": "consistent-with",
+   "label": "Saying results match",
+   "variants": [
+    "consistent with",
+    "in agreement with",
+    "in line with",
+    "in keeping with",
+    "compatible with"
+   ]
+  },
+  {
+   "id": "agreement",
+   "label": "Agreeing with the literature",
+   "variants": [
+    "This is consistent with",
+    "This agrees with",
+    "This is in line with",
+    "This supports",
+    "This corroborates",
+    "This matches"
+   ]
+  },
+  {
+   "id": "disagreement",
+   "label": "Disagreeing with the literature",
+   "variants": [
+    "This contrasts with",
+    "This differs from",
+    "This is at odds with",
+    "This conflicts with",
+    "This runs counter to",
+    "This contradicts"
+   ]
+  },
+  {
+   "id": "contrast",
+   "label": "Contrasting (connector)",
+   "variants": [
+    "However,",
+    "In contrast,",
+    "By contrast,",
+    "On the other hand,",
+    "Conversely,"
+   ]
+  },
+  {
+   "id": "concession",
+   "label": "Conceding a point",
+   "variants": [
+    "Nevertheless,",
+    "Nonetheless,",
+    "Even so,",
+    "That said,",
+    "Still,"
+   ]
+  },
+  {
+   "id": "addition",
+   "label": "Adding a point (connector)",
+   "variants": [
+    "In addition,",
+    "Moreover,",
+    "Furthermore,",
+    "Also,",
+    "Additionally,",
+    "What is more,"
+   ]
+  },
+  {
+   "id": "similarity",
+   "label": "Showing similarity",
+   "variants": [
+    "Similarly,",
+    "Likewise,",
+    "In the same way,",
+    "Correspondingly,",
+    "By the same token,"
+   ]
+  },
+  {
+   "id": "cause-clause",
+   "label": "Giving a cause (before a clause)",
+   "variants": [
+    "because",
+    "since",
+    "as",
+    "given that"
+   ]
+  },
+  {
+   "id": "because-of",
+   "label": "Giving a cause (before a noun)",
+   "variants": [
+    "because of",
+    "due to",
+    "owing to",
+    "as a result of",
+    "on account of"
+   ]
+  },
+  {
+   "id": "effect",
+   "label": "Showing a result or effect",
+   "variants": [
+    "As a result,",
+    "Consequently,",
+    "Therefore,",
+    "Thus,",
+    "Hence,",
+    "Accordingly,",
+    "For this reason,"
+   ]
+  },
+  {
+   "id": "example",
+   "label": "Giving an example",
+   "variants": [
+    "For example,",
+    "For instance,",
+    "To illustrate,",
+    "As an example,",
+    "By way of example,"
+   ]
+  },
+  {
+   "id": "in-particular",
+   "label": "Singling something out",
+   "variants": [
+    "In particular,",
+    "Specifically,",
+    "Notably,",
+    "More specifically,"
+   ]
+  },
+  {
+   "id": "in-other-words",
+   "label": "Restating",
+   "variants": [
+    "In other words,",
+    "That is,",
+    "Put simply,",
+    "To put it another way,",
+    "Simply put,",
+    "Stated differently,"
+   ]
+  },
+  {
+   "id": "emphasize",
+   "label": "Emphasizing a point",
+   "variants": [
+    "It should be emphasized that",
+    "It must be stressed that",
+    "It is worth stressing that",
+    "It is important to note that",
+    "It bears emphasizing that"
+   ]
+  },
+  {
+   "id": "likely",
+   "label": "Saying something is likely",
+   "variants": [
+    "It is likely that",
+    "It is probable that",
+    "It seems likely that",
+    "It appears likely that"
+   ]
+  },
+  {
+   "id": "overall",
+   "label": "Summing up (connector)",
+   "variants": [
+    "Overall,",
+    "In summary,",
+    "In short,",
+    "To sum up,",
+    "On the whole,",
+    "In brief,"
+   ]
+  },
+  {
+   "id": "conclusion",
+   "label": "Signaling the conclusion",
+   "variants": [
+    "In conclusion,",
+    "To conclude,",
+    "In closing,",
+    "As a final point,",
+    "Finally,"
+   ]
+  },
+  {
+   "id": "first",
+   "label": "Starting a sequence",
+   "variants": [
+    "First,",
+    "Firstly,",
+    "To begin with,",
+    "In the first place,"
+   ]
+  },
+  {
+   "id": "next",
+   "label": "Continuing a sequence",
+   "variants": [
+    "Next,",
+    "Then,",
+    "Subsequently,",
+    "After this,",
+    "Following this,"
+   ]
+  },
+  {
+   "id": "finally",
+   "label": "Ending a sequence",
+   "variants": [
+    "Finally,",
+    "Lastly,",
+    "Last,",
+    "In the final step,"
+   ]
+  },
+  {
+   "id": "limitation",
+   "label": "Stating a limitation",
+   "variants": [
+    "A limitation of this study is that",
+    "One shortcoming of this work is that",
+    "A weakness of this approach is that",
+    "One caveat is that",
+    "A constraint of this study is that"
+   ]
+  },
+  {
+   "id": "future-work",
+   "label": "Suggesting future work",
+   "variants": [
+    "Future work should",
+    "Further research should",
+    "Future studies should",
+    "Subsequent work should",
+    "Later studies could"
+   ]
+  },
+  {
+   "id": "despite",
+   "label": "Conceding with a noun",
+   "variants": [
+    "despite",
+    "in spite of",
+    "notwithstanding",
+    "even with"
+   ]
+  },
+  {
+   "id": "in-order-to",
+   "label": "Replacing 'in order to'",
+   "variants": [
+    "in order to",
+    "to",
+    "so as to",
+    "in an effort to"
+   ]
+  },
+  {
+   "id": "many",
+   "label": "Saying 'many'",
+   "variants": [
+    "a large number of",
+    "many",
+    "numerous",
+    "a great many",
+    "a wide range of"
+   ]
+  }
+ ],
+ "strength": [
+  {
+   "id": "reporting-verbs",
+   "label": "How strongly a result supports a claim",
+   "ladder": [
+    "proves",
+    "demonstrates",
+    "confirms",
+    "shows",
+    "indicates",
+    "suggests",
+    "may suggest"
+   ]
+  },
+  {
+   "id": "modal-verbs",
+   "label": "How likely something is (modal verbs)",
+   "ladder": [
+    "will",
+    "would",
+    "is likely to",
+    "may",
+    "might",
+    "could"
+   ]
+  },
+  {
+   "id": "certainty-adverbs",
+   "label": "How certain you are (adverbs)",
+   "ladder": [
+    "certainly",
+    "almost certainly",
+    "very likely",
+    "probably",
+    "perhaps",
+    "possibly"
+   ]
+  },
+  {
+   "id": "frequency",
+   "label": "How often something happens",
+   "ladder": [
+    "always",
+    "almost always",
+    "usually",
+    "often",
+    "sometimes",
+    "occasionally"
+   ]
+  },
+  {
+   "id": "claim-openers",
+   "label": "How to open a claim",
+   "ladder": [
+    "It is clear that",
+    "It is evident that",
+    "It is very likely that",
+    "It is likely that",
+    "It appears that",
+    "It is possible that"
+   ]
+  },
+  {
+   "id": "quantity",
+   "label": "How many cases a claim covers",
+   "ladder": [
+    "all",
+    "almost all",
+    "most",
+    "many",
+    "several",
+    "some",
+    "a few"
+   ]
+  },
+  {
+   "id": "tendency-verbs",
+   "label": "How firmly to state a tendency (example verb: increase)",
+   "ladder": [
+    "increases",
+    "generally increases",
+    "tends to increase",
+    "appears to increase",
+    "seems to increase",
+    "may increase"
+   ]
+  },
+  {
+   "id": "degree-adjectives",
+   "label": "How much something matters",
+   "ladder": [
+    "crucial",
+    "essential",
+    "important",
+    "notable",
+    "useful",
+    "relevant"
+   ]
+  },
+  {
+   "id": "evidence-nouns",
+   "label": "How strong the evidence is (nouns)",
+   "ladder": [
+    "proof",
+    "clear evidence",
+    "evidence",
+    "an indication",
+    "a suggestion",
+    "a hint"
+   ]
+  }
+ ]
+}

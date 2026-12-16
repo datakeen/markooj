@@ -151,8 +151,11 @@ The **Layout** tab sets how the pages look on screen, in print and in exports. T
 
 ## Find and replace
 
-- **Find** (Ctrl+F), **Replace** (Ctrl+H), **Find next** (F3) and **Find previous** (Shift+F4).
-- **Go To** (Ctrl+G) jumps to a heading, or to a page in a PDF or DjVu file.
+- **Find** (Ctrl+F) opens the quick find bar at the top of the page. **Find next** (F3) and **Find previous** (Shift+F4).
+- **Replace** (Ctrl+H, **Home → Replace**, or right-click a selection → **Find and replace**) opens the **Find and Replace** dialog, like Word's, with three tabs: **Find**, **Replace** and **Go To**. Type in **Find what** and **Replace with**, then **Find Next**, **Replace** (the first click finds, the next replaces) or **Replace All** (one Undo takes it all back). When **Match case** is off, the new word takes the capitals of each match: "this word" → "that word" gives "That word" at the start of a sentence.
+- **More >>** shows Word's search options: **Search** All, Down or Up; **Match case**; **Find whole words only**; **Use wildcards** (`?` one character, `*` any text, `[abc]`, `[!a]`, `<` and `>` for the start and end of a word, `@` for repeats, `{2,4}`, and `( )` with `\1` in Replace); **Sounds like** ("Smith" finds "Smyth"); **Find all word forms** ("analyze" finds analyzes, analyzed and analyzing and replaces each with the same form of the new word); **Match prefix** and **Match suffix**; **Ignore punctuation** ("dont" finds "don't") and **Ignore white space**; **Use regular expressions**; and for Urdu and Arabic, **Match diacritics (aarab)**, **Match kashida** and **Match alef hamza**. **Special ▾** inserts codes: `^p` paragraph mark, `^t` tab, `^?` any character, `^#` any digit, `^$` any letter, `^w` white space, `^+` em dash, `^=` en dash, `^s` nonbreaking space, and `^&` (the found text) in Replace.
+- **Go To** (Ctrl+G, **Home → Go To**) jumps to a page (Word mode), a line (Simple mode), a heading (by number or by its words), a comment, footnote, table, figure, equation, link or citation. Type a number, or `+2` / `-1` to move from where you are, or leave it empty and use **Next** and **Previous**. In a PDF or DjVu file it goes to a page.
+- The quick find bar has a **More options** button that opens the dialog with the same text.
 
 ## Word count
 

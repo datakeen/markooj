@@ -928,5 +928,8 @@
   "Your changes will be lost if you don’t save them.": "ستفقد تغييراتك إذا لم تحفظها.",
   "Your installed add-ins keep working.": "تظل الوظائف الإضافية المثبّتة تعمل.",
   "Your open documents come back after the reload, including unsaved changes.": "ستعود مستنداتك المفتوحة بعد إعادة التحميل، بما فيها التغييرات غير المحفوظة.",
-  "Your saved macros appear here.": "تظهر هنا وحدات الماكرو المحفوظة."
+  "Your saved macros appear here.": "تظهر هنا وحدات الماكرو المحفوظة.",
+  "Resize the outline": "تغيير عرض المخطط التفصيلي",
+  "Resize the side pane": "تغيير عرض الجزء الجانبي",
+  "Drag to change the width. Double-click to go back to the usual width.": "اسحب لتغيير العرض. انقر نقرًا مزدوجًا للعودة إلى العرض المعتاد."
 }

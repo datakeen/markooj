@@ -731,7 +731,7 @@
     { type: 'row', items: [small('para.alignLeft', app.tm('Align left'), 'al'), small('para.alignCenter', app.tm('Center'), 'ac'), small('para.alignRight', app.tm('Align right'), 'ar'), small('para.alignJustify', app.tm('Justify'), 'aj'), { type: 'sep' }, small('para.quote', app.tm('Quote'), 'quote'), small('insert.codeBlock', app.tm('Code block'), 'code')] },
   ] }] });
   R.addGroup('home', { id: 'styles', label: app.tm('Styles'), order: 40, items: [gallery] });
-  R.addGroup('home', { id: 'editing', label: app.tm('Editing'), order: 50, items: [big('edit.find', app.tm('Find'), 'search'), { type: 'col', items: [small('edit.replace', app.tm('Replace'), 'mk-replace'), small('edit.selectAll', app.tm('Select all'), 'mk-selall')] }, big('insert.equation', app.tm('Equation'), 'sigma')] });
+  R.addGroup('home', { id: 'editing', label: app.tm('Editing'), order: 50, items: [big('edit.find', app.tm('Find'), 'search'), { type: 'col', items: [small('edit.replace', app.tm('Replace'), 'mk-replace'), small('edit.goTo', app.tm('Go To'), 'toc'), small('edit.selectAll', app.tm('Select all'), 'mk-selall')] }, big('insert.equation', app.tm('Equation'), 'sigma')] });
 
   R.addGroup('insert', { id: 'illustrations', label: app.tm('Illustrations'), order: 10, items: [big('insert.table', app.tm('Table'), 'table'), big('insert.image', app.tm('Picture'), 'image'), big('insert.diagram', app.tm('Diagram'), 'flow')] });
   R.addGroup('insert', { id: 'blocks', label: app.tm('Blocks'), order: 20, items: [big('insert.equation', app.tm('Equation'), 'sigma'), big('insert.code', app.tm('Code'), 'code'), big('insert.callout', app.tm('Callout'), 'info')] });

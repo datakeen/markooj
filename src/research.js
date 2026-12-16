@@ -1065,6 +1065,105 @@ html.mkr-hide-comments .mk-comment{display:none}
   // aarab marks (zabar, zer, pesh, tanween, shadd, jazm, khari zabar…) and Arabic-script letters, for Ignore aarab
   const AARAB_MARKS = 'ً-ْٰٖٗ', AARAB_MARKS_G = new RegExp(`[${AARAB_MARKS}]`, 'g');
   const AR_LETTER = /[ؠ-يٮ-ۓەۮۯۺ-ۼۿݐ-ݿࢠ-ࣉ]/;
+  // ---- Word's search options (shared by the quick bar and the Find and Replace dialog)
+  const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // ^ codes as in Word: ^p paragraph mark, ^t tab, ^# any digit, ^$ any letter, ^? any character, ^w white space,
+  // ^+ em dash, ^= en dash, ^s nonbreaking space, ^~ nonbreaking hyphen, ^- optional hyphen, ^^ a caret
+  const SPECIAL_FIND = { p: '\\n(?:[ \\t]*\\n)*', t: '\\t', '#': '\\p{N}', $: '\\p{L}', '?': '[^\\n]', w: '[ \\t\\u00a0]+', '+': '—', '=': '–', s: '\\u00a0', '~': '\\u2011', '-': '\\u00ad', '^': '\\^' };
+  const SPECIAL_REP = { p: '\n\n', t: '\t', '+': '—', '=': '–', s: ' ', '~': '‑', '-': '­', '^': '^' };
+  function expandSpecial(rep, found) { return String(rep).replace(/\^([pt+=s~\-^&])/g, (all, c) => (c === '&' ? (found == null ? all : found) : SPECIAL_REP[c])); }
+  function wildcardSrc(q) {
+    let out = '', i = 0;
+    while (i < q.length) {
+      const c = q[i];
+      if (c === '\\' && i + 1 < q.length) { out += escRe(q[i + 1]); i += 2; continue; }
+      if (c === '?') { out += '[^\\n]'; i++; continue; }
+      if (c === '*') { out += '[^\\n]*?'; i++; continue; }
+      if (c === '@') { out += '+'; i++; continue; }
+      if (c === '<') { out += '(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_])'; i++; continue; }
+      if (c === '>') { out += '(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])'; i++; continue; }
+      if (c === '[') { const j = q.indexOf(']', i + 2); if (j > i) { let body = q.slice(i + 1, j); const neg = body[0] === '!'; if (neg) body = body.slice(1); out += '[' + (neg ? '^' : '') + body.replace(/[\\[\]^]/g, '\\$&') + ']'; i = j + 1; continue; } }
+      if (c === '{') { const m = /^\{(\d+)(?:[,;](\d*))?\}/.exec(q.slice(i)); if (m) { out += '{' + m[1] + (m[0].includes(',') || m[0].includes(';') ? ',' + (m[2] || '') : '') + '}'; i += m[0].length; continue; } }
+      if (c === '(' || c === ')') { out += c; i++; continue; }
+      out += escRe(c); i++;
+    }
+    return out;
+  }
+  // English word forms ("Find all word forms"): regular endings, and the irregular verbs and plurals research writing uses
+  const IRREG = {};
+  'be:is,was,been,being,am,are,were|have:has,had,had,having|do:does,did,done,doing|go:goes,went,gone,going|write:writes,wrote,written,writing|run:runs,ran,run,running|take:takes,took,taken,taking|give:gives,gave,given,giving|make:makes,made,made,making|find:finds,found,found,finding|show:shows,showed,shown,showing|see:sees,saw,seen,seeing|know:knows,knew,known,knowing|begin:begins,began,begun,beginning|choose:chooses,chose,chosen,choosing|draw:draws,drew,drawn,drawing|grow:grows,grew,grown,growing|rise:rises,rose,risen,rising|fall:falls,fell,fallen,falling|get:gets,got,got,getting|say:says,said,said,saying|think:thinks,thought,thought,thinking|build:builds,built,built,building|bring:brings,brought,brought,bringing|buy:buys,bought,bought,buying|teach:teaches,taught,taught,teaching|lead:leads,led,led,leading|leave:leaves,left,left,leaving|mean:means,meant,meant,meaning|keep:keeps,kept,kept,keeping|hold:holds,held,held,holding|send:sends,sent,sent,sending|spend:spends,spent,spent,spending|feel:feels,felt,felt,feeling|read:reads,read,read,reading|set:sets,set,set,setting|put:puts,put,put,putting|cut:cuts,cut,cut,cutting|seek:seeks,sought,sought,seeking|undertake:undertakes,undertook,undertaken,undertaking|child:children|man:men|woman:women|datum:data|analysis:analyses|hypothesis:hypotheses|criterion:criteria|phenomenon:phenomena|thesis:theses|basis:bases|axis:axes|matrix:matrices|index:indices|vertex:vertices|medium:media|foot:feet|tooth:teeth|mouse:mice'
+    .split('|').forEach(x => { const [b, f] = x.split(':'); const v = f.split(','); IRREG[b] = v.length === 1 ? { base: b, s: v[0] } : { base: b, s: v[0], ed: v[1], en: v[2], ing: v[3], more: v.slice(4) }; });
+  const IRREG_OF = new Map(); for (const [b, f] of Object.entries(IRREG)) for (const w of [f.s, f.ed, f.en, f.ing, ...(f.more || [])]) if (w && !IRREG_OF.has(w)) IRREG_OF.set(w, b);
+  const oneSyllableCvc = w => /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(w);
+  function regularForms(w) {
+    const s = /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /(s|x|z|ch|sh)$/.test(w) ? w + 'es' : w + 's';
+    const ed = /e$/.test(w) ? w + 'd' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ied' : oneSyllableCvc(w) ? w + w.slice(-1) + 'ed' : w + 'ed';
+    const ing = /ie$/.test(w) ? w.slice(0, -2) + 'ying' : /[^eoy]e$/.test(w) ? w.slice(0, -1) + 'ing' : oneSyllableCvc(w) ? w + w.slice(-1) + 'ing' : w + 'ing';
+    return { base: w, s, ed, en: ed, ing };
+  }
+  function formsOf(word) {
+    const w = String(word).toLowerCase(); const b = IRREG_OF.get(w) || w;
+    const f = IRREG[b] ? { ...regularForms(b), ...IRREG[b] } : regularForms(b);
+    return f;
+  }
+  const SLOTS = ['base', 'ing', 's', 'ed', 'en'];
+  const slotOf = (forms, text) => { const t = String(text).toLowerCase(); if (forms.more && forms.more.includes(t)) return 's'; return SLOTS.find(k => forms[k] === t) || 'base'; };
+  function inflectLike(query, found, rep) {
+    const qw = String(query).trim().split(/[\s-]+/), fw = String(found).split(/[\s-]+/), rw = String(rep).split(/(\s+|-)/);
+    const words = rw.filter((_, i) => i % 2 === 0);
+    if (!words.length) return rep;
+    const slots = fw.map((t, i) => (qw[i] ? slotOf(formsOf(qw[i]), t) : 'base'));
+    const apply = (w, slot) => { if (slot === 'base' || !/^[A-Za-z]+$/.test(w)) return w; const f = formsOf(w); return f[slot] || w; };
+    if (words.length === slots.length) { let k = 0; return rw.map((x, i) => (i % 2 ? x : apply(x, slots[k++]))).join(''); }
+    const at = slots.findIndex(s => s !== 'base'); if (at < 0) return rep;
+    const target = at === slots.length - 1 ? words.length - 1 : 0; let k = 0;
+    return rw.map((x, i) => (i % 2 ? x : (k++ === target ? apply(x, slots[at]) : x))).join('');
+  }
+  function soundex(w) {
+    const s = String(w).toUpperCase().replace(/[^A-Z]/g, ''); if (!s) return '';
+    const code = c => ('BFPV'.includes(c) ? '1' : 'CGJKQSXZ'.includes(c) ? '2' : 'DT'.includes(c) ? '3' : c === 'L' ? '4' : 'MN'.includes(c) ? '5' : c === 'R' ? '6' : '');
+    let out = s[0], last = code(s[0]);
+    for (let i = 1; i < s.length && out.length < 4; i++) { const c = s[i], k = code(c); if (k && k !== last) out += k; if (c !== 'H' && c !== 'W') last = k; }
+    return (out + '000').slice(0, 4);
+  }
+  /** The pattern for a Word-style search (not a regular expression): {src, whole}. */
+  function findSource(q, o, text) {
+    if (o.wildcards) return { src: wildcardSrc(q) };
+    const t = q.trim();
+    if (o.soundsLike && /^[A-Za-z]+$/.test(t)) {
+      const key = soundex(t), seen = new Set([t.toLowerCase()]);
+      for (const m of String(text).matchAll(/[A-Za-z]{2,}/g)) { const w = m[0].toLowerCase(); if (!seen.has(w) && soundex(w) === key) seen.add(w); if (seen.size > 200) break; }
+      return { src: '(?:' + [...seen].map(escRe).join('|') + ')', whole: true };
+    }
+    if (o.wordForms && /^[A-Za-z]+(?:[\s-]+[A-Za-z]+)*$/.test(t)) {
+      return { src: t.split(/[\s-]+/).map(w => { const f = formsOf(w); return '(?:' + [...new Set([w.toLowerCase(), ...SLOTS.map(k => f[k]), ...(f.more || [])].filter(Boolean))].sort((a, b) => b.length - a.length).map(escRe).join('|') + ')'; }).join('[\\s-]+'), whole: true };
+    }
+    const arabic = AR_LETTER.test(q);
+    const marks = AARAB_MARKS + (o.kashida ? '' : 'ـ');
+    const join = o.ignorePunct && o.ignoreSpace ? '[\\p{P}\\s]*' : o.ignorePunct ? '\\p{P}*' : o.ignoreSpace ? '\\s*' : '';
+    let s = q;
+    if (arabic && o.ignoreAarab !== false) s = s.replace(AARAB_MARKS_G, '');
+    if (arabic && !o.kashida) s = s.replace(/ـ/g, '');
+    const parts = [];
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (ch === '^' && i + 1 < s.length && SPECIAL_FIND[s[i + 1]]) { parts.push(SPECIAL_FIND[s[++i]]); continue; }
+      if (o.ignorePunct && /\p{P}/u.test(ch)) continue;
+      if (o.ignoreSpace && /\s/.test(ch)) continue;
+      let piece = !o.alefHamza && 'اأإآ'.includes(ch) && arabic ? '[اأإآ]' : escRe(ch);
+      if (AR_LETTER.test(ch) && (o.ignoreAarab !== false || !o.kashida)) piece += `[${o.ignoreAarab !== false ? marks : 'ـ'}]*`;
+      parts.push(piece);
+    }
+    return { src: parts.join(join) || escRe(q) };
+  }
+  function keepCase(found, rep, query) {
+    const letters = String(found).replace(/[^\p{L}]/gu, ''); if (!letters || !/\p{L}/u.test(rep)) return rep;
+    const q = String(query).replace(/[^\p{L}]/gu, '');
+    if (letters.length > 1 && letters === letters.toUpperCase() && letters !== letters.toLowerCase() && q !== q.toUpperCase()) return rep.toUpperCase();
+    const f0 = letters[0], q0 = q[0] || '', r0 = (/\p{L}/u.exec(rep) || [''])[0];
+    if (f0 !== f0.toLowerCase() && q0 === q0.toLowerCase() && r0 === r0.toLowerCase()) return rep.replace(/\p{L}/u, c => c.toUpperCase());
+    return rep;
+  }
   const find = {
     open: false, el: null, opts: { caseSensitive: false, wholeWord: false, regex: false, ignoreAarab: true }, cur: -1, count: 0, ranges: [], srcMatches: [], backend: 'text',
     build() {
@@ -1079,6 +1178,7 @@ html.mkr-hide-comments .mk-comment{display:none}
           <span class="mkr-count" aria-live="polite"></span>
           <button class="mkr-ib" data-a="prev">${icon('chev', 'up')}</button>
           <button class="mkr-ib" data-a="next">${icon('chev')}</button>
+          <button class="mkr-ib" data-a="more">${icon('more')}</button>
           <button class="mkr-ib" data-a="close">${icon('x')}</button>
         </div>
         <div class="mkr-opts">
@@ -1101,6 +1201,7 @@ html.mkr-hide-comments .mk-comment{display:none}
         const a = b.dataset.a;
         if (a === 'toggle') this.showReplace(!el.classList.contains('rep'));
         else if (a === 'prev') this.step(-1); else if (a === 'next') this.step(1);
+        else if (a === 'more') { const rep = this.el.classList.contains('rep'); this.close(); app.commands.run('edit.findDialog', { tab: rep ? 'replace' : 'find', more: true }); }
         else if (a === 'close') this.close(); else if (a === 'one') this.replaceOne(); else if (a === 'all') this.replaceAll();
       });
       this.q.addEventListener('input', app.debounce(() => this.search(true), 140));
@@ -1123,7 +1224,7 @@ html.mkr-hide-comments .mk-comment{display:none}
       const set = (sel, title, text) => { const b = el.querySelector(sel); if (!b) return; if (title) b.title = app.t(title); if (text) b.textContent = app.t(text); };
       el.setAttribute('aria-label', app.t('Find and replace'));
       set('[data-a="toggle"]', app.tm('Show Replace (Ctrl+H)'));
-      set('[data-a="prev"]', app.tm('Previous (Shift+Enter)')); set('[data-a="next"]', app.tm('Next (Enter)')); set('[data-a="close"]', app.tm('Close (Esc)'));
+      set('[data-a="prev"]', app.tm('Previous (Shift+Enter)')); set('[data-a="next"]', app.tm('Next (Enter)')); set('[data-a="close"]', app.tm('Close (Esc)')); set('[data-a="more"]', app.tm('More options: the Find and Replace dialog (Ctrl+H), with wildcards, word forms and Go To'));
       set('[data-o="caseSensitive"]', app.tm('Match upper and lower case (Alt+C)'), app.tm('Match case'));
       set('[data-o="wholeWord"]', app.tm('Whole words only (Alt+W)'), app.tm('Whole words'));
       set('[data-o="regex"]', app.tm('Use a pattern (regular expression) (Alt+R)'), app.tm('Pattern .*'));
@@ -1142,6 +1243,7 @@ html.mkr-hide-comments .mk-comment{display:none}
     },
     show(replace) {
       this.build();
+      if (this.face) { const f = this.face; this.face = null; f.detach?.(); }
       const doc = app.docs.active();
       this.backend = doc && (doc.kind === 'pdf' || doc.kind === 'djvu') ? 'viewer' : 'text';
       this.el.classList.toggle('noreplace', this.backend === 'viewer');
@@ -1175,15 +1277,21 @@ html.mkr-hide-comments .mk-comment{display:none}
     },
     regex() {
       const q = this.q.value; if (!q) return null;
-      let src = this.opts.regex ? q : q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      // Ignore aarab (roadmap Part 4): کتاب finds کِتاب and کتاب, and a search typed with marks finds the plain word too
-      if (!this.opts.regex && this.opts.ignoreAarab !== false && AR_LETTER.test(q)) {
-        src = [...q.replace(AARAB_MARKS_G, '')].map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (AR_LETTER.test(ch) ? `[${AARAB_MARKS}]*` : '')).join('');
+      const o = this.opts;
+      if (o.regex) {
+        let src = q;
+        if (o.wholeWord) src = `(?<![\\p{L}\\p{N}_])(?:${src})(?![\\p{L}\\p{N}_])`;
+        return new RegExp(src, 'gm' + (o.wholeWord ? 'u' : '') + (o.caseSensitive ? '' : 'i'));
       }
-      if (this.opts.wholeWord) src = `(?<![\\p{L}\\p{N}_])(?:${src})(?![\\p{L}\\p{N}_])`;
-      return new RegExp(src, 'gm' + (this.opts.wholeWord ? 'u' : '') + (this.opts.caseSensitive ? '' : 'i'));
+      // Word's search options (the Find and Replace dialog): wildcards, sounds like, word forms, prefix, suffix,
+      // ignore punctuation and spaces, ^p ^t ^# ^$ codes; the quick bar uses the same engine
+      const p = findSource(q, o, this.soundText != null ? this.soundText : (activeDoc()?.text || ''));
+      let src = p.src;
+      if (o.wholeWord || p.whole) src = `(?<![\\p{L}\\p{N}_])(?:${src})(?![\\p{L}\\p{N}_])`;
+      else { if (o.prefix) src = `(?<![\\p{L}\\p{N}_])(?:${src})`; if (o.suffix) src = `(?:${src})(?![\\p{L}\\p{N}_])`; }
+      return new RegExp(src, 'gmu' + (o.caseSensitive ? '' : 'i'));
     },
-    setCount(text, bad) { this.countEl.textContent = text; this.countEl.classList.toggle('none', !!bad); },
+    setCount(text, bad) { this.countEl.textContent = text; this.countEl.classList.toggle('none', !!bad); this.face?.setCount?.(text, bad); },
     clearHighlights() { if (window.CSS && CSS.highlights) { CSS.highlights.delete('mkr-find'); CSS.highlights.delete('mkr-find-cur'); } },
     refreshSoon: app.debounce(() => { if (find.open) find.search(false); }, 120),
     async search(reset) {
@@ -1227,7 +1335,7 @@ html.mkr-hide-comments .mk-comment{display:none}
         if (scroll) { const r = this.ranges[this.cur]; revealRect(r.getBoundingClientRect(), r.startContainer.parentElement); }
       } else {
         const m = this.srcMatches[this.cur]; const doc = activeDoc();
-        if (m && doc && scroll) { selectSource(doc, m.start, m.end); try { editor()?.scrollToLine?.(lineOf(doc.text, m.start)); } catch {} if (!editor()?.setSelection) editor()?.find?.(this.q.value, { ...this.opts, from: m.start }); this.q.focus(); }
+        if (m && doc && scroll) { selectSource(doc, m.start, m.end); try { editor()?.scrollToLine?.(lineOf(doc.text, m.start)); } catch {} if (!editor()?.setSelection) editor()?.find?.(this.q.value, { ...this.opts, from: m.start }); if (this.face) this.face.focus?.(); else this.q.focus(); }
       }
     },
     async step(dir) {
@@ -1253,9 +1361,17 @@ html.mkr-hide-comments .mk-comment{display:none}
       return best;
     },
     replacement(m, re) {
-      const rep = this.r.value;
-      if (!this.opts.regex) return rep;
-      try { return m.text.replace(new RegExp(re.source, re.flags.replace('g', '')), rep); } catch { return rep; }
+      const rep = this.r.value, o = this.opts;
+      if (o.regex) { try { return m.text.replace(new RegExp(re.source, re.flags.replace('g', '')), rep); } catch { return rep; } }
+      if (o.wildcards) {
+        // Word writes \1 for the first ( ) group and ^& for the whole match
+        const r2 = expandSpecial(rep.replace(/\$/g, '$$$$').replace(/\\(\d)/g, '$$$1').replace(/\^&/g, '$$&'), null);
+        try { return m.text.replace(new RegExp(re.source, re.flags.replace('g', '')), r2); } catch { return rep; }
+      }
+      let out = expandSpecial(rep, m.text);
+      if (o.wordForms) out = inflectLike(this.q.value, m.text, out);
+      if (!o.caseSensitive) out = keepCase(m.text, out, this.q.value);
+      return out;
     },
     replaceOne() {
       const doc = activeDoc(); if (!doc || !this.count) return;
@@ -1271,12 +1387,13 @@ html.mkr-hide-comments .mk-comment{display:none}
       let re; try { re = this.regex(); } catch { return; }
       if (!re) return;
       const ms = sourceMatches(doc.text, re, app.mode === 'word');
-      if (!ms.length) { this.setCount(app.t('No results'), true); return; }
+      if (!ms.length) { this.setCount(app.t('No results'), true); return 0; }
       let out = doc.text;
       for (const m of [...ms].reverse()) out = out.slice(0, m.start) + this.replacement(m, re) + out.slice(m.end);
       doc.setText(out, 'research-find');
-      app.ui.toast(app.tn('Replaced {count} matches', ms.length));
+      app.ui.toast(app.tn('Replaced {count} matches', ms.length), { actions: [{ label: app.t('Undo'), run: () => app.commands.run('edit.undo') }] });
       setTimeout(() => this.search(true), 260);
+      return ms.length;
     },
   };
   // Matches in Markdown source. In Word mode, skip what the reader does not see as text.
@@ -1385,7 +1502,7 @@ html.mkr-hide-comments .mk-comment{display:none}
     outline, stats, analyze, slugify, tocBlock, tocList, updateTocText, nextFootnoteNumber, citeMarkdown, captionTargets, diffLines,
     citeStyle, formatEntry: fmtEntry, insertCitation,
     spelling: { enabled: spellOn, status: () => { const t = app.writing?.statusText?.(); return t != null ? t : spellOn() ? null : app.t('Spelling off'); } },
-    find: { show: r => find.show(r), close: () => find.close(), get open() { return find.open; } },
+    find: { show: r => find.show(r), close: () => find.close(), get open() { return find.open; }, engine: find, helpers: { analyze, caret, selectSource, surface, revealRect, lineOf, activeDoc, formsOf, soundex, keepCase, inflectLike, wildcardSrc } },
   };
   injectCss();
   applyCommentView();

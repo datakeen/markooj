@@ -6,6 +6,8 @@ Add-ins add buttons, tools, Markdown features and export formats to Markooj. Fin
 
 | Add-in | What it adds |
 | --- | --- |
+| **US ⇄ UK English** | **Review → US ⇄ UK**: converts the document or the selection between US and UK English, lists every change with the reason, and learns your own rules. See [Writing Assistant](writing-assistant.md#us-and-uk-english). |
+| **Wording Well** | **Review → Wording Well**: phrases for every part of a paper, suggestions for where the cursor is, search by purpose, other ways to say your sentence, and your own saved phrases. See [Writing Assistant](writing-assistant.md#wording-well). |
 | **Readability** | **Add-ins → Readability**: a report with the Flesch reading ease, grade level and sentence lengths. **Long sentences** highlights sentences that are hard to read; click again to clear. |
 | **SI Units** | **Add-ins → Format units**: turns quantities in the selection, such as `5 m/s^2`, into math with upright units and a thin space. |
 | **Word Frequency** | **Add-ins → Word list**: inserts a table of the most used words. It also adds **Word list (CSV)** to File → Save As, with every word and its count, for Excel. |

@@ -841,5 +841,8 @@
   "Your changes will be lost if you don’t save them.": "اگر آپ نے تبدیلیاں محفوظ نہ کیں تو وہ ضائع ہو جائیں گی۔",
   "Your installed add-ins keep working.": "آپ کے انسٹال شدہ ایڈ اِنز بدستور کام کرتے رہیں گے۔",
   "Your open documents come back after the reload, including unsaved changes.": "دوبارہ لوڈ کے بعد آپ کی کھلی دستاویزات واپس آ جائیں گی، غیر محفوظ تبدیلیوں سمیت۔",
-  "Your saved macros appear here.": "آپ کے محفوظ میکروز یہاں نظر آتے ہیں۔"
+  "Your saved macros appear here.": "آپ کے محفوظ میکروز یہاں نظر آتے ہیں۔",
+  "Resize the outline": "خاکے کی چوڑائی بدلیں",
+  "Resize the side pane": "سائیڈ پین کی چوڑائی بدلیں",
+  "Drag to change the width. Double-click to go back to the usual width.": "چوڑائی بدلنے کے لیے گھسیٹیں۔ معمول کی چوڑائی پر واپس جانے کے لیے ڈبل کلک کریں۔"
 }

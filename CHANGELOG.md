@@ -5,6 +5,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-16
+
+Wording Well, US ⇄ UK English, Find and Replace like Word, a Writing Assistant that knows research writing and names, resizable side panels, and the interface complete in all eleven languages.
+
+### Added
+
+- **Wording Well** (Review → Wording Well), an add-in that comes with Markooj: about 500 phrases for every part of a research paper and every general purpose of academic writing, each with an example from water engineering. It suggests phrases for the section the cursor is in and for the current sentence, searches by purpose ("gap", "limitation", "increase"), inserts a phrase with its first [placeholder] selected, offers other ways to say the current sentence with a cautious-to-strong ladder for verbs such as *suggests … demonstrates*, and keeps your own saved phrases. The phrases are written for Markooj.
+- **More words the English spelling check knows:** academic and research words such as *funders*, *preprint*, *reproducibility*, *parameterization* and *georeferenced*, with their plurals and verb forms, and about 23,000 other real English words from WordNet.
+- **Fixes that can go two ways:** when a mistake can be fixed in two ways that say different things, the card shows both, says what each means and marks the most likely one. New checks of this kind: "just it is" (→ "just as it is" or "it is just"), "although …, but" and "because …, so", "each/every" with a plural noun, "is consist of", "can able to" and "researches"; also "the both".
+- **Checks read the context:** "there in Adobe Illustrator" is no longer changed to "therein" (only "therein lies …" is).
+- **Wording Well and the Writing Assistant work together:** the add-in lists the Writing Assistant's notes on the current sentence with their fixes, and suggestion cards about tone and wording have an **Other ways** button.
+- **Find and Replace dialog like Word's** (Ctrl+H, Home → Replace; Ctrl+G, Home → Go To): Find, Replace and Go To tabs; **More >>** with Search All/Down/Up, Match case, whole words, wildcards, Sounds like, Find all word forms, Match prefix and suffix, Ignore punctuation and white space, regular expressions, and the Urdu and Arabic options (diacritics, kashida, alef hamza); the **Special** menu (^p, ^t, ^#, ^$ …). Replace keeps the capitals of each match. Go To jumps to a page, line, heading, comment, footnote, table, figure, equation, link or citation, by number, by +n/-n, or with Next and Previous. Right-click a selection → **Find and replace**.
+- **US ⇄ UK English** (Review → US ⇄ UK), an add-in that comes with Markooj: converts the document or the selection between US and UK English, lists every change with how often and why (*color → colour*, *sulfur → sulphur*), converts in one step (one Undo takes it back) and keeps the list as a record. Names, quotations, the reference list, code and math are left alone; words that depend on the meaning (*program/programme*) are offered, not ticked. It learns: **Never change** and your own spellings apply next time. Each card has **Accept**; changed and kept cards stay in the list with **Undo** (each on its own, at any time), tabs show To review, Changed and Kept, the list scrolls under a fixed top, and the keyboard works (↑↓, Enter, Space, Delete).
+- **Writing Assistant:** accepted and dismissed suggestions stay in the list for the session, each with **Undo**; **Ignored** at the bottom shows the words and rules you turned off, with a button to turn each back on. Fewer false alarms in long academic texts: verbs after "one of the studies" or "a comparison of the results", "a/an", a capital A used as a symbol (*A and B*), "the word *their*", *various* before describing words, a heading run into the next line, and lists of phrases joined by "…".
+- **More words:** *exemplificatory*, *phraseological*, *collocational*, *Likert*, *subscale* and other words of language and research methods; British spellings the UK dictionary lacks (*generalisability*, *anonymised*, *misspelt*) are right in UK documents only.
+- **Resize the side panels:** drag the inner edge of the Outline or of the pane on the right (Writing Assistant, Thesaurus, Wording Well, US ⇄ UK). Double-click the edge for the usual width. With the keyboard: Tab to the edge, then ← →, Shift for bigger steps, Home for the usual width. Markooj keeps the widths.
+- **Names are not spelling mistakes:** about 2,600 personal names are known, with the many Pakistani, Arab and Iranian names and their usual English spellings side by side (*Ahmed*, *Ahmad*; *Muhammad*, *Mohammad*, *Mohammed*; *Hussain*, *Hussein*; *Hossein*), and common South Asian, Turkish, Chinese, African and European names. Author names in citations are never marked (*Bilal et al.*, *Bilal (2021)*, *(Bilal, 2021)*, *Ahmed and Khan (2020)*), and neither are the document's own authors (front matter `author:`).
+- **Roman Urdu typing II** (language roadmap Part 6): common phrases become Urdu as one piece (*insha allah* → ان شاء اللہ, *khuda hafiz* → خدا حافظ, *assalam o alaikum* → السلام علیکم), and **My Roman Urdu words…** (Alt+Q) keeps your own spellings and phrases (*kitab = کتاب*), which come before every other choice. The same in Word, Inline and Simple mode.
+- **The interface is complete in all eleven languages:** Chinese, Japanese, Swedish, Spanish, French, Portuguese (Brazil), Roman Urdu and Punjabi now have every menu, button and message of 2.1 and 2.2, as Urdu and Arabic already had.
+- **Academic writing checks** (Academic goal): claims stronger than the evidence ("proves", "obviously", "everyone knows"), two hedges together ("may possibly", "seems to suggest"), and casual words with an academic alternative ("got" → "obtained", "looked into" → "investigated"); more wordy phrases ("it is worth noting that", "prior to", "in close proximity to").
+
+### Fixed
+
+- **Graph this equation** in a document that is not saved yet: the inserted graph now shows as a picture. It showed as a line of text.
+- **Wording Well** scrolls: its list scrolls under a fixed search box and tabs. Before, the phrases below the window could not be reached.
+- **"et. al"** gets the "et al." fix only. It was also marked as two spelling mistakes.
+- **Writing Assistant:** "their is" is now under *Commonly confused words*, and "it's own" / "Its a" under *Its or it's*. They were labeled *Wrong preposition*, and the its ones showed twice.
+
 ## [2.1.0] - 2026-12-04
 
 Code blocks that complete, color and let you out, SciPy and pandas, Format Painter like Word, and highlights that come off.
@@ -285,7 +313,8 @@ The first public release.
 - Works offline. The internet is used only to download language packs, for web pictures when you allow them, and for links you click.
 - Free and open source under the GNU Affero General Public License, version 3 or later.
 
-[Unreleased]: https://github.com/datakeen/markooj/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/datakeen/markooj/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/datakeen/markooj/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/datakeen/markooj/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/datakeen/markooj/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/datakeen/markooj/compare/v1.1.1...v1.2.0

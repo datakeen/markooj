@@ -35,6 +35,9 @@
 
   // =================================================================== side pane
   let pane = null, view = null, filter = 'all', selId = null, thesTarget = null, thesWord = '';
+  let ignOpen = false;
+  // more views from add-ins (Wording Well): id → { title(), render(body) }
+  const views = new Map();
   function ensurePane() {
     if (pane && pane.isConnected) return pane;
     const mid = document.querySelector('.mid-inner') || document.getElementById('editorHost')?.parentElement;
@@ -52,7 +55,8 @@
     view = v; pane.hidden = false; pane.dataset.view = v;
     document.body.classList.add('mkw-pane-open');
     paneTitle();
-    if (v === 'assistant') renderAssistant(true); else renderThesaurus();
+    if (views.has(v)) { try { views.get(v).render(pane.querySelector('.mkw-p-body')); } catch (e) { console.error('pane view', v, e); } }
+    else if (v === 'assistant') renderAssistant(true); else renderThesaurus();
     app.events.emit('writing:pane', { view: v, open: true });
     app.events.emit('ribbon:changed');
   }
@@ -64,15 +68,17 @@
   }
   function paneTitle() {
     if (!pane) return;
-    const t = view === 'thesaurus' ? app.t('Thesaurus') : app.t('Writing Assistant');
+    const t = views.has(view) ? views.get(view).title() : view === 'thesaurus' ? app.t('Thesaurus') : app.t('Writing Assistant');
     pane.querySelector('.mkw-p-title').textContent = t; pane.setAttribute('aria-label', t);
     const x = pane.querySelector('.mkw-p-x'); if (x) { x.dataset.tip = app.t('Close'); x.dataset.tipD = app.t('Close this pane. Esc goes back to the document.'); x.setAttribute('aria-label', app.t('Close')); }
   }
   // a new interface language: the open pane and the status-bar score are drawn again
   app.events.on('i18n:changed', () => {
-    try { if (pane && !pane.hidden) { paneTitle(); if (view === 'assistant') renderAssistant(); else if (view === 'thesaurus') renderThesaurus(); } paintStatus(); } catch (e) { console.warn('writing i18n', e); }
+    try { if (pane && !pane.hidden) { paneTitle(); if (views.has(view)) views.get(view).render(pane.querySelector('.mkw-p-body')); else if (view === 'assistant') renderAssistant(); else if (view === 'thesaurus') renderThesaurus(); } paintStatus(); } catch (e) { console.warn('writing i18n', e); }
   });
-  W.pane = { open: openPane, close: closePane, get view() { return pane && !pane.hidden ? view : null; }, get el() { return pane; } };
+  W.pane = { open: openPane, close: closePane, get view() { return pane && !pane.hidden ? view : null; }, get el() { return pane; },
+    /** add-ins: a view of this pane, { title: () => text, render: body => … }; returns a function that removes it */
+    addView(id, def) { views.set(String(id), def); return () => { views.delete(String(id)); if (view === id) closePane(); }; } };
 
   // ---- score ring
   function ring(score, size = 64, stroke = 6) {
@@ -111,7 +117,21 @@
       <div class="mkw-p-foot">${app.th('Underlines:')} <span style="color:var(--mkw-red)">■</span> ${app.th('correctness')} <span style="color:var(--mkw-blue)">■</span> ${app.th('clarity')} <span style="color:var(--mkw-green)">■</span> ${app.th('engagement')} <span style="color:var(--mkw-purple)">■</span> ${app.th('delivery')}. ${app.th('↑↓ move, Enter accepts, Delete dismisses.')}</div>`;
     const lb = body.querySelector('.mkw-list');
     const max = 300;
-    for (const f of shown.slice(0, max)) {
+    // accepted and dismissed suggestions of this session stay in place, each with Undo
+    const showDone = app.settings.get('writingShowDone', true) !== false;
+    const done = W.done(doc).filter(e => filter === 'all' || e.f.cat === filter);
+    const rows = shown.slice(0, max).map(f => ({ pos: f.start, f }));
+    if (showDone) for (const e of done) rows.push({ pos: e.a != null ? e.a : e.pos, e });
+    rows.sort((a, b) => a.pos - b.pos);
+    if (rows.length) lb.querySelector('.mkw-empty')?.remove();
+    if (done.length) lb.insertAdjacentHTML('beforebegin', `<div class="mkw-donebar"><span>${app.th('{count} done in this session', { count: done.length })}</span><button type="button" class="mkw-link" data-done-toggle>${showDone ? app.th('Hide them') : app.th('Show them')}</button></div>`);
+    for (const { f, e } of rows) {
+      if (e) {
+        const dn = document.createElement('div'); dn.className = 'mkw-item mkw-done' + (e.kind === 'dismissed' ? ' x' : ''); dn.dataset.done = e.id;
+        const lost = e.kind === 'accepted' && e.a == null;
+        dn.innerHTML = `<div class="mkw-i-row"><span class="mkw-ok" aria-hidden="true">${e.kind === 'accepted' ? '✓' : '–'}</span><span class="mkw-i-title">${esc(e.f.title || '')}</span></div><span class="mkw-i-txt">${e.kind === 'accepted' ? `<span class="mkw-del">${esc(e.f.text.slice(0, 40))}</span> → <b>${esc(e.rep === '' ? app.t('remove') : e.rep.slice(0, 40))}</b>` : `<span class="mkw-plain">${esc(e.f.text.slice(0, 50))}</span>`}</span><div class="mkw-done-st"><span>${lost ? app.th('Accepted. The text was edited there since.') : e.kind === 'accepted' ? app.th('Accepted') : app.th('Dismissed')}</span>${lost ? '' : `<button type="button" class="mkw-link" data-undo="${e.id}">${app.th('Undo')}</button>`}</div>`;
+        lb.appendChild(dn); continue;
+      }
       const it = document.createElement('div');
       it.className = 'mkw-item' + (f.id === selId ? ' sel' : ''); it.setAttribute('role', 'option'); it.dataset.id = f.id; it.setAttribute('aria-selected', String(f.id === selId));
       const fixes = f.rule === 'spelling' ? [] : f.replacements || [];
@@ -124,11 +144,21 @@
       lb.appendChild(it);
     }
     if (shown.length > max) lb.insertAdjacentHTML('beforeend', `<div class="mkw-empty">${app.th('{count} more. Fix some of these to see the rest.', { count: shown.length - max })}</div>`);
+    // what was ignored can be seen and turned back on here
+    const igW = [...W.ignoredWords], igR = W.ignoredRuleList();
+    if (igW.length || igR.length) lb.insertAdjacentHTML('beforeend', `<details class="mkw-ign"${ignOpen ? ' open' : ''}><summary>${app.th('Ignored ({count})', { count: igW.length + igR.length })}</summary>${igW.map(w => `<div class="mkw-ign-r"><span>${esc(w)} <small>${app.th('word, this session')}</small></span><button type="button" class="mkw-link" data-unword="${esc(w)}">${app.th('Check again')}</button></div>`).join('')}${igR.map(r => `<div class="mkw-ign-r"><span>${esc(r.title)} <small>${app.th('rule')}</small></span><button type="button" class="mkw-link" data-unrule="${esc(r.id)}">${app.th('Turn on')}</button></div>`).join('')}</details>`);
+    lb.querySelector('.mkw-ign')?.addEventListener('toggle', ev => { ignOpen = ev.target.open; });
     lb.scrollTop = scrollTop;
     body.querySelector('.mkw-goals').addEventListener('click', () => goalsDialog());
     body.querySelectorAll('.mkw-tab').forEach(b => b.addEventListener('click', () => { filter = b.dataset.k; renderAssistant(); }));
     body.querySelector('.mkw-acceptall')?.addEventListener('click', e => { app.ui.ripple?.(e.currentTarget); const n = W.acceptAllSafe(doc); toast(n ? app.tn('Accepted {count} fixes. Press Ctrl+Z to undo.', n) : app.t('No safe fixes left.')); });
-    lb.addEventListener('click', e => { const it = e.target.closest('.mkw-item'); if (!it || e.target.closest('.mkw-i-card')) return; select(it.dataset.id, true); });
+    body.querySelector('[data-done-toggle]')?.addEventListener('click', () => app.settings.set('writingShowDone', !showDone));
+    lb.addEventListener('click', e => {
+      const u = e.target.closest('[data-undo]'); if (u) { if (!W.undoDone(+u.dataset.undo, doc)) toast(app.t('Nothing to undo here: the text was edited at those places since.'), { kind: 'info' }); return; }
+      const uw = e.target.closest('[data-unword]'); if (uw) { W.unignoreWord(uw.dataset.unword); return; }
+      const ur = e.target.closest('[data-unrule]'); if (ur) { W.unignoreRule(ur.dataset.unrule); return; }
+      const it = e.target.closest('.mkw-item'); if (!it || it.classList.contains('mkw-done') || e.target.closest('.mkw-i-card')) return; select(it.dataset.id, true);
+    });
     lb.addEventListener('keydown', onListKey);
     if (focusList) setTimeout(() => lb.focus({ preventScroll: true }), 30);
   }
@@ -503,6 +533,9 @@
   W.dictionaryDialog = dictionaryDialog;
 
   // =================================================================== context menu for the document (keeps Cut/Copy/Paste and spelling)
+  // add-ins add items with W.addContextItems(({doc, selection}) => [items]); it returns a function that removes them
+  const ctxExtras = new Set();
+  W.addContextItems = fn => { ctxExtras.add(fn); return () => ctxExtras.delete(fn); };
   document.addEventListener('contextmenu', e => {
     const host = document.getElementById('editorHost');
     if (!host || !host.contains(e.target) || e.defaultPrevented) return;
@@ -531,6 +564,12 @@
       items.push({ label: app.t('Thesaurus…'), icon: 'mkw-book', shortcut: 'Shift+F7', run: () => openThesaurus(t.word, t) });
       items.push({ sep: 1 });
     }
+    // a selection: find and replace it (Word's Ctrl+H), and items from add-ins (US ⇄ UK English …)
+    let selText = ''; try { selText = app.editors.active()?.getSelection?.()?.text || ''; } catch {}
+    const extra = [];
+    for (const fn of ctxExtras) { try { const xs = fn({ doc, selection: selText }); if (Array.isArray(xs)) extra.push(...xs); } catch (err) { console.warn(err); } }
+    if (selText.trim() && selText.length < 200 && !/\n/.test(selText) && app.commands.get('edit.replace')) extra.unshift({ label: app.t('Find and replace “{text}”…', { text: selText.trim().slice(0, 24) + (selText.trim().length > 24 ? '…' : '') }), icon: 'search', shortcut: 'Ctrl+H', run: () => app.commands.run('edit.replace') });
+    if (extra.length) items.push(...extra, { sep: 1 });
     items.push({ label: app.t('Cut'), icon: 'cut', shortcut: 'Ctrl+X', run: () => app.commands.run('edit.cut') });
     items.push({ label: app.t('Copy'), icon: 'copy', shortcut: 'Ctrl+C', run: () => app.commands.run('edit.copy') });
     items.push({ label: app.t('Paste'), icon: 'paste', shortcut: 'Ctrl+V', run: () => app.commands.run('edit.paste') });

@@ -818,5 +818,10 @@
   "Your changes will be lost if you don’t save them.": "保存しないと、変更内容は失われます。",
   "Your installed add-ins keep working.": "インストール済みのアドインは引き続き使えます。",
   "Your open documents come back after the reload, including unsaved changes.": "開いている文書は、保存されていない変更も含め、再読み込み後に元どおり表示されます。",
-  "Your saved macros appear here.": "保存したマクロがここに表示されます。"
+  "Your saved macros appear here.": "保存したマクロがここに表示されます。",
+  "Drag to change the width. Double-click to go back to the usual width.": "ドラッグすると幅を変更できます。ダブルクリックすると通常の幅に戻ります。",
+  "In another Markooj window": "別の Markooj ウィンドウで開いています",
+  "Resize the outline": "アウトラインのサイズ変更",
+  "Resize the side pane": "作業ウィンドウのサイズ変更",
+  "This document again, as in your other window": "この文書をもう一度表示（もう一方のウィンドウと同じ）"
 }

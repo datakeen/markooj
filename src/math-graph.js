@@ -334,6 +334,9 @@
       [...dlg.querySelectorAll('.dlg-foot .btn')].find(b => b.classList.contains('primary')).click();
       A(await run, 'inserted');
       A(/!\[\$Q\$ against \$y\$, from @eq:rating\]\((?:data:image\/svg\+xml;base64,|[^)]*graph-rating\.svg)[^)]*\)\{#fig:graph-rating\}/.test(d.text), 'a numbered figure under the equation: ' + JSON.stringify(d.text.slice(d.text.indexOf('!['), d.text.indexOf('![') + 120)));
+      // an unsaved document keeps the graph inside the file (data:image/svg+xml): it must show as a picture, not as text
+      const html = (await app.render('![g](data:image/svg+xml;base64,PHN2Zy8+)')).html || '';
+      A(/<img[^>]+src="data:image\/svg\+xml/.test(html), 'an SVG kept in the file shows as a picture: ' + html.slice(0, 160));
     } finally { await app.docs.close(d.id, { force: true }); if (prev && app.docs.get(prev.id)) app.docs.activate(prev.id); app.setMode(m0); await sleep(150); }
   });
 })();

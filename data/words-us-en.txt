@@ -1,0 +1,4 @@
+# Markooj — American spellings the English (US) spelling check accepts beside the US dictionary.
+# Compiled for Markooj by its authors (AGPL-3.0-or-later). Facts only: no third-party word list was copied.
+# Read only when a document is checked in English (US); the same words are still marked in English (UK).
+# Format as in data/words-academic-en.txt ("/p" plural, "/v" verb forms, "/pv" both).

@@ -104,6 +104,44 @@
     }
   });
 
+  T('false alarms from a long academic text stay quiet; the real errors are still found', async () => {
+    const hits = s => R.checkAll(s, { lang: 'en-US' }).findings.filter(x => /^(agreement|article|adjCommas|repeated|confusable:theirIs)$/.test(x.rule + (x.rule === 'confusable' ? ':' + x.sub : ''))).map(x => x.rule + ':' + x.text);
+    for (const s of ['One of the most cited studies is that of Smith.', 'A comparison of the two results reveals a gap.', 'The main challenge faced by many researchers is time.', 'The word their is used for possession.', 'This is a/an option.', 'By comparing A and B we see more.', 'Affect is a verb, e.g. A affects B.', 'It ties together the various theoretical and empirical strands.', 'Weak or contradictory evidence Evidence for X has been mixed.'])
+      A(!hits(s).length, 'quiet: ' + s + ' → ' + hits(s));
+    for (const [s, want] of [['The results shows a clear trend.', 'agreement:shows'], ['Most of the results shows a trend.', 'agreement:shows'], ['Their are three gauges.', 'confusable:Their'], ['It took a hour.', 'article:a'], ['The the results.', 'repeated:The the']])
+      A(hits(s).includes(want), 'found: ' + s + ' → ' + hits(s));
+    const long = 'In recent years, there has been growing interest in … renewed interest in … a surge of interest in … increasing interest in … a growing body of literature on … more and more attention paid to … a rapid rise in the number of studies on … much debate about the role of … the place of … the impact of …';
+    A(!R.checkAll(long, { lang: 'en-US' }).findings.some(x => x.rule === 'longSentence'), 'a list of phrases joined by … is not one long sentence');
+  });
+
+  T('accepted and dismissed suggestions stay in the pane with Undo; ignored words can be checked again', async () => {
+    await withDoc('We discussed about the plan. In order to win, we tried.\n', 'simple', async d => {
+      try {
+        let list = await W.check(d);
+        const f = list.find(x => x.rule === 'preposition'); A(f, 'preposition found: ' + JSON.stringify(list.map(x => x.rule)));
+        A(await W.accept(f, f.replacements[0], d), 'accepted');
+        list = await W.check(d);
+        const g = list.find(x => /order/i.test(x.text)); A(g, 'a second finding: ' + JSON.stringify(list.map(x => [x.rule, x.text])));
+        W.dismiss(g, d);
+        A(!W.state(d).findings.some(x => x.text === g.text && x.rule === g.rule), 'dismissed');
+        W.ignoreWord('zzqword');
+        await app.commands.run('review.writingAssistant'); await sleep(400);
+        const pane = document.querySelector('#mkwPane');
+        A(pane.querySelectorAll('.mkw-done').length === 2 && pane.querySelector('.mkw-donebar'), 'two done rows: ' + pane.textContent.slice(0, 300));
+        A(pane.querySelector('[data-unword="zzqword"]'), 'Ignored lists the word');
+        try { await app.mk.invoke('smoke-shot', 'writing-done'); } catch {}
+        pane.querySelector('[data-unword="zzqword"]').click(); await sleep(150);
+        A(!W.ignoredWords.has('zzqword'), 'Check again removes it from Ignored');
+        d.setText('Hello. ' + d.text, 'test'); await sleep(100);
+        pane.querySelector('.mkw-done:not(.x) [data-undo]').click(); await sleep(200);
+        A(d.text === 'Hello. We discussed about the plan. In order to win, we tried.\n', 'Undo of an accepted fix after other edits: ' + JSON.stringify(d.text));
+        await W.check(d); await sleep(200);
+        pane.querySelector('.mkw-done.x [data-undo]')?.click(); await sleep(200);
+        A(W.state(d).findings.some(x => x.text === g.text && x.rule === g.rule), 'Undo of Dismiss brings the suggestion back');
+      } finally { W.clearDone(d); W.ignoredWords.delete('zzqword'); app.writing.pane?.close?.(); }
+    });
+  });
+
   T('underlines are painted in Word, Inline and Simple modes', async () => {
     for (const mode of ['word', 'inline', 'simple']) {
       await withDoc('# Notes\n\nWe discussed about the plan. In order to win, we tried.\n', mode, async d => {
@@ -453,6 +491,28 @@
     console.log(`[writing] ${cases.length} suggestion lists; slowest ${Math.round(worst)} ms`);
   });
 
+  Q('names are not spelling mistakes: the names list, citations and the document’s authors', async () => {
+    await W.spellReady('en-US'); await W.domainWords.load();
+    const sp = async (t, o) => (await W.checkText(t, { lang: 'en-US', harper: false, ...(o || {}) })).filter(x => x.rule === 'spelling').map(x => x.text);
+    // Pakistani, Arab and Iranian names, with their usual spellings side by side
+    const names = 'Ahmed Bilal and Ahmad Raza met Muhammad, Mohammad and Mohammed Qureshi, Fatima Siddiqui, Ayesha Bukhari, Hussain Shah, Zainab Kazmi, Usman Chaudhry, ' +
+      'Khalid Al-Mansour, Youssef Haddad, Rania Nassar, Hossein Mousavi, Fatemeh Rezaei, Farhad Jafari and Shirin Tehrani.\n';
+    const n = await sp(names); A(!n.length, 'names marked: ' + n.join(', '));
+    // an unknown author name is a name in a citation, and "et. al" is fixed by the et al. rule, not marked as spelling
+    const c = await sp('Zarqawee et. al (2021) and (Brackenbury, 2019) agree with Hollingworthe and Fezzik (2020).\n');
+    A(!c.length, 'citation names marked: ' + c.join(', '));
+    const etal = (await W.checkText('Bilal et. al (2021) worked on bidirectional confluences.\n', { lang: 'en-US', harper: false })).filter(x => x.sub === 'etAl');
+    A(etal.length === 1, '"et. al" gets the et al. fix');
+    // the same unknown word outside a citation is still checked, and a lower-case name is still marked
+    const out = await sp('The zarqawee flow and the Recieve step.\n'); A(out.includes('zarqawee') && out.includes('Recieve'), 'ordinary words still checked: ' + out.join(', '));
+    // the document's own authors (front matter) are known
+    const doc = { meta: { author: ['Qwertyan Zyxbal'] }, kind: 'markdown' };
+    A(typeof W.checkText === 'function', 'checkText');
+    const raw = await W.checkText('Qwertyan Zyxbal wrote this.\n', { lang: 'en-US', harper: false });
+    A(raw.some(x => x.text === 'Qwertyan'), 'an unknown name is marked when it is not an author');
+    A(W.visibleFor ? !W.visibleFor(raw, doc, 'Qwertyan Zyxbal wrote this.').some(x => x.text === 'Qwertyan' || x.text === 'Zyxbal') : true, 'the document’s authors are not marked');
+  });
+
   Q('technical terms and place names are accepted, with their capitals', async () => {
     await W.spellReady('en-US');
     const ok = 'The penstock, feedwater pump, tailrace and headrace were checked. A thermohydraulic and thermodynamic model ran in Simulink, MATLAB, ANSYS, HEC-RAS and OpenFOAM. ' +
@@ -632,5 +692,68 @@
     A(!clean.some(x => /^lang:cs-/.test(x.rule)), 'clean mixed text has no findings: ' + clean.map(x => x.rule).join(' '));
     const en = await W.checkText('The model was run in 2025. It worked, mostly?', { lang: 'en-US', harper: false, spelling: false });
     A(!en.some(x => /^lang:cs-/.test(x.rule)), 'English-only text is left alone');
+  });
+  T('academic writing: research words are spelled right, overclaiming and stacked hedges are found, casual words get academic ones', async () => {
+    await W.domainWords.load();
+    const sp = await W.checkText('We thank the funders and the reviewers. The preprint reports reproducibility, parameterization and benchmarking of a georeferenced spatiotemporal dataset. Funding agencies cofunded the subcatchment workflow.', { lang: 'en-US', harper: false, spelling: true });
+    const bad = sp.filter(x => x.rule === 'spelling').map(x => x.text);
+    A(!bad.length, 'research words are known: ' + bad.join(', '));
+    const typo = await W.checkText('The fundres were thanked.', { lang: 'en-US', harper: false, spelling: true });
+    A(typo.some(x => x.rule === 'spelling' && x.text === 'fundres'), 'a real typo is still found');
+    // 2.2: words from an academic-writing guide; one-variety spellings count only in that variety
+    await W.variantWords.load();
+    const both = await W.checkText('Where content words are exemplificatory, phraseological and collocational patterns help; Likert subscales and endnotes too.', { lang: 'en-US', harper: false, spelling: true });
+    A(!both.some(x => x.rule === 'spelling'), 'shared words known: ' + both.filter(x => x.rule === 'spelling').map(x => x.text).join(', '));
+    const ukText = 'The generalisability of anonymised data was misspelt and focussed.';
+    const inUk = await W.checkText(ukText, { lang: 'en-GB', harper: false, spelling: true });
+    A(!inUk.some(x => x.rule === 'spelling'), 'UK spellings known in UK: ' + inUk.filter(x => x.rule === 'spelling').map(x => x.text).join(', '));
+    const inUs = await W.checkText(ukText, { lang: 'en-US', harper: false, spelling: true });
+    A(inUs.some(x => x.rule === 'spelling' && x.text === 'generalisability'), 'UK spellings still marked in US');
+    const shared = new Set(W.domainWords.list());
+    A(!['colour', 'centre', 'analyse', 'behaviour', 'organise', 'fibre', 'defence'].some(w => shared.has(w)), 'the shared word lists hold no British spellings (a US document must still mark them)');
+    const g = { domain: 'academic', formality: 'formal', audience: 'general' };
+    const f = await W.checkText('These results prove that the scour depth obviously depends on the momentum ratio. Vegetation may possibly reduce velocity. We got more data and looked into the trend. It seems to suggest a link.', { lang: 'en-US', harper: false, spelling: false, goals: g });
+    const by = r => f.filter(x => x.rule === r).map(x => x.text + '→' + (x.replacements || [])[0]);
+    A(by('overclaim').some(x => /^prove→show/.test(x)) && by('overclaim').some(x => /obviously/.test(x)), 'overclaiming: ' + by('overclaim').join(' | '));
+    A(by('hedgePair').some(x => x === 'may possibly→may') && by('hedgePair').some(x => /seems to suggest→suggests/.test(x)), 'two hedges: ' + by('hedgePair').join(' | '));
+    A(by('informal').some(x => x === 'got→obtained') && by('informal').some(x => x === 'looked into→investigated'), 'casual words: ' + by('informal').join(' | '));
+    const plain = await W.checkText('These results show that scour depends on the momentum ratio. Vegetation may reduce velocity. I would like a coffee.', { lang: 'en-US', harper: false, spelling: false, goals: g });
+    A(!plain.some(x => ['overclaim', 'hedgePair'].includes(x.rule) || (x.rule === 'informal' && /like/.test(x.text))), 'careful text and "would like" stay quiet: ' + plain.map(x => x.rule + ':' + x.text).join(' | '));
+    const general = await W.checkText('We got more data.', { lang: 'en-US', harper: false, spelling: false, goals: { domain: 'general', formality: 'neutral' } });
+    A(!general.some(x => x.text === 'got'), 'the academic words only for the Academic goal');
+  });
+  T('context and two-way fixes: "there in Adobe Illustrator" is a place, not "therein"; fixes that can go two ways show both, the likely one first', async () => {
+    const blk = 'Ruler guides work just as it is there in Adobe Illustrator.';
+    const at = blk.indexOf('there in');
+    A(!R.harperContext({ harperRule: 'Therein', start: at, end: at + 8 }, blk), '"there in Adobe" stays');
+    const blk2 = 'There in lies the problem.';
+    A(R.harperContext({ harperRule: 'Therein', start: 0, end: 8 }, blk2), '"there in lies" → therein');
+    const live = await W.checkText('Guides can be made from a ruler (just it is there in Adobe Illustrator).', { lang: 'en-US', spelling: false });
+    A(!live.some(x => x.harperRule === 'Therein'), 'no "therein" from the grammar checker: ' + JSON.stringify(live.map(x => [x.rule, x.text])));
+    const j = live.find(x => x.sub === 'justItIs');
+    A(j && j.replacements[0] === 'just as it is' && j.replacements[1] === 'it is just' && j.notes && j.notes.length === 2, 'just it is → just as it is / it is just: ' + JSON.stringify(j));
+    const cases = [
+      ['Although the flow was steady, but the bed eroded.', 'althoughBut', 'Although the flow was steady,', 'The flow was steady, but'],
+      ['Because the gauge failed, so we used the backup.', 'becauseSo', 'Because the gauge failed,', 'The gauge failed, so'],
+      ['Each samples was dried for a day.', 'eachPlural', 'Each sample', 'All samples'],
+      ['Every samples were dried for a day.', 'eachPlural', 'All samples', 'Every sample'],
+      ['The basin is consist of four catchments.', 'consistOf', 'consists of', 'is composed of'],
+      ['The model can able to predict floods.', 'canAble', 'can', 'will be able to'],
+      ['Previous researches show the same trend.', 'researches', 'Previous research', 'Previous studies'],
+    ];
+    for (const [t, sub, a, b] of cases) {
+      const r = (await W.checkText(t, { lang: 'en-US', harper: false, spelling: false })).find(x => x.sub === sub);
+      A(r && r.replacements[0] === a && r.replacements[1] === b && r.notes?.length === 2 && !r.safe, sub + ': ' + JSON.stringify(r && [r.replacements, r.notes]));
+    }
+    const both = (await W.checkText('We compared the both methods.', { lang: 'en-US', harper: false, spelling: false })).find(x => x.sub === 'theBoth');
+    A(both && both.replacements[0] === 'both', 'the both → both');
+    for (const ok of ['Although the flow was steady, the bed eroded.', 'Each sample was dried.', 'It is just as it was.', 'The data is there in the folder.', 'Both of the methods work.', 'The research shows a trend.', 'He can swim, but he is not able to dive.']) {
+      const r = (await W.checkText(ok, { lang: 'en-US', harper: false, spelling: false })).filter(x => ['justItIs', 'althoughBut', 'becauseSo', 'eachPlural', 'consistOf', 'canAble', 'researches', 'theBoth'].includes(x.sub));
+      A(!r.length, 'quiet on “' + ok + '”: ' + JSON.stringify(r.map(x => x.sub)));
+    }
+    // the card shows both ways, with what each means, the likely one marked
+    const box = document.createElement('div'); W.renderCard(j, box, {});
+    box.className = 'mkw-card'; box.style.cssText = 'position:fixed;left:40px;top:120px;display:block;opacity:1;visibility:visible;z-index:99999'; document.body.appendChild(box); await new Promise(r => setTimeout(r, 200)); try { await app.mk.invoke('smoke-shot', 'twoway-card'); } catch {} box.remove();
+    A(box.querySelectorAll('.mkw-way').length === 2 && box.querySelector('.mkw-likely') && /Compares/.test(box.textContent), 'card: two ways with notes: ' + box.textContent.slice(0, 200));
   });
 })();

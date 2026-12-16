@@ -979,5 +979,24 @@
     "{size} MB",
     "OK",
     "Word"
-  ]
+  ],
+  "Math with your equations": "数式で計算",
+  "Playground": "プレイグラウンド",
+  "Your answer": "答え",
+  "Enter@@key": "Enter",
+  "Exercises": "演習",
+  "Free practice": "自由練習",
+  "Check my answer": "答え合わせ",
+  "Hint": "ヒント",
+  "Show solution": "解答を表示",
+  "Open a .py or .js file": ".py または .js ファイルを開く",
+  "Save as a .py or .js file": ".py または .js ファイルとして保存",
+  "Write your answer, then press Check my answer.": "答えを書いてから、「答え合わせ」を押してください。",
+  "Show the solution?": "解答を表示しますか？",
+  "It replaces the code in the editor.": "エディター内のコードが解答に置き換わります。",
+  "Opened {name}": "「{name}」を開きました",
+  "Not yet: {reason}": "まだです：{reason}",
+  "Correct! Well done.": "正解です。よく頑張りました。",
+  "Write code and press Run. Pick an exercise above to practice step by step.": "コードを書いて「実行」を押してください。上の演習を選ぶと、順を追って練習できます。",
+  "Practice Python or JavaScript: write code next to its output, with completion, and step-by-step exercises from the basics to open-channel hydraulics.": "Python や JavaScript を練習できます。出力の横でコードを書け、入力補完が使え、基礎から開水路の水理学までの段階的な演習が用意されています。"
 }

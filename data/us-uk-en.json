@@ -1,0 +1,86 @@
+{
+  "about": "Markooj — US and UK English spelling rules for the US ⇄ UK English add-in (addons/us-uk.js). Written for Markooj by its authors (AGPL-3.0-or-later). Facts about spelling; no third-party list was copied. Rules make a candidate spelling that the target dictionary must accept; pairs and words are applied as listed.",
+  "why": {
+    "our": "UK English keeps the u in -our words (colour, behaviour); US English drops it (color, behavior).",
+    "re": "UK English writes -re in words like centre, fibre and litre; US English writes -er (center, fiber, liter).",
+    "ise": "UK English usually writes -ise (organise, recognise); US English writes -ize (organize, recognize). Oxford spelling in the UK also uses -ize.",
+    "yse": "UK English writes -yse (analyse, paralyse); US English writes -yze (analyze, paralyze).",
+    "ll": "UK English doubles a final l before -ed, -ing and -er (travelled, modelling); US English does not when the stress is not on that syllable (traveled, modeling).",
+    "l": "UK English writes one l in fulfil, enrol, instil and skilful; US English writes two (fulfill, enroll, instill, skillful).",
+    "ogue": "UK English keeps -ogue (catalogue, analogue); US English often shortens it to -og (catalog, analog).",
+    "ence": "UK English writes -ence in nouns like defence, offence and licence; US English writes -ense (defense, offense, license).",
+    "ae": "UK English keeps the ae or oe of words from Greek and Latin (anaemia, paediatric, oestrogen); US English writes e (anemia, pediatric, estrogen).",
+    "ph": "UK English traditionally writes ph (sulphur); US English writes f (sulfur). Chemistry (IUPAC) uses sulfur everywhere, so UK science papers often keep sulfur.",
+    "e": "UK English keeps the e before -ment and -ing in these words (judgement, acknowledgement, ageing); US English drops it (judgment, acknowledgment, aging).",
+    "word": "The two varieties spell this word differently.",
+    "past": "UK English also writes -t in these past forms (learnt, spelt, dreamt); US English writes -ed (learned, spelled, dreamed).",
+    "style": "Both are correct, but this form is far more usual in the other variety.",
+    "program": "UK English writes programme for a plan or a broadcast, and program only for computer software. Check which one you mean.",
+    "license": "In UK English the noun is licence and the verb is license. US English writes license for both. Check which one this is.",
+    "practice": "In UK English the noun is practice and the verb is practise. US English writes practice for both. Check which one this is.",
+    "vocab": "A different everyday word: the meaning is the same, but readers of the other variety know it by another name. Check that it fits."
+  },
+  "pairs": [
+    ["sulf", "sulph", "ur|urs|uric|urous|urized|ate|ates|ide|ides|ite|ites|onate|onates|onic|onamide|onamides|ated", "ph"],
+    ["aluminum", "aluminium", "|s", "word"],
+    ["gray", "grey", "|s|ed|ing|er|est|ish|ness|scale|scales", "word"],
+    ["mold", "mould", "|s|ed|ing|y|er|ers|ings", "word"],
+    ["plow", "plough", "|s|ed|ing", "word"],
+    ["mustache", "moustache", "|s", "word"],
+    ["pajama", "pyjama", "|s", "word"],
+    ["jewelry", "jewellery", "", "ll"],
+    ["maneuver", "manoeuvre", "", "ae"],
+    ["maneuvers", "manoeuvres", "", "ae"],
+    ["maneuvered", "manoeuvred", "", "ae"],
+    ["maneuvering", "manoeuvring", "", "ae"],
+    ["maneuverable", "manoeuvrable", "", "ae"],
+    ["maneuverability", "manoeuvrability", "", "ae"],
+    ["cozy", "cosy", "", "word"],
+    ["cozier", "cosier", "", "word"],
+    ["coziest", "cosiest", "", "word"],
+    ["donut", "doughnut", "|s", "word"],
+    ["artifact", "artefact", "|s", "word"],
+    ["skeptic", "sceptic", "|s|al|ally|ism", "word"],
+    ["airplane", "aeroplane", "|s", "word"],
+    ["yogurt", "yoghurt", "|s", "word"],
+    ["licorice", "liquorice", "", "word"],
+    ["tidbit", "titbit", "|s", "word"],
+    ["mollusk", "mollusc", "|s", "word"],
+    ["check", "cheque", "book|books", "word"],
+    ["judgment", "judgement", "|s|al", "e"],
+    ["acknowledgment", "acknowledgement", "|s", "e"],
+    ["aging", "ageing", "", "e"],
+    ["abridgment", "abridgement", "|s", "e"],
+    ["lodgment", "lodgement", "|s", "e"],
+    ["fledgling", "fledgeling", "|s", "e"],
+    ["anesthetic", "anaesthetic", "|s", "ae"],
+    ["anesthesia", "anaesthesia", "", "ae"],
+    ["esthetic", "aesthetic", "|s|ally", "ae"],
+    ["archeology", "archaeology", "", "ae"],
+    ["archeological", "archaeological", "", "ae"],
+    ["archeologist", "archaeologist", "|s", "ae"]
+  ],
+  "oneway": {
+    "toUS": [
+      ["learnt", "learned", "past"], ["spelt", "spelled", "past"], ["dreamt", "dreamed", "past"], ["spoilt", "spoiled", "past"], ["misspelt", "misspelled", "past"],
+      ["amongst", "among", "style"], ["whilst", "while", "style"], ["towards", "toward", "style"], ["afterwards", "afterward", "style"], ["upwards", "upward", "style"], ["downwards", "downward", "style"],
+      ["focussed", "focused", "style"], ["focussing", "focusing", "style"], ["focusses", "focuses", "style"], ["benefitted", "benefited", "style"], ["benefitting", "benefiting", "style"]
+    ],
+    "toUK": [
+      ["gotten", "got", "style", "check"], ["percent", "per cent", "style", "check"], ["toward", "towards", "style"], ["afterward", "afterwards", "style"]
+    ]
+  },
+  "check": [
+    ["program", "programme", "|s|d|ming", "program"],
+    ["license", "licence", "|s", "license"],
+    ["practice", "practise", "|s|d", "practice"]
+  ],
+  "vocab": [
+    ["apartment", "flat", "|s"], ["elevator", "lift", "|s"], ["truck", "lorry", "|s"], ["sidewalk", "pavement", "|s"], ["gasoline", "petrol", ""],
+    ["gas station", "petrol station", "|s"], ["vacation", "holiday", "|s"], ["cookie", "biscuit", "|s"], ["candy", "sweets", ""], ["freeway", "motorway", "|s"],
+    ["parking lot", "car park", "|s"], ["faucet", "tap", "|s"], ["garbage", "rubbish", ""], ["trash can", "rubbish bin", "|s"], ["zip code", "postcode", "|s"],
+    ["cell phone", "mobile phone", "|s"], ["flashlight", "torch", "|es"], ["diaper", "nappy", ""], ["movie", "film", "|s"], ["railroad", "railway", "|s"],
+    ["subway", "underground", ""], ["round trip", "return", ""], ["kerosene", "paraffin", ""], ["zucchini", "courgette", "|s"], ["eggplant", "aubergine", "|s"],
+    ["cilantro", "coriander", ""], ["french fries", "chips", ""], ["downtown", "town centre", ""], ["math", "maths", ""], ["résumé", "CV", "|s"], ["freshman", "first-year student", ""]
+  ]
+}

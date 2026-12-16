@@ -776,5 +776,10 @@
   "Your changes will be lost if you don’t save them.": "如果不保存，你的更改将会丢失。",
   "Your installed add-ins keep working.": "已安装的加载项仍可正常使用。",
   "Your open documents come back after the reload, including unsaved changes.": "重新加载后，打开的文档会恢复，包括未保存的更改。",
-  "Your saved macros appear here.": "已保存的宏会显示在这里。"
+  "Your saved macros appear here.": "已保存的宏会显示在这里。",
+  "Drag to change the width. Double-click to go back to the usual width.": "拖动可更改宽度。双击可恢复默认宽度。",
+  "In another Markooj window": "在另一个 Markooj 窗口中",
+  "Resize the outline": "调整大纲宽度",
+  "Resize the side pane": "调整侧窗格宽度",
+  "This document again, as in your other window": "再次显示此文档（与另一个窗口中一样）"
 }

@@ -1,0 +1,68 @@
+# Markooj — academic and research words the English spelling check accepts (with data/words-technical-en.txt).
+# Compiled for Markooj by its authors (AGPL-3.0-or-later). Facts only: no third-party word list was copied.
+# Format: words separated by spaces or new lines; "/s" or "/es" adds that ending, "/p" adds the regular plural
+# (study → studies), "/v" adds the verb forms (fund → funds, funded, funding), "/pv" both. A word the dictionary
+# already knows is skipped. Case matters as in the dictionary.
+
+# research, funding and publishing
+funder/p cofunder/p cofund/v crowdfund/v crowdsourcing crowdsource/v grantee/p grantor/p awardee/p preprint/p postprint/p
+reprint/p eprint/p reviewer/p subreviewer/p peer-reviewed peer-review coauthorship co-authorship co-author/pv coauthored
+first-author/p corresponding-author/p proofread/v copyedit/v copyeditor/p copyediting typesetting typeset/s preregister/v
+preregistration/p preregistered replicability reproducibility replicable reproducible reproducibly open-access
+citable citation/p cocitation/p bibliometric/s bibliometrics scientometric/s altmetric/s h-index i10-index
+editorship/p handling-editor/p desk-rejected desk-reject/v resubmit/s resubmitted resubmitting resubmission/p
+postdoc/p postdoctoral predoctoral doctoral pre-print supervisee/p mentee/p mentorship/p onboarding
+workshop/p webinar/p keynote/p plenary/p preprints-server/p rebuttal/p
+
+# data, statistics and computing
+dataset/p datasheet/p metadata metadatum dataflow/p datapoint/p workflow/p pipeline/p preprocess/v preprocessing
+postprocess/v postprocessing reanalyze/v reanalysis reanalyses benchmark/pv benchmarking parameterize/v parameterization/p
+parametrize/v parametrization/p reparameterize/v nondimensionalize/v nondimensionalization nondimensional dimensionless
+upscale/v upscaling downscale/v downscaling subsample/v subsampling resample/v resampling oversample/v undersample/v
+bootstrap/pv bootstrapping crossvalidate/v cross-validate/v cross-validation hyperparameter/p overfit/s overfitting
+underfit/s underfitting regularization regularize/v normalization/p denormalize/v detrend/v detrending deseasonalize/v
+autocorrelation/p autocorrelated cross-correlation/p heteroscedastic heteroscedasticity homoscedastic homoscedasticity
+multicollinearity collinearity nonstationary nonstationarity stationarity covariate/p confounder/p unconfounded
+quantile/p percentile/p interquartile tercile/p decile/p subgroup/p subpopulation/p outlier/p inlier/p imputation/p
+impute/v interpolant/p extrapolant/p spline/p geostatistic/s geostatistical kriging cokriging variogram/p semivariogram/p
+Bayesian frequentist posterior/p likelihood/p log-likelihood ensemble/p multimodel multi-model surrogate/p emulator/p
+metamodel/p submodel/p submodule/p subroutine/p codebase/p repository/p changelog/p dataframe/p array-based
+nonlinearity nonlinearities linearize/v linearization/p discretize/v discretization/p nonuniform nonuniformity anisotropic
+anisotropy isotropic isotropy spatiotemporal spatiotemporally geospatial geolocated georeferenced georeference/v
+geotagged geocode/v geodatabase/p raster/p rasterize/v vectorize/v orthophoto/p orthomosaic/p photogrammetry
+photogrammetric lidar LiDAR ADCP ADV PIV LSPIV hydrograph/p hyetograph/p sedigraph/p limnigraph/p rating-curve/p
+
+# water, rivers and environment (beyond data/words-technical-en.txt)
+subcatchment/p subbasin/p sub-basin/p subwatershed/p interbasin intrabasin transboundary riparian/p hyporheic
+macroinvertebrate/p benthic periphyton ichthyofauna fishway/p fish-pass/es ecohydraulic/s ecohydraulics ecohydrology
+ecohydrological geomorphic geomorphically morphodynamic/s morphodynamics hydromorphology hydromorphological
+hydrometeorological hydrometeorology hydroclimatic hydroclimate/p evapotranspiration evaporative infiltrability
+runoff/p streamflow/p baseflow/p overbank floodplain/p floodwater/p floodway/p levee/p embankment/p geotextile/p
+gabion/p riprap revetment/p spillway/p stilling-basin/p tailwater/p headwater/p backwater/p downstream upstream
+subcritical supercritical transcritical hyperconcentrated nonuniform-flow interannual intraannual intra-annual
+multidecadal subdaily sub-daily subhourly sub-hourly nowcast/pv nowcasting hindcast/pv hindcasting forecaster/p
+ensemble-based flood-prone drought-prone water-stressed climate-resilient nature-based
+
+# engineering and modeling
+modeled modeling modeler/p remodel/v submerged unsubmerged non-submerged computational computationally mesh-independent
+meshing remesh/v solver/p preconditioner/p turbulence-resolving eddy-resolving RANS LES DNS CFD k-epsilon
+k-omega near-bed near-wall near-surface depth-averaged depth-integrated width-averaged cross-sectionally
+three-dimensional two-dimensional one-dimensional quasi-steady quasi-static unsteadiness steadiness non-hydrostatic
+nonhydrostatic hydrostatically validation/p calibrated uncalibrated recalibrate/v recalibration/p verifiability
+traceability usability scalability maintainability interoperability
+
+# common academic words the dictionary may lack
+operationalize/v operationalization/p conceptualize/v conceptualization/p contextualize/v contextualization/p
+problematize/v synthesize/v synthesizing interrelate/v interrelatedness interdisciplinarity transdisciplinary
+transdisciplinarity multidisciplinarity stakeholder/p rightsholder/p policymaker/p policymaking decision-maker/p
+decision-making practitioner/p end-user/p end-users underexplored underresearched understudied underreported
+underestimate/v overestimate/v underprediction/p overprediction/p underpredict/v overpredict/v misclassify/v
+misclassification/p misspecification/p misspecified mismatch/es non-negligible nonnegligible nontrivial non-trivial
+nonzero non-zero counterintuitive counterintuitively generalizability generalizable transferability transferable
+applicability actionable affordance/p salience salient saliently inferential evidentiary methodologically epistemological
+ontological heuristics heuristically holistic holistically parsimonious parsimony robustly robustness
+# ---- language and research-method words (2.2: found missing in an academic-writing guide; spelled the same in US and UK)
+exemplificatory phraseological collocational adversativity multiword subordinator/p approximator/p endnote/p subscale/p
+intercorrelation/p conformational transfection/p genotyping historiographical intergenerational intertextuality
+investigational microfluidics phenomenographic unexamined anonymize/v anonymization nominalization/p nominalize/v
+vitro vivo silico Likert PhDs amongst

@@ -98,13 +98,27 @@
   // units; US states and places, countries and major cities of the world, and Pakistan's provinces, regions, cities,
   // rivers, dams and barrages. Case matters like in the dictionary: "Lahore" is fine, "lahore" is marked.
   const domain = { words: null, set: null, lower: null, fresh: null, loading: null };
+  // regular English forms for the word lists: "/p" the plural (study → studies, flux → fluxes), "/v" the verb forms
+  // (fund → funds, funded, funding; model → models, modeled, modeling as in US spelling; vary → varies, varied)
+  const plural = w => (/[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /(s|x|z|ch|sh)$/.test(w) ? w + 'es' : w + 's');
+  const verbForms = w => {
+    const third = plural(w);
+    if (/[^aeiou]y$/.test(w)) return [third, w.slice(0, -1) + 'ied', w + 'ing'];
+    if (/ee$/.test(w)) return [third, w + 'd', w + 'ing'];
+    if (/e$/.test(w)) return [third, w + 'd', w.slice(0, -1) + 'ing'];
+    return [third, w + 'ed', w + 'ing'];
+  };
   function parseWordList(text) {
     const out = [];
     for (const line of String(text || '').split(/\r?\n/)) {
       const l = line.trim(); if (!l || l[0] === '#') continue;
       for (const tok of l.split(/\s+/)) {
-        const m = /^(.+?)(?:\/(s|es))?$/.exec(tok); if (!m || m[1].length < 2) continue;
-        out.push(m[1]); if (m[2]) out.push(m[1] + m[2]);
+        const m = /^(.+?)(?:\/(s|es|p|v|pv))?$/.exec(tok); if (!m || m[1].length < 2) continue;
+        const w = m[1], f = m[2] || '';
+        out.push(w);
+        if (f === 's' || f === 'es') out.push(w + f);
+        if (f.includes('p')) out.push(plural(w));
+        if (f.includes('v')) out.push(...verbForms(w));
       }
     }
     return out;
@@ -112,16 +126,29 @@
   W.parseWordList = parseWordList;
   function loadDomain() {
     if (domain.loading) return domain.loading;
-    domain.loading = Promise.all(['../data/words-technical-en.txt', '../data/places-en.txt'].map(p => fetch(new URL(p, location.href)).then(r => (r.ok ? r.text() : '')).catch(() => '')))
+    domain.loading = Promise.all(['../data/words-technical-en.txt', '../data/places-en.txt', '../data/names-en.txt', '../data/words-academic-en.txt', '../data/words-wordnet-en.txt'].map(p => fetch(new URL(p, location.href)).then(r => (r.ok ? r.text() : '')).catch(() => '')))
       .then(texts => {
         const words = [...new Set(texts.flatMap(parseWordList))];
         domain.words = words; domain.set = new Set(words); domain.lower = new Set(words.map(w => w.toLowerCase())); domain.fresh = null;
         applyDictionary();
+        loadVariants();
         for (const d of app.docs.list()) if (d.kind === 'markdown') schedule(d, 200);
         return words.length;
       });
     return domain.loading;
   }
+  // spellings of one variety only (data/words-uk-en.txt, data/words-us-en.txt): "generalisable" is right in a UK document
+  // and still marked in a US one, so these never go into the shared personal list
+  const variants = { UK: new Set(), US: new Set(), loading: null };
+  function loadVariants() {
+    if (variants.loading) return variants.loading;
+    variants.loading = Promise.all(['UK', 'US'].map(v => fetch(new URL(`../data/words-${v.toLowerCase()}-en.txt`, location.href)).then(r => (r.ok ? r.text() : '')).catch(() => '')
+      .then(t => { variants[v] = new Set(parseWordList(t)); })))
+      .then(() => { for (const d of app.docs.list()) if (d.kind === 'markdown') schedule(d, 200); });
+    return variants.loading;
+  }
+  const variantKnown = (lang, w) => { const set = lang && lang.english && S.domainWords() ? variants[lang.dialect] : null; if (!set || !set.size) return false; const b = String(w).replace(/['’]s$/, ''); return set.has(b) || (b[0] === b[0].toUpperCase() && set.has(b.toLowerCase())); };
+  W.variantWords = { load: loadVariants, has: (dialect, w) => variantKnown({ english: true, dialect }, w) };
   /** The listed words the bundled dictionaries do not know yet (worked out once; the personal words are set aside first). */
   function domainNew() {
     if (!domain.words) return [];
@@ -388,7 +415,7 @@
       // units and formulas with superscript or subscript digits (m³, km², s⁻¹, H₂O) are not misspellings
       if (/[²³¹⁰-₟]/.test(w)) continue;
       const l = w.toLowerCase();
-      if (dictSet.has(l) || ignoredWords.has(l)) continue;
+      if (dictSet.has(l) || ignoredWords.has(l) || variantKnown(lang, w)) continue;
       out.push({ rule: 'spelling', source: 'spelling', cat: 'correctness', start: s + a, end: s + b, text: w, title: 'Spelling', message: `“${w}” is not in the ${lang.name} dictionary.`, replacements: [], suggest: true, safe: false, vk: 'spelling', vv: { w, lang: lang.name } });
     }
     return { findings: out, missing };
@@ -449,11 +476,18 @@
   // words in the personal dictionary (or ignored for this session) are never flagged, by Harper either; nor are the listed
   // technical terms and places (Harper's "penstock should be pen stock")
   const knownWord = f => (f.source === 'harper' || f.source === 'spelling') && /^[\p{L}\p{M}\p{N}'’‌-]+$/u.test(f.text || '') && (dictSet.has(f.text.toLowerCase()) || ignoredWords.has(f.text.toLowerCase()) || (f.source === 'harper' && W.domainWords.has(f.text)));
+  // the document's own authors (front matter "author:") are names, not spelling mistakes
+  const authorWords = doc => {
+    let a; try { a = doc && doc.meta ? (doc.meta.author ?? doc.meta.authors) : null; } catch { a = null; }
+    const out = new Set(); const add = v => { if (v == null) return; if (Array.isArray(v)) return v.forEach(add); if (typeof v === 'object') return add(v.name ?? v.literal ?? [v.given, v.family]); for (const w of String(v).split(/[^\p{L}\p{M}'’-]+/u)) if (w.length > 1) out.add(w.toLowerCase()); };
+    add(a); return out;
+  };
   const ctxKey = (f, text) => f.rule + '|' + f.text + '|' + text.slice(Math.max(0, f.start - 24), f.start).replace(/\s+/g, ' ').slice(-16);
   function visible(list, doc, text) {
-    const cats = S.cats(), ign = S.ignoredRules(), st = state(doc);
-    return list.filter(f => !knownWord(f) && cats[f.cat] !== false && !ign.has(f.rule) && !ign.has(f.rule + ':' + (f.sub || '')) && !(f.source === 'harper' && ign.has('harper:' + f.harperRule)) && !st.dismissed.has(ctxKey(f, text)) && (f.rule !== 'spelling' || S.spell()) && (f.rule === 'spelling' || S.on()));
+    const cats = S.cats(), ign = S.ignoredRules(), st = state(doc), names = authorWords(doc);
+    return list.filter(f => !knownWord(f) && !(f.rule === 'spelling' && names.size && names.has(String(f.text || '').replace(/['’]s$/, '').toLowerCase())) && cats[f.cat] !== false && !ign.has(f.rule) && !ign.has(f.rule + ':' + (f.sub || '')) && !(f.source === 'harper' && ign.has('harper:' + f.harperRule)) && !st.dismissed.has(ctxKey(f, text)) && (f.rule !== 'spelling' || S.spell()) && (f.rule === 'spelling' || S.on()));
   }
+  W.visibleFor = (list, doc, text) => visible(list, doc, text);
   function counts(list) { const c = { correctness: 0, clarity: 0, engagement: 0, delivery: 0, total: list.length }; for (const f of list) c[f.cat] = (c[f.cat] || 0) + 1; return c; }
   let fid = 0;
   function finish(doc, st, text, res, lang) {
@@ -763,6 +797,9 @@
     const t = f.text.length > 40 ? '' : '<span class="mkw-del">' + esc(f.text) + '</span> ';
     return t + '<b>' + esc(rep) + '</b>';
   }
+  /** Add-ins add buttons to a suggestion card: fn(finding, doc) → { label, tip, tipD, run } or null. Returns a remover. */
+  const cardExtras = new Set();
+  W.addCardAction = fn => { cardExtras.add(fn); return () => cardExtras.delete(fn); };
   /** Card content for a finding (also used by the pane). handlers: {onDone} */
   W.renderCard = function renderCard(f, box, opts = {}) {
     const doc = opts.doc || app.docs.active();
@@ -770,12 +807,17 @@
     const fixes = fixesFor(f);
     // the card's own words follow the interface language; the rule's title, message and explanation stay English this round
     const cardAttr = x => esc(app.t(x)), cardText = x => app.th(x);
+    // a fix that can go two ways: each fix with what it means, the most likely first
+    const two = Array.isArray(f.notes) && f.notes.length === fixes.length && fixes.length > 1;
+    const extras = []; for (const fn of cardExtras) { try { const x = fn(f, doc); if (x && x.label && x.run) extras.push(x); } catch (e) { console.error('card action', e); } }
     box.innerHTML = `<div class="mkw-c-head"><span class="mkw-dot" style="background:${CAT_COLOR[f.cat]}"></span><span class="mkw-c-cat">${esc(R.CAT_LABEL[f.cat] ? app.t(R.CAT_LABEL[f.cat]) : '')}</span><span class="mkw-c-title">${esc(f.title || '')}</span></div>
       <div class="mkw-c-msg">${esc(f.message || '')}</div>
-      ${fixes.length ? `<div class="mkw-c-fixes" role="group" aria-label="${cardAttr('Suggestions')}">${fixes.map((r, i) => `<button type="button" class="mkw-fix${i === 0 ? ' first' : ''}" data-i="${i}" data-tip="${cardAttr('Accept')}" data-tip-d="${cardAttr('Replace the underlined text. Ctrl+Z undoes it.')}">${fixLabel(f, r)}</button>`).join('')}</div>` : f.rule === 'spelling' ? `<div class="mkw-c-none">${cardText('No suggestions.')}</div>` : ''}
+      ${two ? `<div class="mkw-c-two">${cardText('Two ways to fix it. Pick the one you meant:')}</div><div class="mkw-c-fixes mkw-c-ways" role="group" aria-label="${cardAttr('Suggestions')}">${fixes.map((r, i) => `<div class="mkw-way"><button type="button" class="mkw-fix${i === 0 ? ' first' : ''}" data-i="${i}" data-tip="${cardAttr('Accept')}" data-tip-d="${cardAttr('Replace the underlined text. Ctrl+Z undoes it.')}">${fixLabel(f, r)}</button><span class="mkw-way-note">${i === 0 ? `<em class="mkw-likely">${cardText('Most likely')}</em> ` : ''}${esc(f.notes[i] || '')}</span></div>`).join('')}</div>`
+        : fixes.length ? `<div class="mkw-c-fixes" role="group" aria-label="${cardAttr('Suggestions')}">${fixes.map((r, i) => `<button type="button" class="mkw-fix${i === 0 ? ' first' : ''}" data-i="${i}" data-tip="${cardAttr('Accept')}" data-tip-d="${cardAttr('Replace the underlined text. Ctrl+Z undoes it.')}">${fixLabel(f, r)}</button>`).join('')}</div>` : f.rule === 'spelling' ? `<div class="mkw-c-none">${cardText('No suggestions.')}</div>` : ''}
       <div class="mkw-c-acts">
         <button type="button" class="mkw-act" data-a="dismiss" data-tip="${cardAttr('Dismiss')}" data-tip-d="${cardAttr('Hide this suggestion here. The text stays as it is.')}">${cardText('Dismiss')}</button>
         ${f.rule === 'spelling' ? `<button type="button" class="mkw-act" data-a="add" data-tip="${cardAttr('Add to dictionary')}" data-tip-d="${cardAttr('Teach Markooj this word. It is never marked again, in any document.')}">${cardText('Add to dictionary')}</button><button type="button" class="mkw-act" data-a="ignoreAll" data-tip="${cardAttr('Ignore all')}" data-tip-d="${cardAttr('Skip this word everywhere until you close Markooj.')}">${cardText('Ignore all')}</button>` : `<button type="button" class="mkw-act" data-a="ignoreRule" data-tip="${cardAttr('Turn off this rule')}" data-tip-d="${esc(app.t('Stop showing “{rule}” suggestions. Turn it back on in File → Options → Writing.', { rule: f.title || '' }))}">${cardText('Ignore rule')}</button>`}
+        ${extras.map((x, i) => `<button type="button" class="mkw-act mkw-extra" data-x="${i}" data-tip="${esc(x.tip || x.label)}" data-tip-d="${esc(x.tipD || '')}">${esc(x.label)}</button>`).join('')}
         <button type="button" class="mkw-act mkw-why" data-a="why" aria-expanded="false" data-tip="${cardAttr('Why?')}" data-tip-d="${cardAttr('See what the rule is about, with a wrong and a right example.')}">${cardText('Why?')}</button>
       </div>
       <div class="mkw-c-explain" hidden>
@@ -785,7 +827,8 @@
         ${ex.source ? `<div class="mkw-ex-src">${esc(app.t(ex.source))}</div>` : ''}
       </div>`;
     box.querySelectorAll('.mkw-fix').forEach(b => b.addEventListener('click', async e => { e.stopPropagation(); app.ui.ripple?.(b); const ok = await W.accept(f, fixes[+b.dataset.i], doc); if (ok) opts.onDone?.('accept'); }));
-    box.querySelectorAll('.mkw-act').forEach(b => b.addEventListener('click', e => {
+    box.querySelectorAll('.mkw-extra').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); app.ui.ripple?.(b); opts.onDone?.('extra'); try { extras[+b.dataset.x].run(); } catch (err) { console.error('card action', err); } }));
+    box.querySelectorAll('.mkw-act:not(.mkw-extra)').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation();
       const a = b.dataset.a;
       if (a === 'why') { const x = box.querySelector('.mkw-c-explain'); x.hidden = !x.hidden; b.setAttribute('aria-expanded', String(!x.hidden)); b.classList.toggle('on', !x.hidden); opts.onResize?.(); return; }
@@ -884,6 +927,7 @@
     const at = locate(doc.text, f);
     if (!at) { app.ui.toast(app.t('Try the fix again in a moment. The text changed, so Markooj is checking it again.'), { kind: 'info' }); schedule(doc, 0); return false; }
     const next = doc.text.slice(0, at[0]) + rep + doc.text.slice(at[1]);
+    trailAdd(doc, [{ a: at[0], b: at[1], to: rep, f }], 'accepted');
     doc.setText(next, 'writing');
     const st = state(doc); st.all = st.all.filter(x => x.id !== f.id); st.findings = st.findings.filter(x => x.id !== f.id); st.counts = counts(st.findings); st.score = R.score(st.findings, st.words);
     emitChanged(doc);
@@ -896,27 +940,73 @@
     try { if (doc === app.docs.active()) app.editors.active()?.flush?.(); } catch {}
     const st = state(doc);
     const list = st.findings.filter(f => f.safe && f.replacements.length === 1 && (!filter || filter(f))).sort((a, b) => b.start - a.start);
-    let text = doc.text, n = 0, lastStart = Infinity;
+    let text = doc.text, n = 0, lastStart = Infinity; const made = [];
     for (const f of list) {
       if (f.end > lastStart) continue;
       if (text.slice(f.start, f.end) !== f.text) continue;
-      text = text.slice(0, f.start) + f.replacements[0] + text.slice(f.end); lastStart = f.start; n++;
+      text = text.slice(0, f.start) + f.replacements[0] + text.slice(f.end); lastStart = f.start; n++; made.push({ a: f.start, b: f.end, to: f.replacements[0], f });
     }
-    if (n) { const ids = new Set(list.map(f => f.id)); doc.setText(text, 'writing'); st.all = st.all.filter(x => !ids.has(x.id)); st.findings = st.findings.filter(x => !ids.has(x.id)); st.counts = counts(st.findings); emitChanged(doc); }
+    if (n) { const ids = new Set(list.map(f => f.id)); trailAdd(doc, made, 'accepted'); doc.setText(text, 'writing'); st.all = st.all.filter(x => !ids.has(x.id)); st.findings = st.findings.filter(x => !ids.has(x.id)); st.counts = counts(st.findings); emitChanged(doc); }
     return n;
   };
   W.safeCount = (doc = app.docs.active()) => (doc ? state(doc).findings.filter(f => f.safe && f.replacements.length === 1).length : 0);
-  W.dismiss = function dismiss(f, doc = app.docs.active()) { const st = state(doc); st.dismissed.add(ctxKey(f, doc.text)); refilter(doc); };
+  W.dismiss = function dismiss(f, doc = app.docs.active()) { const st = state(doc); const key = ctxKey(f, doc.text); st.dismissed.add(key); const t = trailOf(doc); trailFollow(t, doc.text); t.list.push({ id: ++trailSeq, kind: 'dismissed', f, key, a: f.start, b: f.end, pos: f.start }); refilter(doc); };
   W.ignoreRule = function ignoreRule(f) {
     const id = typeof f === 'string' ? f : f.source === 'harper' ? 'harper:' + f.harperRule : f.rule;
     const list = app.settings.get('writingIgnoredRules', []) || [];
+    const title = (typeof f === 'string' ? '' : f.title) || id;
+    if (typeof f !== 'string' && f.title) app.settings.set('writingIgnoredRuleNames', { ...(app.settings.get('writingIgnoredRuleNames', {}) || {}), [id]: f.title });
     if (!list.includes(id)) app.settings.set('writingIgnoredRules', [...list, id]);
-    app.ui.toast(app.t('“{rule}” is off. Turn it back on in File → Options → Writing.', { rule: (typeof f === 'string' ? f : f.title) || id }), { kind: 'info' });
+    app.ui.toast(app.t('“{rule}” is off. Turn it back on in File → Options → Writing.', { rule: title }), { kind: 'info', actions: [{ label: app.t('Undo'), run: () => W.unignoreRule(id) }] });
   };
+  W.unignoreRule = id => app.settings.set('writingIgnoredRules', (app.settings.get('writingIgnoredRules', []) || []).filter(x => x !== id));
+  W.ignoredRuleList = () => { const names = app.settings.get('writingIgnoredRuleNames', {}) || {}; return (app.settings.get('writingIgnoredRules', []) || []).map(id => ({ id, title: names[id] || id.replace(/^harper:/, '').replace(/([a-z])([A-Z])/g, '$1 $2') })); };
   W.resetIgnoredRules = () => app.settings.set('writingIgnoredRules', []);
   W.addToDictionary = function addToDictionary(word) { W.dictionary.add(word); app.ui.toast(app.t('Added “{word}” to your dictionary.', { word })); };
   W.ignoreWord = function ignoreWord(word) { ignoredWords.add(String(word).toLowerCase()); W.refilter(); };
   W.ignoredWords = ignoredWords;
+  W.unignoreWord = word => { ignoredWords.delete(String(word).toLowerCase()); W.refilter(); };
+
+  // ---- this session's accepted and dismissed suggestions stay in the pane, each with Undo (PLAN-v6, round 2)
+  const trails = new Map(); // doc id → { text, list: [{ id, kind: 'accepted'|'dismissed', f, rep, a, b, pos, key }] }
+  let trailSeq = 0;
+  const trailOf = doc => { let t = trails.get(doc.id); if (!t) trails.set(doc.id, t = { text: doc.text, list: [] }); return t; };
+  /** Follow an edit made elsewhere: places before it stay, after it move, inside it are lost (a = null). */
+  function trailFollow(t, text) {
+    if (text === t.text) return;
+    const o = t.text, n = Math.min(o.length, text.length); let a = 0, z = 0;
+    while (a < n && o.charCodeAt(a) === text.charCodeAt(a)) a++;
+    while (z < n - a && o.charCodeAt(o.length - 1 - z) === text.charCodeAt(text.length - 1 - z)) z++;
+    const oEnd = o.length - z, d = text.length - o.length;
+    for (const e of t.list) { if (e.a == null || e.b <= a) continue; if (e.a >= oEnd) { e.a += d; e.b += d; e.pos = e.a; } else e.a = e.b = null; }
+    t.text = text;
+  }
+  /** Our own edits [{a, b, to, f}] (current positions): move the others, and record new entries when kind is given. */
+  function trailAdd(doc, edits, kind) {
+    const t = trailOf(doc); trailFollow(t, doc.text);
+    const es = [...edits].sort((x, y) => x.a - y.a);
+    const map = x => { let d = 0; for (const e of es) { if (e.b <= x) d += e.to.length - (e.b - e.a); else break; } return x + d; };
+    for (const e of t.list) { if (e.a == null) continue; if (es.some(x => x.a < e.b && x.b > e.a)) { e.a = e.b = null; continue; } e.a = map(e.a); e.b = map(e.b); e.pos = e.a; }
+    let next = doc.text; for (let i = es.length - 1; i >= 0; i--) next = next.slice(0, es[i].a) + es[i].to + next.slice(es[i].b);
+    if (kind) for (const e of es) { const a = map(e.a); t.list.push({ id: ++trailSeq, kind, f: e.f, rep: e.to, a, b: a + e.to.length, pos: a }); }
+    t.text = next;
+    return next;
+  }
+  app.events.on('doc:changed', ev => { const d = ev && ev.doc; const t = d && trails.get(d.id); if (t) trailFollow(t, d.text); });
+  W.done = (doc = app.docs.active()) => { const t = doc && trails.get(doc.id); if (!t) return []; trailFollow(t, doc.text); return t.list; };
+  /** Undo one accepted or dismissed suggestion of this session, whatever happened since. */
+  W.undoDone = function undoDone(id, doc = app.docs.active()) {
+    const t = doc && trails.get(doc.id); const e = t && t.list.find(x => x.id === id); if (!e) return false;
+    try { if (doc === app.docs.active()) app.editors.active()?.flush?.(); } catch {}
+    trailFollow(t, doc.text);
+    t.list = t.list.filter(x => x !== e);
+    if (e.kind === 'dismissed') { state(doc).dismissed.delete(e.key); refilter(doc); return true; }
+    if (e.a == null || doc.text.slice(e.a, e.b) !== e.rep) { emitChanged(doc); return false; }
+    const next = trailAdd(doc, [{ a: e.a, b: e.b, to: e.f.text }]);
+    doc.setText(next, 'writing'); emitChanged(doc);
+    return true;
+  };
+  W.clearDone = (doc = app.docs.active()) => { if (doc) trails.delete(doc.id); if (doc) emitChanged(doc); };
 
   // =================================================================== thesaurus (WordNet, offline)
   let thes = null, thesLoading = null;

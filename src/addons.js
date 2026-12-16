@@ -16,7 +16,7 @@
   const esc = app.esc || (s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
   const toast = (m, o) => { try { app.ui.toast(m, o); } catch { console.log('[toast]', m); } };
   const svg = (name, extra = '') => `<svg class="i" ${extra}><use href="#${name}"/></svg>`;
-  const BUNDLED_FALLBACK = ['readability.js', 'word-frequency.js', 'si-units.js'];
+  const BUNDLED_FALLBACK = ['readability.js', 'word-frequency.js', 'si-units.js', 'phrasebank.js', 'us-uk.js'];
   const PALETTE = [['#34c759', '#248a3d'], ['#af52de', '#7d3cbd'], ['#ff9f0a', '#d97a00'], ['#0a84ff', '#0a52e0'], ['#ff375f', '#c9184a'], ['#5e5ce6', '#3634a3'], ['#30b0c7', '#1d7f91']];
 
   const CSS = `
